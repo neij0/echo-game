@@ -71,9 +71,10 @@ Antenna curve (the Antenna is now a mesh of the same shape: curves cannot hold w
 and the Eye with its Shrinkwrap (applied in the Eye; it would drag the eyes when the head
 turns). Do not delete EchoRig's Armature modifiers.
 
-If you reshape the hands again, `tools/blender/refit_hand_bones.py` moves the hand and finger
-bones onto your new edge loops (bones only: weights and shapes stay; it saves the .blend; edit
-its HAND_FROM / HAND_SCALE for a new length change).
+After reshaping the thumb or fingers, run `refit_hand_bones.py` (bones onto the loops), then
+`weight_hand_root.py` (thumb loops, the palm wall the thumb is bridged to, finger base loops).
+Both keep the shape (they refuse to save if it changes); they match this mesh's layout, so
+read their headers if you rebuild the hand differently.
 
 Test poses (pictures + a list of spots that stretch; it saves nothing):
 ```
