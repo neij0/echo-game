@@ -93,14 +93,22 @@ extends Resource
 @export var pebble_scale_max: float = 1.3
 
 @export_group("Silt Haze")
-## A thin, drifting haze over the floor that the lights shine into (a
-## FogVolume): density (0 = none), how high it reaches, the size of its
-## clouds and how fast they drift.
-@export var haze_density: float = 0.06
-@export var haze_height: float = 1.6
+## A drifting haze over the floor that the lights shine into (a FogVolume):
+## barely shows on its own, but scatters visibly in the Echo's pulse and both
+## players' lights, and its own accumulated depth fades distant parts of a
+## room into the dark, reading as depth without hiding anything close.
+## density (0 = none), how high it reaches, the size of its clouds and how
+## fast they drift.
+@export var haze_density: float = 0.16
+@export var haze_height: float = 1.8
 @export var haze_cloud_size: float = 7.0
 @export var haze_drift: Vector2 = Vector2(0.12, 0.05)
 @export var haze_color: Color = Color(0.5, 0.68, 0.85)
+## How much haze stays between the drifting clouds (0 = only inside a cloud,
+## gaps are clear; 1 = an even layer, the clouds only vary it a little). The
+## tunable for "too faint": raising this is what fixes patches of near-zero
+## haze between clouds.
+@export_range(0.0, 1.0) var haze_base_share: float = 0.55
 
 var _pieces: Array[Dictionary] = []
 var _kit_read: bool = false

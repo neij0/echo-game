@@ -154,11 +154,18 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   sense, distress pulse, sonar blocked by rock, revive decay, mending, goal arrow):
   `godot --headless --path . --fixed-fps 60 res://tools/test_core.tscn`; `tools/test_save.gd`;
   `tools/check_scripts.tscn`.
-- **Natural look** (Phase C look-dev, off in the game until reviewed):
-  `LevelBuilder.natural_look` / `set_natural_look(on)` uses `WorldConfig.look`
+- **Natural look** (Phase C look-dev, reviewed and **on by default in the real game**:
+  `LevelBuilder.natural_look` defaults true; a world with no `WorldConfig.look` still
+  falls back to the classic look regardless, so a future world renders as before until
+  it gets its own look). `LevelBuilder.natural_look` / `set_natural_look(on)` uses `WorldConfig.look`
   (`WorldLook`, `worlds/ocean_look.tres`: floor + rock `ShaderMaterial`s with CC0 Poly
   Haven textures, `shaders/ocean_floor.gdshader` / `ocean_rock.gdshader` /
-  `surface_detail.gdshaderinc` (depth tint) / `silt_haze.gdshader`, and the rock kit
+  `surface_detail.gdshaderinc` (depth tint) / `silt_haze.gdshader` (a drifting fog
+  volume: barely shows on its own, no ambient is injected into it, but scatters
+  visibly in the Echo's pulse and both players' lights, and its own accumulated depth
+  along the view ray fades distant parts of a room into the dark on its own, reading
+  as depth without hiding anything close; `haze_base_share` keeps a floor under its
+  cloud pattern so it never drops to nothing between clouds), and the rock kit
   `assets/models/rocks/ocean/ocean_rock_kit.glb`). **The kit is 18 real scanned rocks
   from Poly Haven** (CC0; boulders, coastal and mossy rocks, rubble, single stones):
   `tools/fetch_rock_sources.py` downloads the scans listed in

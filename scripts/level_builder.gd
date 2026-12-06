@@ -68,9 +68,13 @@ const HAZE_SHADER: Shader = preload("res://shaders/silt_haze.gdshader")
 
 @export_group("Natural Look")
 ## On = the world's natural look (WorldConfig.look: real textures, walls
-## dressed with the rock kit, silt haze). Off = the classic look. A built
-## level is switched with set_natural_look.
-@export var natural_look: bool = false
+## dressed with the rock kit, silt haze). Off = the classic look (plain
+## shaders, extruded rock only, no dressing or haze). On by default, the
+## reviewed look the real game uses; a world with no WorldLook (world.look
+## null) still falls back to classic regardless, so a future world without
+## one renders as before until it gets its own look. A built level is
+## switched with set_natural_look (the look-dev room's K key).
+@export var natural_look: bool = true
 
 @export_group("Gates")
 ## Lowest height (units) of a lockdown barrier or the arena door.
@@ -873,6 +877,7 @@ func _update_haze(natural: bool) -> void:
 	haze_material.set_shader_parameter("cloud_size", look.haze_cloud_size)
 	haze_material.set_shader_parameter("drift", look.haze_drift)
 	haze_material.set_shader_parameter("color", look.haze_color)
+	haze_material.set_shader_parameter("base_share", look.haze_base_share)
 	_haze.visible = true
 
 

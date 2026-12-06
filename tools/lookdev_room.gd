@@ -12,6 +12,8 @@ extends LevelTest
 ## "-- look <folder> [level number] [pictures]" saves before / after pictures
 ## (with and without a pulse) and measures the frame rate in both looks
 ## (LookdevShots; "pictures" = no benchmark).
+## "-- haze <folder> [level number]" saves silt haze off / on pictures (dark,
+## pulse front, afterglow, at game distance; HazeShots).
 
 ## Start in the natural look (K switches).
 @export var start_natural: bool = true
@@ -40,6 +42,13 @@ func _ready() -> void:
 			shots.level_number = int(arguments[2]) - 1
 		shots.benchmark = not arguments.has("pictures")
 		add_child(shots)
+	elif arguments.size() >= 2 and arguments[0] == "haze":
+		var haze_shots := HazeShots.new()
+		haze_shots.test = self
+		haze_shots.folder = arguments[1]
+		if arguments.size() >= 3 and arguments[2].is_valid_int():
+			haze_shots.level_number = int(arguments[2]) - 1
+		add_child(haze_shots)
 
 
 func _unhandled_input(event: InputEvent) -> void:

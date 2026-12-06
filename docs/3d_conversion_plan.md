@@ -520,9 +520,25 @@ Updated with every step, so a new session knows where the conversion stands.
   also flares in the pulse), `ocean_rock` (three-sided projection, strata, cracks,
   dark sandy base, silt on tops, moss in shelter, barnacles low), both with the depth
   tint (`surface_detail.gdshaderinc`), the world ambient, the sonar wave and the
-  cut-away; `silt_haze` (a fog volume near the floor).
-- [x] `LevelBuilder.natural_look` (off by default: the game still uses the classic
-  look until the review) / `set_natural_look`. Look-dev room: `tools/lookdev_room.tscn`.
+  cut-away; `silt_haze` (a fog volume near the floor, see below).
+- [x] **Silt haze, strengthened** (a review found it too faint to notice): `density`
+  0.06 -> 0.16, `height` 1.6 -> 1.8, and a new `haze_base_share` (`WorldLook`, the
+  value to tune: how much haze stays between the drifting clouds, 0 = only inside a
+  cloud, 1 = an even layer) default 0.55, so it never drops to near zero between
+  clouds the way it did before (the real bug behind "too faint"). It still barely
+  shows on its own (no ambient is injected into it: `Darkness.volumetric_fog_
+  ambient_inject` 0) but scatters visibly in the Echo's pulse and both players'
+  lights, and its own accumulated depth along the view ray fades distant parts of a
+  room into the dark on its own (built into Godot's volumetric fog: no extra distance
+  logic needed), reading as depth without hiding anything close. Pictures (haze off /
+  on, during a pulse, at game distance) in `docs/lookdev_ocean/` (`*_haze_off_*` /
+  `*_haze_on_*`): `tools/haze_shots.gd`, `tools/lookdev_room.tscn -- haze <folder>
+  [level]`.
+- [x] `LevelBuilder.natural_look` **on by default after the review** (a world with no
+  `WorldConfig.look` still falls back to the classic look regardless, so a future
+  world renders as before until it gets its own look) / `set_natural_look`. The
+  look-dev room keeps the K key to compare classic / natural:
+  `tools/lookdev_room.tscn`.
 - [x] Pictures in `docs/lookdev_ocean/` (old / new, at game distance from two spots and
   close, each dark / pulse front / afterglow, plus the lit overview), remade with the
   scanned kit and again after the irregular placement pass. Cost (RX 7800 XT, 1080p,
@@ -531,7 +547,7 @@ Updated with every step, so a new session knows where the conversion stands.
   +0.03-0.08 s; no frame over 16.7 ms in either look. Fewer, bigger, more varied pieces
   than the first pass (5,367 / 9,402) read as rock, not a paved surface, and cost about
   the same.
-- [ ] After the review: the natural look on in the game, then the characters.
+- [x] After the review: the natural look on in the game. Next: the characters.
 
 ### Phase C — character silhouette pass (step 2, waiting for review)
 Blockout placeholders only (named `*_blockout`), to choose a silhouette before any final
