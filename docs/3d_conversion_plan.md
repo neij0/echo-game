@@ -507,6 +507,15 @@ Updated with every step, so a new session knows where the conversion stands.
   Readability: stones lie only beside rock at least `pebble_min_rock_height` (0.5) high
   and reach `pebble_reach` (0.55) from it, so doorways and the ways through a room keep
   clear sand; the scanned stones are single pebbles (0.25 units), not clusters.
+  **Irregular placement** (after a review found the walls reading like paved cobbles):
+  walking a rock's outline, each spot rolls into a bare gap (`gap_chance`, a stretch
+  `gap_scale_min`-`_max` x `piece_spacing` long), one big standout piece
+  (`big_piece_chance`, scaled near `piece_scale_max`), a loose cluster of 2-3 smaller
+  pieces (`cluster_chance`, jittered sideways, `cluster_spread` apart) or one ordinary
+  piece at the random full `piece_scale_min`-`_max` range (now much wider: 0.6-2.0), each
+  turned a random way round; `piece_spacing` is an average only, never a fixed cadence.
+  Tops are thinned unevenly (`top_chance`) and their height varies more
+  (`top_height_scale_min`-`_max`).
 - [x] Shaders: `ocean_floor` (two texture layers, ripples in patches, sparkle that
   also flares in the pulse), `ocean_rock` (three-sided projection, strata, cracks,
   dark sandy base, silt on tops, moss in shelter, barnacles low), both with the depth
@@ -516,9 +525,12 @@ Updated with every step, so a new session knows where the conversion stands.
   look until the review) / `set_natural_look`. Look-dev room: `tools/lookdev_room.tscn`.
 - [x] Pictures in `docs/lookdev_ocean/` (old / new, at game distance from two spots and
   close, each dark / pulse front / afterglow, plus the lit overview), remade with the
-  scanned kit. Cost (RX 7800 XT, 1080p, vsync off): level 1 (9 rooms, 5,367 pieces)
-  947 -> 800 FPS (GPU 0.68 -> 0.85 ms), level 7 (16 rooms, 9,402 pieces) 949 -> 764 FPS
-  (GPU 0.68 -> 0.89 ms); build +0.1-0.2 s; no frame over 16.7 ms in either look.
+  scanned kit and again after the irregular placement pass. Cost (RX 7800 XT, 1080p,
+  vsync off): level 1 (9 rooms, 1,736 pieces) 945 -> 790 FPS (GPU 0.59 -> 0.75 ms),
+  level 7 (16 rooms, 3,198 pieces) 942 -> 757 FPS (GPU 0.60 -> 0.75 ms); build
+  +0.03-0.08 s; no frame over 16.7 ms in either look. Fewer, bigger, more varied pieces
+  than the first pass (5,367 / 9,402) read as rock, not a paved surface, and cost about
+  the same.
 - [ ] After the review: the natural look on in the game, then the characters.
 
 ### Phase C — character silhouette pass (step 2, waiting for review)
