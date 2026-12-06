@@ -931,6 +931,41 @@ The world is tilted to match the characters, still 2D:
   right-to-left (`Game.apply_direction`). The UI font is Tajawal (`assets/fonts/`, OFL),
   set as the project's custom font so Arabic renders everywhere.
 
+## Art source rule
+Where everything the player sees and hears is allowed to come from. This rule outranks
+convenience: when in doubt, the asset does not ship.
+- **Forbidden in the shipped game**: AI-generated images, textures, 3D models, sounds or
+  music — in the build, in the store page, in trailers, screenshots and any other marketing.
+  No AI-made asset is traced, re-topologised, repainted or "cleaned up" into a shipped one
+  either: a derived asset is still AI art. AI **reference** images may be kept in `docs/ref/`
+  only (mood, proportions, silhouette ideas to work from by hand); they are never imported by
+  Godot, never shipped and never shown publicly. Anything AI-shaped that is already in the
+  repo is a **blockout**: named `*_blockout`, marked as such in `assets/models/LICENSES.md`,
+  and replaced before release (`assets/models/rocks/ocean/ocean_rock_kit_blockout.glb`, the
+  character blockouts).
+- **Allowed**:
+  - **Human-made CC0 assets**, each with a `LICENSE.md` beside it (source URL, author,
+    licence, date, what was changed) and a row in `assets/models/LICENSES.md`: Poly Haven
+    (models, textures, HDRIs), ambientCG (textures), Kenney (models, textures, particle and
+    UI art), Sonniss GDC bundles and Freesound **CC0 only** (never CC-BY or NC without a
+    written decision first). Technical reduction of such an asset (decimate, weld, rescale,
+    re-export, retexture with its own maps) is allowed and logged in its `LICENSE.md`.
+    Mixamo is free to use in a game but is not CC0: its files are never redistributed on
+    their own.
+  - **The user's own work**: drawings (Krita), models (Blender, e.g. `art/echo/`), textures
+    and recordings. These are the final art; `tools/` scripts never invent or alter a shape.
+  - **Code-made effects**: shaders, particles, procedural motion and procedural audio
+    (`tools/generate_sounds.py`), where **the user decides the look** (colours, feel, timing)
+    and reviews the result before it is kept. Code is not art generation: the user owns the
+    design decisions, Claude Code writes the maths.
+- **Claude Code's part**: technical work *on* the user's art — export, rigging, weights,
+  cleanup that keeps the shape, checks (`art/echo/check_model.py`), pipeline scripts — and
+  code-made effects the user has specified and reviewed. **Never redesign the user's art**:
+  no changing proportions, silhouettes, colours or shapes without being asked for that exact
+  change.
+- Effects follow `docs/vfx_style_guide.md` (palette per character, telegraphs, readability,
+  the effect families and their tuning resources).
+
 ## Folders
 - `scenes/` — `.tscn` scenes (`splash_screen`, `title_screen`, `main_menu`, `journey_screen`,
   `game`, `story_screen`, and
@@ -1018,7 +1053,8 @@ The world is tilted to match the characters, still 2D:
     scene never change a test.
 - `skills/` — `SkillDefinition`s (`echo/`, `guardian/`, `shared/`, `fallback/`) and
   `skill_catalog.tres`; `scenes/skills/` — the active skill scenes
-- `docs/` — design notes (e.g. `skills.md`: more skill ideas for later)
+- `docs/` — design notes (e.g. `skills.md`: more skill ideas for later, `vfx_style_guide.md`:
+  the rules every effect follows); `docs/ref/` — hand-work reference images only (never shipped)
 
 ## Adding a new world
 All world-specific values live in its `WorldConfig` (`scripts/world_config.gd`); scripts get
