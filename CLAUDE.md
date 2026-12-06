@@ -159,13 +159,24 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   (`WorldLook`, `worlds/ocean_look.tres`: floor + rock `ShaderMaterial`s with CC0 Poly
   Haven textures, `shaders/ocean_floor.gdshader` / `ocean_rock.gdshader` /
   `surface_detail.gdshaderinc` (depth tint) / `silt_haze.gdshader`, and the rock kit
-  `assets/models/rocks/ocean/ocean_rock_kit.glb` from `tools/blender/make_rock_kit.py`).
+  `assets/models/rocks/ocean/ocean_rock_kit.glb`). **The kit is 18 real scanned rocks
+  from Poly Haven** (CC0; boulders, coastal and mossy rocks, rubble, single stones):
+  `tools/fetch_rock_sources.py` downloads the scans listed in
+  `tools/blender/ocean_rock_sources.json` (geometry only, into the git-ignored
+  `.cache/rock_sources/`) and `tools/blender/make_ocean_rock_kit.py` reduces them
+  (loose parts separated, welded, decimated to 120-480 triangles each, 5,881 in the
+  kit, no UVs or materials, scaled uniformly and stood on the middle of their base):
+  technical steps only, no shape is modelled. `tools/blender/make_rock_kit.py` and its
+  `ocean_rock_kit_blockout.glb` are **blockout only, not used by the game** (AI-designed
+  shapes may not ship). Kinds: boulder, chunk, slab, overhang, rubble, pebbles.
   `RockDresser` puts kit pieces along each rock outline (only looks; the colliders stay
-  `RockMesher.add_colliders` on the outline). Licences: `assets/models/LICENSES.md`.
+  `RockMesher.add_colliders` on the outline); stones lie on the sand only beside rock at
+  least `pebble_min_rock_height` high, so doorways and the ways through a room stay
+  clear. Licences: `assets/models/LICENSES.md` and the folder's `LICENSE.md`.
   **Look-dev room**: `tools/lookdev_room.tscn` (F6; the level test with creatures frozen
   and no oxygen drain): K = classic / natural look, H = silt haze, plus the level-test
   keys. `-- look <folder> [level] [pictures]`: old / new pictures (dark, pulse front,
-  afterglow, lit) + FPS of both looks.
+  afterglow, close, lit) + FPS of both looks.
 - **Character blockouts** (Phase C silhouette pass, second review pending; the game still
   uses the capsules; **placeholders, not final art**; the pictures in `docs/ref/` are mood
   references only). Made by `tools/blender/make_character_blockouts.py` ->

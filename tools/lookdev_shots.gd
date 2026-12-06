@@ -5,10 +5,11 @@ extends Node
 ## godot --path . res://tools/lookdev_room.tscn -- look <folder> [level number] [pictures]
 ## For the classic and the natural look, from the same two spots of the same
 ## level (same seed): the start and a spot beside rock, each dark (no pulse),
-## with a pulse's front on its way and in its afterglow; plus one picture of
-## each look with the lights up (to judge the shapes). Then the frame rate of
-## both looks (vsync off, 1920x1080) while the players swim about and the
-## Echo pulses, on this level and on the world's largest one.
+## with a pulse's front on its way and in its afterglow; the rock spot again
+## in a close view (the pieces at arm's length); plus one picture of each look
+## with the lights up (to judge the shapes). Then the frame rate of both looks
+## (vsync off, 1920x1080) while the players swim about and the Echo pulses, on
+## this level and on the world's largest one.
 
 @export var test: LookdevRoom
 @export var folder: String = ""
@@ -23,6 +24,11 @@ extends Node
 @export var lit_size: float = 26.0
 ## Energy of the sun used for that picture only.
 @export var lit_sun: float = 2.2
+## The camera's view height for the close pictures (units; the game plays at
+## 14-21), and the game's own range it goes back to.
+@export var close_size: float = 7.0
+@export var game_size_min: float = 14.0
+@export var game_size_max: float = 21.0
 ## The seed both looks are built with.
 @export var seed_value: int = 4242
 
@@ -78,6 +84,7 @@ func _run() -> void:
 		test.camera.snap_to_players()
 		await _wait(settle_time)
 		await _pictures(look, "rock")
+		await _close_pictures(look)
 	if benchmark:
 		var largest: int = _helper._largest_level()
 		for number: int in [level_number, largest]:
@@ -100,13 +107,27 @@ func _pictures(look: String, spot: String) -> void:
 	await _wait(test.sonar.get_lifetime(pulse.pulse_expand_time))
 
 
+## The spot beside rock seen close (the kit pieces at arm's length): dark and
+## in a pulse's afterglow.
+func _close_pictures(look: String) -> void:
+	_set_view(close_size, close_size, close_size)
+	await _wait(settle_time)
+	await _pictures(look, "close")
+	_set_view(game_size_min, game_size_max, game_size_min)
+	await _wait(settle_time)
+
+
+func _set_view(low: float, high: float, now: float) -> void:
+	test.camera.min_size = low
+	test.camera.max_size = high
+	test.camera.size = now
+
+
 ## The start with the lights up and a wider view (shapes, not mood).
 func _lit_picture(look: String) -> void:
 	var ambient_before: float = test.darkness.ambient_energy
 	var volumetric_before: bool = test.darkness.environment.volumetric_fog_enabled
-	test.camera.min_size = lit_size
-	test.camera.max_size = lit_size
-	test.camera.size = lit_size
+	_set_view(lit_size, lit_size, lit_size)
 	test.darkness.ambient_energy = lit_ambient
 	test.darkness.environment.volumetric_fog_enabled = false
 	var sun := DirectionalLight3D.new()
@@ -119,9 +140,7 @@ func _lit_picture(look: String) -> void:
 	sun.queue_free()
 	test.darkness.environment.volumetric_fog_enabled = volumetric_before
 	test.darkness.ambient_energy = ambient_before
-	test.camera.min_size = 14.0
-	test.camera.max_size = 21.0
-	test.camera.size = 14.0
+	_set_view(game_size_min, game_size_max, game_size_min)
 	await _wait(0.4)
 
 

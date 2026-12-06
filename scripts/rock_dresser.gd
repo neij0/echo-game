@@ -4,7 +4,8 @@ extends RefCounted
 ## read as natural rock instead of an extruded outline: pieces stand side by
 ## side along every rock outline (their height follows the rock's height
 ## there, so they stay low near doorways), more lie on top of wide rock, and
-## pebbles lie on the sand along the walls. Only looks: the room's own rock
+## pebbles lie on the sand along the walls (never beside low rock, so the
+## doorways and the ways through a room stay clear). Only looks: the room's own rock
 ## mesh stays underneath as the core and its colliders (the outline) are the
 ## only solid thing. A piece is kept inside the outline except for
 ## WorldLook.piece_overhang. One MultiMesh per kit piece and room.
@@ -83,7 +84,10 @@ static func _wall_pieces(look: WorldLook, outline: PackedVector2Array, height_at
 			at += look.piece_spacing * rng.randf_range(0.8, 1.2)
 			if not inner.has_point(point):
 				continue
-			_wall_piece(look, outline, point, outward, height_at.call(point) as float, rng, placed)
+			var rock_height: float = height_at.call(point) as float
+			_wall_piece(look, outline, point, outward, rock_height, rng, placed)
+			if rock_height < look.pebble_min_rock_height:
+				continue  # a doorway or a low way through: the sand stays clear
 			if not pebbles.is_empty() and rng.randf() < pebble_chance:
 				var pebble: Dictionary = pebbles[rng.randi() % pebbles.size()]
 				var spot: Vector2 = point + outward * rng.randf_range(0.15, look.pebble_reach)

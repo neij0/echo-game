@@ -18,6 +18,10 @@ desktop.ini
 # Python caches
 __pycache__/
 
+# Downloaded source assets (tools/fetch_rock_sources.py): only what is built
+# from them is in the repository
+/.cache/
+
 # Blender backups (art/): the .blend itself stays in git while under 50 MB
 *.blend1
 *.blend2

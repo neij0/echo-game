@@ -488,12 +488,25 @@ Updated with every step, so a new session knows where the conversion stands.
 ### Phase C — look-dev room (step 1, waiting for review)
 - [x] CC0 textures from Poly Haven (`assets/textures/ocean/`: Dense Sand, Rock Face, 1K
   albedo / normal / ARM, a `LICENSE.md` beside each, index `assets/models/LICENSES.md`).
-- [x] Rock kit: 18 pieces made by `tools/blender/make_rock_kit.py` (Blender 5.2 headless,
-  no source model) -> `assets/models/rocks/ocean/ocean_rock_kit.glb`.
+- [x] Rock kit: **18 pieces from 13 real scanned rocks of Poly Haven** (CC0: Boulder 01,
+  Coast Rocks 05, Rock 07 / 09, Rock Face 01 / 02, Rock Moss Set 01, Namaqualand
+  Boulder 03-06, Boulders 01, Stones 01) -> `assets/models/rocks/ocean/ocean_rock_kit.glb`.
+  `tools/fetch_rock_sources.py` downloads the geometry of the scans named in
+  `tools/blender/ocean_rock_sources.json` into the git-ignored `.cache/rock_sources/`;
+  `tools/blender/make_ocean_rock_kit.py` separates the loose rocks of a scan, welds,
+  decimates to 120-480 triangles each (5,881 in the kit, 124 KB), drops UVs and
+  materials and stands each piece on the middle of its base, scaled uniformly: technical
+  steps only, the real shapes stay. Credits and changes in the folder's `LICENSE.md`.
+  The first kit (`tools/blender/make_rock_kit.py` -> `ocean_rock_kit_blockout.glb`) was
+  AI-designed, so by the no-AI-art rule it may not ship: it stays as a blockout for
+  comparison and is not used by the look.
 - [x] `WorldLook` (`worlds/ocean_look.tres`, `WorldConfig.look`): the floor / rock
   materials and the kit placement. `RockDresser` dresses each room's rock (pieces
-  along every outline, more on wide tops, pebbles on the sand; MultiMesh per piece
+  along every outline, more on wide tops, stones on the sand; MultiMesh per piece
   and room); the extruded rock stays as the core and the colliders are unchanged.
+  Readability: stones lie only beside rock at least `pebble_min_rock_height` (0.5) high
+  and reach `pebble_reach` (0.55) from it, so doorways and the ways through a room keep
+  clear sand; the scanned stones are single pebbles (0.25 units), not clusters.
 - [x] Shaders: `ocean_floor` (two texture layers, ripples in patches, sparkle that
   also flares in the pulse), `ocean_rock` (three-sided projection, strata, cracks,
   dark sandy base, silt on tops, moss in shelter, barnacles low), both with the depth
@@ -501,9 +514,11 @@ Updated with every step, so a new session knows where the conversion stands.
   cut-away; `silt_haze` (a fog volume near the floor).
 - [x] `LevelBuilder.natural_look` (off by default: the game still uses the classic
   look until the review) / `set_natural_look`. Look-dev room: `tools/lookdev_room.tscn`.
-- [x] Pictures in `docs/lookdev_ocean/` (old / new, dark / pulse front / afterglow).
-  Cost (RX 7800 XT, 1080p, vsync off): level 1 900 -> 751 FPS (GPU 0.58 -> 0.80 ms),
-  level 7 (16 rooms, 9643 pieces) 901 -> 716 FPS; build +0.1-0.2 s.
+- [x] Pictures in `docs/lookdev_ocean/` (old / new, at game distance from two spots and
+  close, each dark / pulse front / afterglow, plus the lit overview), remade with the
+  scanned kit. Cost (RX 7800 XT, 1080p, vsync off): level 1 (9 rooms, 5,367 pieces)
+  947 -> 800 FPS (GPU 0.68 -> 0.85 ms), level 7 (16 rooms, 9,402 pieces) 949 -> 764 FPS
+  (GPU 0.68 -> 0.89 ms); build +0.1-0.2 s; no frame over 16.7 ms in either look.
 - [ ] After the review: the natural look on in the game, then the characters.
 
 ### Phase C — character silhouette pass (step 2, waiting for review)

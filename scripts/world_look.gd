@@ -16,14 +16,14 @@ extends Resource
 @export_range(0.0, 1.0) var outer_rock_darken: float = 0.25
 
 @export_group("Rock Kit")
-## A scene of rock meshes named rock_<kind>_<letter> (kinds: boulder, slab,
-## column, spire, overhang, chunk, rubble, pebbles), each standing on the
-## floor at its origin (tools/blender/make_rock_kit.py).
+## A scene of rock meshes named rock_<kind>_<letter> (kinds: boulder, chunk,
+## slab, overhang, rubble, pebbles), each standing on the floor at its origin
+## (tools/blender/make_ocean_rock_kit.py: real scanned rocks, reduced).
 @export var rock_kit: PackedScene
 ## Chance weight of each kind along a wall of normal height.
-@export var kind_weights: Dictionary = {"boulder": 4.0, "chunk": 2.5, "slab": 1.5, "overhang": 1.2, "column": 1.0, "spire": 0.5}
+@export var kind_weights: Dictionary = {"boulder": 4.0, "chunk": 2.5, "slab": 1.5, "overhang": 1.2}
 ## Kinds that only stand where the rock is at least tall_height high.
-@export var tall_kinds: PackedStringArray = PackedStringArray(["column", "spire", "overhang"])
+@export var tall_kinds: PackedStringArray = PackedStringArray(["overhang"])
 @export var tall_height: float = 0.9
 ## Kinds used where the rock is lower than low_height (near doorways).
 @export var low_kinds: PackedStringArray = PackedStringArray(["rubble", "slab"])
@@ -59,10 +59,14 @@ extends Resource
 @export var top_kinds: PackedStringArray = PackedStringArray(["slab", "boulder", "chunk"])
 
 @export_group("Pebbles")
-## Small stones on the sand along the walls (never solid): one cluster about
-## every pebble_spacing units, up to pebble_reach from the rock.
+## Small stones on the sand along the walls (never solid): one about every
+## pebble_spacing units, up to pebble_reach from the rock.
 @export var pebble_spacing: float = 3.0
-@export var pebble_reach: float = 0.8
+@export var pebble_reach: float = 0.55
+## Readability: no stones where the rock beside them is lower than this, so
+## the doorways and the ways through a room (where the rock drops to
+## LevelBuilder.doorway_rock_height) stay clear sand.
+@export var pebble_min_rock_height: float = 0.5
 @export var pebble_scale_min: float = 0.6
 @export var pebble_scale_max: float = 1.3
 

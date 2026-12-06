@@ -1,0 +1,81 @@
+{
+  "_comment": [
+    "The real scanned rocks the Ocean rock kit is built from (Poly Haven, CC0).",
+    "tools/fetch_rock_sources.py downloads the geometry of every asset listed here",
+    "(the .gltf and its .bin only: the kit has no textures, the rock shader paints it),",
+    "tools/blender/make_ocean_rock_kit.py turns them into assets/models/rocks/ocean/ocean_rock_kit.glb.",
+    "Per asset: split = separate the loose parts of the scan (several rocks in one scan)",
+    "and sort them by size, biggest first.",
+    "Per piece: part = which loose part (0 = the biggest), name = rock_<kind>_<letter>",
+    "(the RockDresser picks pieces by kind), triangles = the decimation target, and",
+    "reach = how far the piece reaches sideways from its base middle (world units).",
+    "The piece is scaled uniformly to that reach, so the real rock keeps its shape and",
+    "its own proportions: how tall it stands is whatever the rock really is. The kind of",
+    "a piece follows from that height (tall ones dress tall rock, flat ones lie low)."
+  ],
+  "assets": {
+    "boulder_01": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_boulder_a", "triangles": 420, "reach": 0.85}]
+    },
+    "namaqualand_boulder_04": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_boulder_b", "triangles": 400, "reach": 0.85}]
+    },
+    "namaqualand_boulder_06": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_boulder_c", "triangles": 380, "reach": 0.8}]
+    },
+    "namaqualand_boulder_03": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_chunk_a", "triangles": 400, "reach": 0.9}]
+    },
+    "rock_07": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_chunk_b", "triangles": 340, "reach": 0.85}]
+    },
+    "rock_09": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_rubble_c", "triangles": 200, "reach": 0.5}]
+    },
+    "namaqualand_boulder_05": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_slab_a", "triangles": 400, "reach": 0.85}]
+    },
+    "coast_rocks_05": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_slab_b", "triangles": 460, "reach": 0.95}]
+    },
+    "rock_face_01": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_overhang_b", "triangles": 460, "reach": 0.85}]
+    },
+    "rock_face_02": {
+      "split": false,
+      "pieces": [{"part": 0, "name": "rock_overhang_a", "triangles": 480, "reach": 0.8}]
+    },
+    "rock_moss_set_01": {
+      "split": true,
+      "pieces": [
+        {"part": 0, "name": "rock_chunk_c", "triangles": 380, "reach": 0.9},
+        {"part": 2, "name": "rock_chunk_d", "triangles": 360, "reach": 0.85},
+        {"part": 3, "name": "rock_boulder_d", "triangles": 400, "reach": 0.8}
+      ]
+    },
+    "namaqualand_boulders_01": {
+      "split": true,
+      "pieces": [
+        {"part": 0, "name": "rock_rubble_a", "triangles": 220, "reach": 0.45},
+        {"part": 1, "name": "rock_rubble_b", "triangles": 200, "reach": 0.45}
+      ]
+    },
+    "namaqualand_stones_01": {
+      "split": true,
+      "pieces": [
+        {"part": 0, "name": "rock_pebbles_a", "triangles": 140, "reach": 0.16},
+        {"part": 1, "name": "rock_pebbles_b", "triangles": 130, "reach": 0.15},
+        {"part": 2, "name": "rock_pebbles_c", "triangles": 120, "reach": 0.13}
+      ]
+    }
+  }
+}

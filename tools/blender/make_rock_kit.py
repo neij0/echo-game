@@ -1,5 +1,12 @@
-"""Builds the Ocean rock kit (boulders, slabs, columns, a spire, overhangs,
-angular chunks, rubble and pebbles) and exports it as one .glb.
+"""Builds a **blockout** rock kit (boulders, slabs, columns, a spire,
+overhangs, angular chunks, rubble and pebbles) and exports it as one .glb.
+
+BLOCKOUT ONLY, NOT USED BY THE GAME: the shapes below were designed by an AI
+assistant, which the project's no-AI-art rule does not allow to ship. The
+natural look is dressed with real scanned rocks instead
+(`tools/blender/make_ocean_rock_kit.py` -> `ocean_rock_kit.glb`). This script
+stays for quick layout tests and for comparing against that kit; its output
+is `assets/models/rocks/ocean/ocean_rock_kit_blockout.glb`.
 
 Run headless:
   blender --background --python tools/blender/make_rock_kit.py -- <out.glb> [seed]
