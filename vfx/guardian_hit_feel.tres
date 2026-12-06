@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HitFeel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hit_feel.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+quick_strength = 0.4
+finisher_strength = 0.75
+kill_strength = 1.0
+hit_stop_min = 0.03
+hit_stop_max = 0.085
+hit_stop_time_scale = 0.04
+shake_min = 0.035
+shake_max = 0.18
+shake_time_min = 0.12
+shake_time_max = 0.3
+flash_time_min = 0.07
+flash_time_max = 0.16
+stagger_scale = 1.0
+knockback_scale = 1.0
+rumble_weak_min = 0.1
+rumble_weak_max = 0.34
+rumble_strong_min = 0.0
+rumble_strong_max = 0.2
+rumble_time_min = 0.06
+rumble_time_max = 0.16

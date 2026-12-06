@@ -150,7 +150,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `godot --headless --path . --fixed-fps 60 res://tools/test_walls.tscn`;
   `tools/test_core.tscn` (headless: creature senses, chase speeds,
   leash-aware chase speed, lunge, alerting, search, the unkillable creature giving up,
-  navigation round a wall, sword reveal rules + Exposed kill, close
+  navigation round a wall, sword reveal rules + Exposed kill, the hit feel (the hit stop
+  is short, capped and never stacks; flash, stagger, knockback), close
   sense, distress pulse, sonar blocked by rock, revive decay, mending, goal arrow):
   `godot --headless --path . --fixed-fps 60 res://tools/test_core.tscn`; `tools/test_save.gd`;
   `tools/check_scripts.tscn`.
@@ -184,6 +185,34 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   and no oxygen drain): K = classic / natural look, H = silt haze, plus the level-test
   keys. `-- look <folder> [level] [pictures]`: old / new pictures (dark, pulse front,
   afterglow, close, lit) + FPS of both looks.
+- **Combat feel — Guardian melee** (first pass, review pending; `docs/vfx_style_guide.md`:
+  one tuning Resource per effect, its values in a `.tres` under `vfx/`).
+  **Every landed hit** goes through `CombatFeel` (built by `SwordAbility`) with the values
+  of `HitFeel` (`vfx/guardian_hit_feel.tres`): a short **hit stop** scaled by the hit's
+  strength (quick 0.4 / finisher 0.75 / Exposed kill 1.0 -> 0.03-0.085 s; hard cap
+  `CombatFeel.MAX_HIT_STOP` 0.09 s; **never stacks**, a second hit can only lengthen the
+  running one; counted without the time scale, so it lasts the same at any frame rate and
+  always ends, even on a scene change), a **camera shake** (0.035-0.18), the creature's
+  **white flash** (`Creature.flash_hit`, 0.07-0.16 s), the stagger and knockback scales,
+  and a light **gamepad rumble** on the attacker's own pad (`Player.joypad_device`;
+  nothing on the keyboard). Each part can be switched off on its own (the test below).
+  **The slash** is `SlashVfx` + `SlashStyle` (`vfx/guardian_slash.tres`), **gold** (the
+  Guardian's colour, the same gold as the Exposed ring), in the guide's four stages:
+  anticipation (the floor the arc will sweep glows faintly during the finisher's wind-up),
+  release (the band trailing the blade, a textured smear over it, a glint at the tip),
+  impact (sparks out of the contact point + a flash on the floor there), fade. Sprites:
+  **Kenney Particle Pack** (CC0) in `assets/textures/particles/` (licence file + a row in
+  `assets/models/LICENSES.md`); greyscale, so every colour comes from the `.tres`.
+  **No new sounds**: the sword's own impact sounds are kept (new ones wait for a recording).
+  The **Exposed ring** (`ExposedMark`) was toned down (energy 3.0 -> 1.8, width 0.06 ->
+  0.042, opacity 0.4-0.7, shorter ticks): it is the timer the Guardian reads, so it must
+  stay legible at game distance without dominating the screen.
+  **Test stage**: `tools/combat_feel_test.tscn` (F6): a flat arena, both players, three
+  dummy creatures and a boss-sized one (they stand still, never chase, never hurt anyone
+  and never die). Keys: 1 hit stop, 2 shake, 3 flash, 4 slash arc, 5 sparks, 6 rumble,
+  0 all on / off, 7 the Exposed ring before / after the pass, E Expose the dummies,
+  R restart. `-- shots <folder>` (run it with `--fixed-fps 60`) saves the slash frame by
+  frame, the frames round a hit and the ring before / after: `docs/combat_feel/`.
 - **Character blockouts** (Phase C silhouette pass, second review pending; the game still
   uses the capsules; **placeholders, not final art**; the pictures in `docs/ref/` are mood
   references only). Made by `tools/blender/make_character_blockouts.py` ->
@@ -983,6 +1012,9 @@ convenience: when in doubt, the asset does not ship.
   `music/` (layers + stingers), `ambience/`; older files directly in `assets/audio/`
   (all still used: sonar tick, station refill, ancient light, lockdown rumble, creature heartbeat)
 - `assets/fonts/` — UI font (Tajawal, with its OFL licence)
+- `assets/textures/particles/` — effect sprites (Kenney Particle Pack, CC0, with its
+  `LICENSE.md`); `vfx/` — one tuning `.tres` per effect (`guardian_hit_feel`,
+  `guardian_slash`), see `docs/vfx_style_guide.md`
 - `assets/concepts/` — concept art references (not imported by Godot: has a `.gdignore`)
 - `tools/` — helper scripts outside the game:
   - `generate_sounds.py` (Python)

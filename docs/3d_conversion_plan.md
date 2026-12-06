@@ -605,3 +605,35 @@ After the first review: one final blockout each, the first variants kept for com
 - [x] Echo: a slim skirt instead of the round bell, bluer pale silver (her warm light made
   her cream), softer leaf ears swept back.
 - [x] Pictures retaken in `docs/character_blockouts/final/`; `test_characters`: 157 checks.
+
+### Combat feel — Guardian melee (waiting for review)
+First pass of the combat feel, following `docs/vfx_style_guide.md` (one tuning Resource
+per effect, values in a `.tres` under `vfx/`).
+- [x] **Hit feel** on every landed hit: `HitFeel` (`vfx/guardian_hit_feel.tres`) + the
+  `CombatFeel` node the sword builds. A short hit stop scaled by the strength of the hit
+  (quick 0.4, finisher 0.75, Exposed kill 1.0 -> 0.03-0.085 s, hard cap
+  `CombatFeel.MAX_HIT_STOP` 0.09, never stacking, counted without the time scale so it
+  lasts the same at any frame rate), a camera shake (0.035-0.18), the creature's white
+  flash (`Creature.flash_hit`, 0.07-0.16 s), the stagger and knockback scales, and a light
+  rumble on the attacker's own gamepad only.
+- [x] **Slash VFX**: `SlashStyle` (`vfx/guardian_slash.tres`) + `SlashVfx`. Gold now (the
+  Guardian's colour, the Exposed ring's gold), in the guide's four stages: anticipation
+  (the floor the arc will sweep glows faintly during the finisher's wind-up), release
+  (the band trailing the blade + a textured smear + a glint at the tip), impact (sparks
+  out of the contact point and a flash on the floor there), fade (the band thins out).
+- [x] **Textures**: four sprites from the Kenney Particle Pack (CC0) in
+  `assets/textures/particles/` with their `LICENSE.md` and a row in
+  `assets/models/LICENSES.md`.
+- [x] **Exposed ring toned down** (`ExposedMark`): energy 3.0 -> 1.8, width 0.06 -> 0.042,
+  opacity 0.5-1.0 -> 0.4-0.7, shorter ticks. It is a timer the Guardian reads, not an
+  effect; at game distance it still reads, on screen it no longer dominates.
+- [x] **No new sounds**: the sword's own impact sounds are kept; nothing is added until
+  there is an approved recording.
+- [x] `tools/combat_feel_test.tscn` (F6): flat arena, both players, three dummies and a
+  boss-sized one; keys 1-6 switch hit stop / shake / flash / slash arc / sparks / rumble,
+  7 the Exposed ring before / after, E Exposes the dummies.
+  `-- shots <folder>` (with `--fixed-fps 60`) saves the pictures in `docs/combat_feel/`.
+- [x] `tools/test_core.tscn`: 57 checks (8 new for the hit feel). `test_game` 73,
+  `test_levels` 82, `check_scripts` 188 scripts, all green.
+- [ ] After the review: the same `HitFeel` / effect-resource pattern for the Echo's skills
+  and the boss attacks (Phase D).

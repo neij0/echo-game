@@ -53,7 +53,7 @@ creature = NodePath("..")
 [node name="ExposedMark" type="MeshInstance3D" parent="." node_paths=PackedStringArray("creature")]
 script = ExtResource("7_mark")
 creature = NodePath("..")
-energy = 3.0
+energy = 1.8
 
 [node name="StuckWatch" type="Node" parent="." node_paths=PackedStringArray("creature")]
 script = ExtResource("9_stuck")

@@ -16,9 +16,14 @@ extends Node3D
 ## tick shows it.
 ## Skills: "sword_arc_mult" widens both arcs (at most a full circle).
 ## Look (a placeholder blade until the Guardian's model, Phase C): a dark blade
-## whose edge glows gold inside the Echo's light, a bright slash arc on the
-## floor that trails the swing (drawn over rock), and a small body lunge per hit
-## (get_lunge_offset, used by the body; the finisher pulls back first).
+## whose edge glows gold inside the Echo's light, the gold slash of SlashVfx
+## (arc, smear, tip glint, impact sparks; vfx/guardian_slash.tres), and a small
+## body lunge per hit (get_lunge_offset, used by the body; the finisher pulls
+## back first).
+## Feel: every landed hit goes through the CombatFeel child
+## (vfx/guardian_hit_feel.tres): a short hit stop, a camera shake, the white
+## flash on the creature and a light rumble on the Guardian's own gamepad,
+## all scaled by the strength of the hit (quick, finisher, Exposed kill).
 ## 3D: lengths are world units; it lives on the Guardian but keeps its own
 ## world position (top_level), following his drawn (interpolated) position.
 
@@ -48,20 +53,26 @@ signal exposed_kill(creature_position: Vector3)
 @export var finisher_knockback: float = 6.4
 ## Seconds after the finisher before a new combo can start.
 @export var finisher_recovery: float = 0.35
+## How far past the start of the arc the blade pulls back during the wind-up
+## (1 = exactly the start of the arc).
+@export var windup_pull_back: float = 1.1
+
+@export_group("Hit Feel")
+## How a landed hit feels: hit stop, camera shake, the creature's white flash
+## and the rumble (vfx/guardian_hit_feel.tres, played by the CombatFeel child
+## built below). The three kinds of hit only differ in the strength they send.
+@export var hit_feel: HitFeel
+## The look of the slash: the gold arc and the impact sparks
+## (vfx/guardian_slash.tres, drawn by the SlashVfx child built below).
+@export var slash_style: SlashStyle
 
 @export_group("Exposed Kill")
-## Real-time seconds the game freezes on an Exposed kill.
-@export var hit_stop_duration: float = 0.08
-## Engine time scale during the hit-stop (0 = full freeze).
-@export_range(0.0, 1.0) var hit_stop_time_scale: float = 0.02
 @export var burst_color: Color = Color(1.0, 0.8, 0.3)
 @export var burst_energy: float = 4.0
 @export var burst_radius: float = 1.9
 @export var burst_time: float = 0.45
 @export var burst_ray_count: int = 10
 @export var burst_width: float = 0.08
-@export var kill_shake_strength: float = 0.18
-@export var kill_shake_duration: float = 0.3
 
 @export_group("Combo")
 ## Seconds after a hit ends during which pressing continues the combo.
@@ -111,16 +122,6 @@ signal exposed_kill(creature_position: Vector3)
 ## Horizontal (screen) share of the facing needed to flip it.
 @export_range(0.0, 1.0) var facing_flip_threshold: float = 0.3
 
-@export_group("Slash Arc")
-@export var arc_color: Color = Color(0.85, 0.9, 1.0)
-@export var arc_energy: float = 2.2
-## Opacity of the newest part of the arc (older parts and the end of the hit fade).
-@export_range(0.0, 1.0) var arc_alpha: float = 0.55
-## Inner edge of the arc band, as a share of the reach.
-@export_range(0.0, 1.0) var arc_inner_ratio: float = 0.72
-## The finisher's arc is this much brighter.
-@export var finisher_arc_boost: float = 1.6
-
 @export_group("Aim Tick")
 ## A faint mark beyond the blade tip while the right stick aims.
 @export var aim_tick_color: Color = Color(0.85, 0.9, 1.0)
@@ -162,7 +163,10 @@ var _burst_ages: PackedFloat32Array = PackedFloat32Array()
 var _blade: MeshInstance3D
 var _guard: MeshInstance3D
 var _blade_material: StandardMaterial3D
-var _arc: GlowLines
+var _slash: SlashVfx
+var _feel: CombatFeel
+## True while the slash is being drawn, so its fade starts once.
+var _slash_active: bool = false
 var _bursts: GlowLines
 var _tick: GlowLines
 
@@ -194,6 +198,16 @@ func _process(delta: float) -> void:
 
 func is_attacking() -> bool:
 	return hit_index >= 0
+
+
+## The hit feel and the slash look of this sword (the combat feel test
+## switches their parts on and off; the game never needs them).
+func get_combat_feel() -> CombatFeel:
+	return _feel
+
+
+func get_slash_vfx() -> SlashVfx:
+	return _slash
 
 
 ## Where the blade points right now (world space, unit): during a hit it
@@ -325,12 +339,17 @@ func _apply_damage() -> void:
 		var damage: int = finisher_damage if is_finisher else quick_damage
 		var creature_position: Vector3 = creature.global_position
 		var killed_exposed: bool = creature.take_damage(damage, player,
-			finisher_stagger if is_finisher else quick_stagger,
-			finisher_knockback if is_finisher else quick_knockback, is_finisher)
+			(finisher_stagger if is_finisher else quick_stagger) * _feel.stagger_scale(),
+			(finisher_knockback if is_finisher else quick_knockback) * _feel.knockback_scale(),
+			is_finisher)
 		if killed_exposed:
 			_on_exposed_kill(creature_position)
 		else:
 			_play(heavy_impact_sound if is_finisher else impact_sound, creature_position)
+		# How the hit feels (stop, shake, flash, rumble) and the sparks where it landed.
+		var strength: float = _hit_strength(is_finisher, killed_exposed)
+		_feel.hit(creature, player, strength)
+		_slash.impact(_contact_point(creature_position, reach), _swing_dir, strength)
 		hit_landed.emit(creature, damage)
 	# Things the blade can knock back (the Angler's orbs): deflect(attacker).
 	for node: Node in get_tree().get_nodes_in_group("deflectables"):
@@ -342,6 +361,25 @@ func _apply_damage() -> void:
 		if offset.length() <= reach + deflect_margin and absf(aim.angle_to(offset)) <= half_arc:
 			if target.call("deflect", player):
 				_play(impact_sound, target.global_position)
+				_slash.impact(_contact_point(target.global_position, reach), _swing_dir,
+					hit_feel.quick_strength if hit_feel else 0.0)
+
+
+## 0 = the lightest hit, 1 = the heaviest (HitFeel).
+func _hit_strength(is_finisher: bool, killed_exposed: bool) -> float:
+	if hit_feel == null:
+		return 0.0
+	if killed_exposed:
+		return hit_feel.kill_strength
+	return hit_feel.finisher_strength if is_finisher else hit_feel.quick_strength
+
+
+## Where the blade met the body: on the way to it, at most a reach away.
+func _contact_point(target_position: Vector3, reach: float) -> Vector3:
+	var offset: Vector3 = _flat(target_position - player.global_position)
+	if offset.length() < 0.001:
+		return target_position
+	return player.global_position + offset.normalized() * minf(offset.length(), reach)
 
 
 func _on_exposed_kill(creature_position: Vector3) -> void:
@@ -350,16 +388,7 @@ func _on_exposed_kill(creature_position: Vector3) -> void:
 	var audio: AudioDirector = AudioDirector.find(get_tree())
 	if audio:
 		audio.play_after_silence(finisher_sound, creature_position, finisher_silence)
-	get_tree().call_group("shared_camera", "shake_with", kill_shake_strength, kill_shake_duration)
 	exposed_kill.emit(creature_position)
-	_hit_stop()
-
-
-func _hit_stop() -> void:
-	Engine.time_scale = hit_stop_time_scale
-	# This timer ignores the time scale, so it ends after real seconds.
-	await get_tree().create_timer(hit_stop_duration, true, false, true).timeout
-	Engine.time_scale = 1.0
 
 
 func _update_bursts(delta: float) -> void:
@@ -401,14 +430,21 @@ func _play(sound_name: String, at: Vector3) -> void:
 func _update_look() -> void:
 	var origin: Vector3 = player.get_global_transform_interpolated().origin + get_lunge_offset()
 	global_position = origin
-	_arc.clear()
 	_tick.clear()
 	var downed: bool = player.health.is_downed
 	_blade.visible = not downed
 	_guard.visible = not downed
-	if not downed:
+	if downed:
+		_slash.clear()
+		_slash_active = false
+	else:
 		if hit_index >= 0:
 			_update_swing_look(origin)
+			_slash_active = true
+		elif _slash_active:
+			# The swing has ended: the arc fades out from where it stopped.
+			_slash_active = false
+			_slash.end_swing()
 		_place_blade(origin)
 		var lit: bool = is_in_echo_light()
 		_blade_material.emission = lit_color if lit else dark_color
@@ -417,7 +453,6 @@ func _update_look() -> void:
 			var aim: Vector3 = player.get_stick_aim()
 			_tick.add_polyline(PackedVector3Array([origin + aim * aim_tick_distance, origin + aim * (aim_tick_distance + aim_tick_length)]),
 				aim_tick_width, Color(aim_tick_color, aim_tick_alpha), hand_height)
-	_arc.commit()
 	_tick.commit()
 	_draw_bursts()
 
@@ -432,20 +467,18 @@ func _update_swing_look(origin: Vector3) -> void:
 	# Alternate the slash direction so the combo reads as left, right, big.
 	var side: float = -1.0 if hit_index == 1 else 1.0
 	var base_angle: float = atan2(_swing_dir.z, _swing_dir.x)
+	var start: float = base_angle - half_arc * side
+	var finish: float = base_angle + half_arc * side
 	if swing_time < 0.0:
-		# Wind-up: sword pulled back to the start of the arc.
-		_blade_dir = _floor_direction(base_angle - half_arc * side * 1.1)
+		# Anticipation: sword pulled back past the start of the arc, and the
+		# floor it is about to sweep glows faintly.
+		_blade_dir = _floor_direction(base_angle - half_arc * side * windup_pull_back)
+		_slash.show_windup(origin, start, finish, reach, hand_height)
 		return
 	var t: float = clampf(swing_time / duration, 0.0, 1.0)
 	var sweep: float = minf(t * 2.5, 1.0)
-	var start: float = base_angle - half_arc * side
 	var now: float = start + 2.0 * half_arc * side * sweep
-	if sweep > 0.0:
-		var boost: float = finisher_arc_boost if is_finisher else 1.0
-		var fade: float = 1.0 - t
-		_arc.set_energy(arc_energy * boost)
-		_arc.add_band(origin, reach * arc_inner_ratio, reach, start, now,
-			Color(arc_color, 0.0), Color(arc_color, arc_alpha * fade), hand_height)
+	_slash.show_swing(origin, start, now, reach, is_finisher, t, hand_height)
 	_blade_dir = _floor_direction(now)
 
 
@@ -508,9 +541,16 @@ func _build_look() -> void:
 	_guard.top_level = true
 	_guard.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	holder.add_child(_guard)
-	_arc = _add_lines("SlashArc", arc_energy)
 	_bursts = _add_lines("KillBursts", burst_energy)
 	_tick = _add_lines("AimTick", aim_tick_energy)
+	_slash = SlashVfx.new()
+	_slash.name = "Slash"
+	_slash.style = slash_style
+	add_child(_slash)
+	_feel = CombatFeel.new()
+	_feel.name = "Feel"
+	_feel.feel = hit_feel
+	add_child(_feel)
 
 
 func _add_lines(node_name: String, line_energy: float) -> GlowLines:

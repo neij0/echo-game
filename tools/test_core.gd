@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_unkillable_gives_up()
 	await _test_navigation_round_the_wall()
 	await _test_sword_reveal_rules()
+	await _test_hit_feel()
 	await _test_close_sense()
 	await _test_distress_pulse()
 	await _test_sonar_blocked_by_rock()
@@ -218,6 +219,9 @@ func _test_sword_reveal_rules() -> void:
 	(guardian.get_node("CloseSense") as CloseSense).calm_radius = 0.5
 	await _frames(2)
 	var sword: SwordAbility = guardian.get_node("Sword")
+	# The rules are what is checked here, not the feel: the hit stop would
+	# freeze the game between the presses (this test counts physics frames).
+	sword.get_combat_feel().hit_stop_enabled = false
 	var sword_ranges: float = sword.quick_range
 	guardian.global_position = creature.global_position - Vector3(sword_ranges * 0.8 + creature.body_radius, 0.0, 0.0)
 	guardian.reset_physics_interpolation()
@@ -231,6 +235,46 @@ func _test_sword_reveal_rules() -> void:
 		await _press("p2_action")
 		await _seconds(0.3)
 	_check(not is_instance_valid(creature) or creature.is_dying(), "quick, quick, finisher on an Exposed creature kills it")
+
+
+func _test_hit_feel() -> void:
+	print("- the feel of a landed hit")
+	await _build_arena()
+	var guardian: Player = _add_player(GUARDIAN_SCENE, Vector3(3.0, 0.0, 6.0))
+	var creature: Creature = _add_creature(Vector3(4.6, 0.0, 6.0))
+	creature.set_physics_process(false)
+	guardian.facing = Vector3.RIGHT
+	await _frames(2)
+	var sword: SwordAbility = guardian.get_node("Sword")
+	var feel: CombatFeel = sword.get_combat_feel()
+	_check(feel.feel != null, "the sword has its HitFeel (vfx/guardian_hit_feel.tres)")
+	_check(sword.get_slash_vfx().style != null, "and its SlashStyle (vfx/guardian_slash.tres)")
+	# A hit stop is short, never stacks and always ends by itself.
+	feel.hit_stop(1.0)
+	_check(feel.is_hit_stopped() and Engine.time_scale < 1.0, "a hit stops the game for a moment")
+	feel.hit_stop(1.0)
+	var frames_stopped: int = 0
+	while feel.is_hit_stopped() and frames_stopped < 120:
+		frames_stopped += 1
+		await get_tree().process_frame
+	_check(not feel.is_hit_stopped() and is_equal_approx(Engine.time_scale, 1.0),
+		"it ends on its own and gives the engine its speed back")
+	# However long the values ask for: never more than MAX_HIT_STOP, and a
+	# second hit during one does not add another.
+	var longest: int = ceili(CombatFeel.MAX_HIT_STOP * float(Engine.physics_ticks_per_second)) + 2
+	_check(frames_stopped <= longest, "two hits at once stop the game once, at most %.0f ms (%d frames, longest %d)" % [
+		CombatFeel.MAX_HIT_STOP * 1000.0, frames_stopped, longest])
+	# The rest of the feel, on a real swing (the hit stop off: this counts frames).
+	feel.hit_stop_enabled = false
+	guardian.global_position = creature.global_position - Vector3(sword.quick_range * 0.8 + creature.body_radius, 0.0, 0.0)
+	guardian.reset_physics_interpolation()
+	creature.on_sonar_hit(guardian.global_position)
+	await _frames(2)
+	await _press("p2_action")
+	await _frames(2)
+	_check(creature.get_flash_ratio() > 0.0, "a landed hit flashes the creature white")
+	_check(creature.is_staggered(), "staggers it")
+	_check(creature.velocity.length() > 0.1, "and knocks it back (%.1f units a second)" % creature.velocity.length())
 
 
 func _test_close_sense() -> void:

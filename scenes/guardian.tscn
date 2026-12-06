@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/sword_ability.gd" id="2_sword"]
 [ext_resource type="Script" path="res://scripts/close_sense.gd" id="7_sense"]
 [ext_resource type="Script" path="res://scripts/sand_trail_maker.gd" id="9_sand"]
+[ext_resource type="Resource" path="res://vfx/guardian_hit_feel.tres" id="10_feel"]
+[ext_resource type="Resource" path="res://vfx/guardian_slash.tres" id="11_slash"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.32
@@ -40,6 +42,8 @@ shadows = false
 [node name="Sword" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("2_sword")
 player = NodePath("..")
+hit_feel = ExtResource("10_feel")
+slash_style = ExtResource("11_slash")
 
 [node name="CloseSense" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("7_sense")

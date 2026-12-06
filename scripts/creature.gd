@@ -250,6 +250,7 @@ var health: int = 0
 var _stagger_left: float = 0.0
 var _revealed_left: float = 0.0
 var _flash_left: float = 0.0
+var _flash_total: float = 0.0
 var _dying: bool = false
 var _was_in_light: bool = false
 var _exposed_left: float = 0.0
@@ -424,7 +425,24 @@ func get_mark_ratio() -> float:
 
 ## 1 at the start of the white hit flash, 0 when it is over.
 func get_flash_ratio() -> float:
-	return _flash_left / hit_flash_time if hit_flash_time > 0.0 else 0.0
+	return _flash_left / _flash_total if _flash_total > 0.0 else 0.0
+
+
+## Starts the white hit flash for this many seconds (0 = none / clears it).
+## take_damage flashes for hit_flash_time; the attacker's CombatFeel sets its
+## own time from the HitFeel values, so the flash scales with the hit.
+func flash_hit(seconds: float) -> void:
+	_flash_total = maxf(seconds, 0.0)
+	_flash_left = _flash_total
+
+
+## Makes it Exposed for this long (a stun, or a test stand). A Guardian
+## finisher on it then kills it instantly unless exposed_finisher_kills is off.
+func expose(seconds: float) -> void:
+	if _dying or seconds <= 0.0:
+		return
+	_exposed_total = seconds
+	_exposed_left = seconds
 
 
 ## Pushed back without damage (a blocked touch on the Guardian's Shield).
@@ -444,7 +462,7 @@ func take_damage(amount: int, attacker: Player, stagger_time: float, knockback: 
 	_stagger_left = stagger_time * stagger_scale
 	_end_lunge()
 	velocity = _flat(global_position - attacker.global_position).normalized() * knockback
-	_flash_left = hit_flash_time
+	flash_hit(hit_flash_time)
 	_on_damaged(attacker)
 	if unkillable:
 		return false

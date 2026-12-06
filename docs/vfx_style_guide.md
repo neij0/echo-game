@@ -161,3 +161,10 @@ inspector** — the same pattern as `WorldLook`, `BossAttack`, `CharacterMoves` 
   that enemy owns at once;
 - anything the user should be able to *see* while tuning gets a look-dev key, like the
   look-dev room's `K` / `H` (`tools/lookdev_room.tscn`).
+
+**Worked example** — the Guardian's melee, the first effect built to this guide:
+`HitFeel` (`vfx/guardian_hit_feel.tres`) played by the `CombatFeel` node (hit stop, shake,
+the creature's white flash, stagger / knockback scales, rumble) and `SlashStyle`
+(`vfx/guardian_slash.tres`) drawn by `SlashVfx` (the four stages of family 3a). Both are
+switched part by part in `tools/combat_feel_test.tscn`, and the pictures of every stage
+are in `docs/combat_feel/`.

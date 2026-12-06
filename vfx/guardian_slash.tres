@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="SlashStyle" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/slash_style.gd" id="1_style"]
+[ext_resource type="Texture2D" path="res://assets/textures/particles/slash_arc.png" id="2_smear"]
+[ext_resource type="Texture2D" path="res://assets/textures/particles/spark_streak.png" id="3_spark"]
+[ext_resource type="Texture2D" path="res://assets/textures/particles/impact_star.png" id="4_flash"]
+[ext_resource type="Texture2D" path="res://assets/textures/particles/blade_flare.png" id="5_tip"]
+
+[resource]
+script = ExtResource("1_style")
+color = Color(1, 0.72, 0.28, 1)
+energy = 2.0
+spark_color = Color(1, 0.82, 0.42, 1)
+flash_color = Color(1, 0.86, 0.5, 1)
+windup_alpha = 0.18
+windup_share = 0.35
+band_alpha = 0.5
+band_inner_ratio = 0.72
+finisher_boost = 1.5
+smear_alpha = 0.32
+smear_size = 1.5
+smear_offset = 0.45
+tip_size = 0.42
+tip_alpha = 0.4
+spark_count = 10
+spark_speed_min = 2.2
+spark_speed_max = 5.5
+spark_spread_degrees = 55.0
+spark_size = 0.17
+spark_time = 0.3
+heavy_scale = 1.6
+flash_size = 0.75
+flash_alpha = 0.8
+flash_time = 0.14
+fade_time = 0.16
+smear_texture = ExtResource("2_smear")
+spark_texture = ExtResource("3_spark")
+flash_texture = ExtResource("4_flash")
+tip_texture = ExtResource("5_tip")
