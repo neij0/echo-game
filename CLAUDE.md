@@ -196,13 +196,27 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   **white flash** (`Creature.flash_hit`, 0.07-0.16 s), the stagger and knockback scales,
   and a light **gamepad rumble** on the attacker's own pad (`Player.joypad_device`;
   nothing on the keyboard). Each part can be switched off on its own (the test below).
-  **The slash** is `SlashVfx` + `SlashStyle` (`vfx/guardian_slash.tres`), **gold** (the
-  Guardian's colour, the same gold as the Exposed ring), in the guide's four stages:
-  anticipation (the floor the arc will sweep glows faintly during the finisher's wind-up),
-  release (the band trailing the blade, a textured smear over it, a glint at the tip),
-  impact (sparks out of the contact point + a flash on the floor there), fade. Sprites:
-  **Kenney Particle Pack** (CC0) in `assets/textures/particles/` (licence file + a row in
-  `assets/models/LICENSES.md`); greyscale, so every colour comes from the `.tres`.
+  **The slash** is `SlashVfx` + `SlashStyle` (`vfx/guardian_slash.tres`) +
+  `shaders/slash_arc.gdshader`, **gold** (the Guardian's colour, the same gold as the
+  Exposed ring), and it is the **only** slash visual: **one arc, never two** (the first
+  pass drew a band and a textured smear over it, which read as two swings in a pale
+  cream slab; the smear and its sprite are gone, and the blade mesh casts no shadow any
+  more, which had put a dark streak across the floor behind the arc).
+  The arc is a **crescent lying in the swing's plane**: the ground plane tipped
+  `tilt_degrees` (20) towards the camera, so in the tilted view it reads as an ellipse
+  round the Guardian; its outer rim is exactly the blade's reach, it comes to a point at
+  the tail and is widest near the leading edge (`width_ratio` 0.11 of the reach,
+  `widest_at`, `lead_width_share`), near-white at the rim (`edge_color`), gold just inside
+  it and transparent further in. The guide's four stages: anticipation (a faint thin arc
+  over the stretch about to be swept, during the finisher's wind-up), release (the leading
+  edge sweeps with the real blade, a glint at its tip, a few sparks shed from it), impact
+  (sparks out of the contact point + a flash on the floor there), fade (a **scrolling
+  noise** in the shader eats the trail away from behind). The arc has **its own clock**
+  (`life_quick` 0.15 s / `life_finisher` 0.22 s, started by `SwordAbility` at the release):
+  it is gone after that whether or not the hit is still playing, and `show_swing` cannot
+  bring it back. Sprites: **Kenney Particle Pack** (CC0) in `assets/textures/particles/`
+  (licence file + a row in `assets/models/LICENSES.md`); greyscale, so every colour comes
+  from the `.tres`.
   **No new sounds**: the sword's own impact sounds are kept (new ones wait for a recording).
   The **Exposed ring** (`ExposedMark`) was toned down (energy 3.0 -> 1.8, width 0.06 ->
   0.042, opacity 0.4-0.7, shorter ticks): it is the timer the Guardian reads, so it must
@@ -212,7 +226,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   and never die). Keys: 1 hit stop, 2 shake, 3 flash, 4 slash arc, 5 sparks, 6 rumble,
   0 all on / off, 7 the Exposed ring before / after the pass, E Expose the dummies,
   R restart. `-- shots <folder>` (run it with `--fixed-fps 60`) saves the slash frame by
-  frame, the frames round a hit and the ring before / after: `docs/combat_feel/`.
+  frame, the frames round a hit and the ring before / after: `docs/combat_feel/` (where
+  `slash_before_after.jpg`, made by hand, shows the first pass beside it). `docs/` has a
+  `.gdignore`, so Godot never imports the pictures in it.
 - **Character blockouts** (Phase C silhouette pass, second review pending; the game still
   uses the capsules; **placeholders, not final art**; the pictures in `docs/ref/` are mood
   references only). Made by `tools/blender/make_character_blockouts.py` ->

@@ -616,14 +616,33 @@ per effect, values in a `.tres` under `vfx/`).
   lasts the same at any frame rate), a camera shake (0.035-0.18), the creature's white
   flash (`Creature.flash_hit`, 0.07-0.16 s), the stagger and knockback scales, and a light
   rumble on the attacker's own gamepad only.
-- [x] **Slash VFX**: `SlashStyle` (`vfx/guardian_slash.tres`) + `SlashVfx`. Gold now (the
-  Guardian's colour, the Exposed ring's gold), in the guide's four stages: anticipation
-  (the floor the arc will sweep glows faintly during the finisher's wind-up), release
-  (the band trailing the blade + a textured smear + a glint at the tip), impact (sparks
-  out of the contact point and a flash on the floor there), fade (the band thins out).
+- [x] **Slash VFX**: `SlashStyle` (`vfx/guardian_slash.tres`) + `SlashVfx` +
+  `shaders/slash_arc.gdshader`. Gold now (the Guardian's colour, the Exposed ring's gold),
+  in the guide's four stages: anticipation (a faint thin arc over the stretch about to be
+  swept, during the finisher's wind-up), release (the leading edge sweeps with the real
+  blade, a glint at its tip, a few sparks shed from it), impact (sparks out of the contact
+  point and a flash on the floor there), fade (a scrolling noise eats the trail from
+  behind).
+- [x] **Second pass after the first review** (the first arc read as two swings standing up
+  towards the camera in flat cream):
+  - **one arc, never two** — the textured smear layer and its `slash_arc.png` are gone;
+  - it **lies in the swing's plane** (the ground plane tipped `tilt_degrees` 20 towards
+    the camera), so it reads as an ellipse round the Guardian;
+  - it is a **crescent**: a point at the tail, widest near the leading edge, about a third
+    of the old width (`width_ratio` 0.11 of the reach), outer rim exactly at the reach;
+  - **near-white hot core on the outer rim** (`edge_color`, `core_share`), warm gold just
+    inside it (`body_alpha_share`), transparent towards the inner side and the tail;
+  - **its own clock** (`life_quick` 0.15 s, `life_finisher` 0.22 s): the arc is gone after
+    that whether or not the hit is still playing, and `show_swing` cannot revive it (the
+    first pass left a frozen arc on screen for the rest of the hit);
+  - the **blade mesh casts no shadow** any more: the Echo's light threw a dark streak
+    across the floor right behind the arc.
 - [x] **Textures**: four sprites from the Kenney Particle Pack (CC0) in
   `assets/textures/particles/` with their `LICENSE.md` and a row in
-  `assets/models/LICENSES.md`.
+  `assets/models/LICENSES.md` (`spark_streak`, `impact_star`, `blade_flare`, and
+  `noise_cloud` for the dissolve).
+- [x] `docs/.gdignore`: Godot no longer imports the reference and screenshot pictures in
+  `docs/` (the per-folder `.gdignore`s and the generated `.import` files are gone).
 - [x] **Exposed ring toned down** (`ExposedMark`): energy 3.0 -> 1.8, width 0.06 -> 0.042,
   opacity 0.5-1.0 -> 0.4-0.7, shorter ticks. It is a timer the Guardian reads, not an
   effect; at game distance it still reads, on screen it no longer dominates.
@@ -632,7 +651,8 @@ per effect, values in a `.tres` under `vfx/`).
 - [x] `tools/combat_feel_test.tscn` (F6): flat arena, both players, three dummies and a
   boss-sized one; keys 1-6 switch hit stop / shake / flash / slash arc / sparks / rumble,
   7 the Exposed ring before / after, E Exposes the dummies.
-  `-- shots <folder>` (with `--fixed-fps 60`) saves the pictures in `docs/combat_feel/`.
+  `-- shots <folder>` (with `--fixed-fps 60`) saves the pictures in `docs/combat_feel/`,
+  and `slash_before_after.jpg` (made by hand from the two passes) sits beside them.
 - [x] `tools/test_core.tscn`: 57 checks (8 new for the hit feel). `test_game` 73,
   `test_levels` 82, `check_scripts` 188 scripts, all green.
 - [ ] After the review: the same `HitFeel` / effect-resource pattern for the Echo's skills

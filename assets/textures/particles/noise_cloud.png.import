@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://280y4uhpo87q"
-path="res://.godot/imported/slash_arc.png-43f3b7949057269ea36a2c7470b35211.ctex"
+uid="uid://tf5lmxeivnh5"
+path="res://.godot/imported/noise_cloud.png-87c14fa5b5db1a0a49c37775ca3dd072.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/particles/slash_arc.png"
-dest_files=["res://.godot/imported/slash_arc.png-43f3b7949057269ea36a2c7470b35211.ctex"]
+source_file="res://assets/textures/particles/noise_cloud.png"
+dest_files=["res://.godot/imported/noise_cloud.png-87c14fa5b5db1a0a49c37775ca3dd072.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,48 +2,69 @@ class_name SlashVfx
 extends Node3D
 ## The look of the Guardian's sword slash, in the four stages of the VFX guide
 ## (docs/vfx_style_guide.md, section 3a). The SwordAbility owns the swing and
-## tells this node where the blade is; this node owns nothing but the look.
+## tells this node where the blade is; this node owns nothing but the look,
+## and it is the only slash visual there is.
 ##
-## anticipation: show_windup() draws a faint glow over the floor the arc is
-##   about to sweep (the finisher's wind-up, while the blade pulls back);
-## release: show_swing() draws the band trailing the blade, a textured smear
-##   over it and a glint at the tip;
+## The arc is one crescent lying in the plane the sword swings in: nearly the
+## ground plane, tipped style.tilt_degrees towards the camera, so in the
+## tilted view it reads as an ellipse sweeping round the Guardian. Its outer
+## rim is exactly the blade's reach, it comes to a point at the tail and is
+## widest near the leading edge, and it is near-white at the rim, gold just
+## inside it and transparent further in (shaders/slash_arc.gdshader).
+##
+## anticipation: show_windup() puts a faint, thin crescent over the stretch
+##   the arc is about to sweep (the finisher's wind-up);
+## release: start_swing() starts the arc's own clock, show_swing() sweeps the
+##   leading edge with the blade, with a glint and a few sparks at its tip;
 ## impact: impact() throws sparks out of the contact point and puts a short
 ##   flash on the floor there;
-## fade: end_swing() lets the band thin out over fade_time.
+## fade: the trail is dissolved from behind by a scrolling noise and the whole
+##   arc is gone after life_quick / life_finisher seconds, whether or not the
+##   swing is still playing.
 ##
 ## Every colour, size and time is in the SlashStyle resource
 ## (vfx/guardian_slash.tres); the sprites are Kenney Particle Pack (CC0).
 ## Sound stays with the sword (no new sounds are added here).
 
+const ARC_SHADER: Shader = preload("res://shaders/slash_arc.gdshader")
+
 @export var style: SlashStyle
 
 @export_group("Parts")
-## The arc (band, smear, tip glint) and the impact sparks can be switched off
-## on their own (tools/combat_feel_test.tscn compares them).
+## The arc (crescent, tip glint, edge sparks) and the impact sparks can be
+## switched off on their own (tools/combat_feel_test.tscn compares them).
 @export var arc_enabled: bool = true
 @export var sparks_enabled: bool = true
 
 @export_group("Pools")
 ## How many impacts can be seen at once (sparks and floor flashes).
 @export var impact_slots: int = 4
-## Height above the floor the sparks are thrown from.
+## Height above the floor the impact sparks are thrown from.
 @export var spark_height: float = 0.5
 
-var _band: GlowLines
-var _smear: MeshInstance3D
-var _smear_material: StandardMaterial3D
+var _arc: MeshInstance3D
+var _arc_mesh: ImmediateMesh
+var _arc_material: ShaderMaterial
 var _tip: MeshInstance3D
 var _tip_material: StandardMaterial3D
+var _edge_sparks: GPUParticles3D
 var _sparks: Array[GPUParticles3D] = []
 var _flashes: Array[MeshInstance3D] = []
 var _flash_materials: Array[StandardMaterial3D] = []
 var _flash_ages: PackedFloat32Array = PackedFloat32Array()
 var _next_slot: int = 0
-## The last band drawn, kept so the fade can draw it again, thinner.
-var _last: Dictionary = {}
-var _fade_left: float = 0.0
-var _swinging: bool = false
+## The arc as it was last given (empty = nothing to draw). It is drawn again
+## every frame, so it finishes its life even once the swing has ended.
+var _shown: Dictionary = {}
+## Seconds since the sweep started, and how long the arc lives (0 = no clock:
+## the wind-up stays until the release replaces it). Once the life is up the
+## arc is done for this swing: the sword may still be swinging (the hit is
+## longer than the arc), and show_swing must not bring it back.
+var _age: float = 0.0
+var _life: float = 0.0
+var _alive: bool = false
+var _scroll: float = 0.0
+var _sweeping: bool = false
 
 
 func _ready() -> void:
@@ -55,64 +76,65 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_flashes(delta)
-	if _swinging:
-		_swinging = false
+	if style:
+		_scroll += delta * style.noise_scroll
+	if _shown.is_empty():
 		return
-	if _fade_left <= 0.0:
-		return
-	_fade_left = maxf(_fade_left - delta, 0.0)
-	var share: float = _fade_left / maxf(_fade(), 0.001)
-	if share <= 0.0 or _last.is_empty():
-		_clear_arc()
-		return
-	_draw_band(_last["origin"] as Vector3, _last["from"] as float, _last["to"] as float,
-		_last["reach"] as float, (_last["alpha"] as float) * share, _last["boost"] as float,
-		_last["height"] as float)
-	_place_tip(_last["origin"] as Vector3, _last["to"] as float, _last["reach"] as float,
-		_last["height"] as float, share)
-	_place_smear(_last["origin"] as Vector3, _last["to"] as float, _last["reach"] as float,
-		_last["height"] as float, share)
+	if _life > 0.0:
+		_age += delta
+		if _age >= _life:
+			clear()
+			return
+	_draw()
 
 
-## Anticipation: the stretch of floor the coming arc will sweep, very faint.
-func show_windup(origin: Vector3, from_angle: float, to_angle: float, reach: float, height: float) -> void:
-	_swinging = true
+## Anticipation: the stretch the coming arc will sweep, very faint and thin.
+func show_windup(origin: Vector3, from_angle: float, to_angle: float, reach: float,
+		is_finisher: bool, height: float) -> void:
 	if style == null or not arc_enabled:
-		_clear_arc()
+		clear()
 		return
 	var share: float = clampf(style.windup_share, 0.0, 1.0)
-	var end_angle: float = from_angle + (to_angle - from_angle) * share
-	_draw_band(origin, from_angle, end_angle, reach, style.windup_alpha, 1.0, height)
-	_smear.visible = false
-	_tip.visible = false
-	_last = {"origin": origin, "from": from_angle, "to": end_angle, "reach": reach,
-		"alpha": style.windup_alpha, "boost": 1.0, "height": height}
-	_fade_left = 0.0
+	_shown = {"origin": origin, "from": from_angle,
+		"to": from_angle + (to_angle - from_angle) * share, "reach": reach,
+		"alpha": style.windup_alpha, "boost": 1.0, "height": height,
+		"width_scale": style.finisher_width_scale if is_finisher else 1.0}
+	_age = 0.0
+	_life = 0.0
+	_alive = true
+	_set_sweeping(false)
 
 
-## Release: the band trails the blade from the start of the arc to where it is
-## now (t = how far through the swing, 0-1).
-func show_swing(origin: Vector3, from_angle: float, blade_angle: float, reach: float,
-		is_finisher: bool, t: float, height: float) -> void:
-	_swinging = true
+## Release: the blade starts moving. The arc gets its own clock here, so it
+## lives exactly life_quick / life_finisher seconds however long the hit runs.
+func start_swing(is_finisher: bool) -> void:
 	if style == null or not arc_enabled:
-		_clear_arc()
 		return
-	var boost: float = style.finisher_boost if is_finisher else 1.0
-	var alpha: float = style.band_alpha * (1.0 - clampf(t, 0.0, 1.0))
-	_draw_band(origin, from_angle, blade_angle, reach, alpha, boost, height)
-	_place_smear(origin, blade_angle, reach, height, 1.0 - clampf(t, 0.0, 1.0))
-	_place_tip(origin, blade_angle, reach, height, 1.0 - clampf(t, 0.0, 1.0))
-	_last = {"origin": origin, "from": from_angle, "to": blade_angle, "reach": reach,
-		"alpha": alpha, "boost": boost, "height": height}
+	_age = 0.0
+	_life = maxf(style.life_finisher if is_finisher else style.life_quick, 0.01)
+	_alive = true
+	_set_sweeping(true)
 
 
-## Fade: the swing is over, the arc thins out from where it stopped.
+## Release: the crescent from the start of the arc to where the blade is now.
+func show_swing(origin: Vector3, from_angle: float, blade_angle: float, reach: float,
+		is_finisher: bool, height: float) -> void:
+	if style == null or not arc_enabled:
+		clear()
+		return
+	if not _alive:
+		# The arc has already lived its life; the rest of this hit shows none.
+		return
+	_shown = {"origin": origin, "from": from_angle, "to": blade_angle, "reach": reach,
+		"alpha": style.band_alpha, "boost": style.finisher_boost if is_finisher else 1.0,
+		"height": height,
+		"width_scale": style.finisher_width_scale if is_finisher else 1.0}
+
+
+## The swing is over: the leading edge stops shedding sparks, the arc runs out
+## its own life (the dissolve) from where it stopped.
 func end_swing() -> void:
-	if style == null or _last.is_empty():
-		_clear_arc()
-		return
-	_fade_left = _fade()
+	_set_sweeping(false)
 
 
 ## Impact: sparks out of the contact point along the blow, and a flash on the
@@ -144,57 +166,143 @@ func impact(at: Vector3, direction: Vector3, strength: float) -> void:
 
 ## Everything off at once (the player went down, the look was switched off).
 func clear() -> void:
-	_fade_left = 0.0
-	_last.clear()
-	_clear_arc()
-
-
-func _fade() -> float:
-	return style.fade_time if style else 0.0
-
-
-func _clear_arc() -> void:
-	_band.clear()
-	_band.commit()
-	_smear.visible = false
+	_shown.clear()
+	_age = 0.0
+	_life = 0.0
+	_alive = false
+	_arc_mesh.clear_surfaces()
+	_arc.visible = false
 	_tip.visible = false
+	_set_sweeping(false)
 
 
-func _draw_band(origin: Vector3, from_angle: float, to_angle: float, reach: float,
-		alpha: float, boost: float, height: float) -> void:
-	_band.clear()
-	if alpha > 0.0 and not is_equal_approx(from_angle, to_angle):
-		_band.set_energy(style.energy * boost)
-		_band.add_band(origin, reach * style.band_inner_ratio, reach, from_angle, to_angle,
-			Color(style.color, 0.0), Color(style.color, alpha), height)
-	_band.commit()
+# --- The arc --------------------------------------------------------------------
+
+func _draw() -> void:
+	var origin: Vector3 = _shown["origin"]
+	var from_angle: float = _shown["from"]
+	var to_angle: float = _shown["to"]
+	var reach: float = _shown["reach"]
+	var height: float = _shown["height"]
+	var base: Vector3 = origin + Vector3(0.0, height, 0.0)
+	var axis: Vector3 = _screen_right()
+	var tilt: float = deg_to_rad(style.tilt_degrees)
+	_build_arc_mesh(base, axis, tilt, from_angle, to_angle, reach)
+	_arc_material.set_shader_parameter("energy", style.energy * (_shown["boost"] as float))
+	_arc_material.set_shader_parameter("erode", _age / _life if _life > 0.0 else 0.0)
+	_arc_material.set_shader_parameter("scroll", _scroll)
+	var lead: Vector3 = _arc_point(base, axis, tilt, to_angle, reach)
+	_place_tip(lead)
+	if _edge_sparks.emitting:
+		_edge_sparks.global_position = lead
 
 
-## The textured smear lies on the floor, its crescent pointing along the blade.
-func _place_smear(origin: Vector3, angle: float, reach: float, height: float, share: float) -> void:
-	var alpha: float = style.smear_alpha * clampf(share, 0.0, 1.0)
-	_smear.visible = alpha > 0.001 and style.smear_texture != null
-	if not _smear.visible:
+func _build_arc_mesh(base: Vector3, axis: Vector3, tilt: float, from_angle: float,
+		to_angle: float, reach: float) -> void:
+	_arc_mesh.clear_surfaces()
+	var span: float = to_angle - from_angle
+	var alpha: float = _shown["alpha"]
+	var width: float = reach * style.width_ratio * (_shown["width_scale"] as float)
+	_arc.visible = absf(span) > 0.0001 and alpha > 0.001 and width > 0.0001
+	if not _arc.visible:
 		return
-	var out := Vector3(cos(angle), 0.0, sin(angle))
-	_smear.global_transform = _floor_transform(origin + out * reach * style.smear_offset,
-		out, reach * style.smear_size, height)
-	_smear_material.albedo_color = Color(style.color.r * style.energy, style.color.g * style.energy,
-		style.color.b * style.energy, alpha)
+	var steps: int = clampi(ceili(absf(span) / TAU * float(style.segments)), 4, 160)
+	var gold: Color = style.color
+	var hot: Color = style.edge_color
+	var previous: PackedVector3Array = PackedVector3Array()
+	var previous_colors: PackedColorArray = PackedColorArray()
+	var previous_s: float = 0.0
+	_arc_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in steps + 1:
+		var s: float = float(i) / float(steps)
+		var w: float = width * _width_profile(s)
+		var a: float = alpha * smoothstep(0.0, style.trail_fade, s)
+		var angle: float = from_angle + span * s
+		var row := PackedVector3Array([
+			_arc_point(base, axis, tilt, angle, reach),
+			_arc_point(base, axis, tilt, angle, reach - w * style.core_share),
+			_arc_point(base, axis, tilt, angle, reach - w)])
+		var colors := PackedColorArray([
+			Color(hot.r, hot.g, hot.b, a),
+			Color(gold.r, gold.g, gold.b, a * style.body_alpha_share),
+			Color(gold.r, gold.g, gold.b, 0.0)])
+		if i > 0:
+			for k: int in 2:
+				var v0: float = float(k) * 0.5
+				var v1: float = float(k + 1) * 0.5
+				_triangle(previous[k], previous[k + 1], row[k + 1],
+					previous_colors[k], previous_colors[k + 1], colors[k + 1],
+					Vector2(previous_s, v0), Vector2(previous_s, v1), Vector2(s, v1))
+				_triangle(previous[k], row[k + 1], row[k],
+					previous_colors[k], colors[k + 1], colors[k],
+					Vector2(previous_s, v0), Vector2(s, v1), Vector2(s, v0))
+		previous = row
+		previous_colors = colors
+		previous_s = s
+	_arc_mesh.surface_end()
+
+
+## Width along the arc: a point at the tail, widest at widest_at, a little
+## narrower again at the leading edge (a crescent, not a band).
+func _width_profile(s: float) -> float:
+	var peak: float = clampf(style.widest_at, 0.05, 0.95)
+	if s <= peak:
+		return smoothstep(0.0, 1.0, s / peak)
+	return lerpf(1.0, style.lead_width_share, smoothstep(0.0, 1.0, (s - peak) / (1.0 - peak)))
+
+
+## A point of the arc: on the floor plane round the base, then the whole
+## plane tipped towards the camera about the screen's horizontal axis.
+static func _arc_point(base: Vector3, axis: Vector3, tilt: float, angle: float, radius: float) -> Vector3:
+	return base + (Vector3(cos(angle), 0.0, sin(angle)) * radius).rotated(axis, tilt)
+
+
+## The floor direction that is "right" on the screen (the tilt's axis).
+func _screen_right() -> Vector3:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return Vector3.RIGHT
+	var right: Vector3 = Vector3(camera.global_basis.x.x, 0.0, camera.global_basis.x.z)
+	return right.normalized() if right.length() > 0.001 else Vector3.RIGHT
+
+
+func _triangle(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color,
+		ua: Vector2, ub: Vector2, uc: Vector2) -> void:
+	_arc_mesh.surface_set_color(ca)
+	_arc_mesh.surface_set_uv(ua)
+	_arc_mesh.surface_add_vertex(a)
+	_arc_mesh.surface_set_color(cb)
+	_arc_mesh.surface_set_uv(ub)
+	_arc_mesh.surface_add_vertex(b)
+	_arc_mesh.surface_set_color(cc)
+	_arc_mesh.surface_set_uv(uc)
+	_arc_mesh.surface_add_vertex(c)
 
 
 ## A glint at the blade's tip, facing the camera.
-func _place_tip(origin: Vector3, angle: float, reach: float, height: float, share: float) -> void:
-	var alpha: float = style.tip_alpha * clampf(share, 0.0, 1.0)
+func _place_tip(at: Vector3) -> void:
+	var alpha: float = style.tip_alpha * (_shown["alpha"] as float) / maxf(style.band_alpha, 0.001)
 	_tip.visible = alpha > 0.001 and style.tip_texture != null
 	if not _tip.visible:
 		return
-	var out := Vector3(cos(angle), 0.0, sin(angle))
-	_tip.global_position = origin + out * reach + Vector3(0.0, height, 0.0)
+	_tip.global_position = at
 	_tip.scale = Vector3.ONE * style.tip_size
-	_tip_material.albedo_color = Color(style.color.r * style.energy, style.color.g * style.energy,
-		style.color.b * style.energy, alpha)
+	_tip_material.albedo_color = Color(style.edge_color.r * style.energy,
+		style.edge_color.g * style.energy, style.edge_color.b * style.energy, alpha)
 
+
+## The sparks shed from the leading edge while it sweeps.
+func _set_sweeping(on: bool) -> void:
+	var wanted: bool = on and style != null and arc_enabled and style.edge_spark_count > 0
+	if wanted == _sweeping:
+		return
+	_sweeping = wanted
+	if wanted:
+		_edge_sparks.restart()
+	_edge_sparks.emitting = wanted
+
+
+# --- Impact ---------------------------------------------------------------------
 
 func _update_flashes(delta: float) -> void:
 	for i: int in _flash_ages.size():
@@ -227,20 +335,41 @@ func _floor_transform(at: Vector3, forward: Vector3, size: float, height: float)
 # --- Build ----------------------------------------------------------------------
 
 func _build() -> void:
-	_band = GlowLines.new()
-	_band.name = "Band"
-	_band.energy = style.energy if style else 2.0
-	add_child(_band)
-	_smear = _add_quad("Smear", style.smear_texture if style else null, false)
-	_smear_material = _smear.material_override as StandardMaterial3D
+	_build_arc()
 	_tip = _add_quad("TipGlint", style.tip_texture if style else null, true)
 	_tip_material = _tip.material_override as StandardMaterial3D
+	_edge_sparks = _add_edge_sparks()
 	for i: int in maxi(impact_slots, 1):
 		_sparks.append(_add_sparks(i))
 		var flash: MeshInstance3D = _add_quad("ImpactFlash%d" % i, style.flash_texture if style else null, false)
 		_flashes.append(flash)
 		_flash_materials.append(flash.material_override as StandardMaterial3D)
 		_flash_ages.append(0.0)
+
+
+func _build_arc() -> void:
+	_arc_mesh = ImmediateMesh.new()
+	_arc_material = ShaderMaterial.new()
+	_arc_material.shader = ARC_SHADER
+	_arc_material.render_priority = 10
+	if style:
+		_arc_material.set_shader_parameter("noise_texture", style.noise_texture)
+		_arc_material.set_shader_parameter("noise_scale", style.noise_scale)
+		_arc_material.set_shader_parameter("noise_strength", style.noise_strength)
+		_arc_material.set_shader_parameter("tail_power", style.tail_power)
+		_arc_material.set_shader_parameter("lead_erode", style.lead_erode)
+		_arc_material.set_shader_parameter("edge_softness", style.edge_softness)
+	_arc = MeshInstance3D.new()
+	_arc.name = "Arc"
+	_arc.mesh = _arc_mesh
+	_arc.material_override = _arc_material
+	_arc.top_level = true
+	_arc.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The points are world positions: never cull it on its own transform.
+	_arc.custom_aabb = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
+	_arc.visible = false
+	add_child(_arc)
 
 
 func _add_quad(node_name: String, texture: Texture2D, billboard: bool) -> MeshInstance3D:
@@ -275,6 +404,28 @@ func _sprite_material(texture: Texture2D, billboard: bool) -> StandardMaterial3D
 	return material
 
 
+## The small sparks the leading edge sheds while it sweeps (one emitter,
+## moved to the blade tip every frame; the sparks stay where they were shed).
+func _add_edge_sparks() -> GPUParticles3D:
+	var particles := GPUParticles3D.new()
+	particles.name = "EdgeSparks"
+	particles.top_level = true
+	particles.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	particles.emitting = false
+	particles.local_coords = false
+	particles.amount = maxi(style.edge_spark_count if style else 20, 1)
+	particles.lifetime = maxf(style.edge_spark_time if style else 0.26, 0.01)
+	particles.draw_pass_1 = _spark_mesh(style.edge_spark_size if style else 0.1)
+	var process := _spark_process()
+	process.spread = 180.0
+	process.initial_velocity_min = style.edge_spark_speed_min if style else 0.5
+	process.initial_velocity_max = style.edge_spark_speed_max if style else 1.7
+	process.emission_sphere_radius = 0.04
+	particles.process_material = process
+	add_child(particles)
+	return particles
+
+
 func _add_sparks(index: int) -> GPUParticles3D:
 	var particles := GPUParticles3D.new()
 	particles.name = "Sparks%d" % index
@@ -286,15 +437,14 @@ func _add_sparks(index: int) -> GPUParticles3D:
 	particles.explosiveness = 1.0
 	particles.amount = maxi(style.spark_count if style else 10, 1)
 	particles.lifetime = maxf(style.spark_time if style else 0.3, 0.01)
-	particles.draw_pass_1 = _spark_mesh()
+	particles.draw_pass_1 = _spark_mesh(style.spark_size if style else 0.16)
 	particles.process_material = _spark_process()
 	add_child(particles)
 	return particles
 
 
-func _spark_mesh() -> Mesh:
+func _spark_mesh(size: float) -> Mesh:
 	var quad := QuadMesh.new()
-	var size: float = style.spark_size if style else 0.16
 	# Longer than wide: the sprite is a streak along its own +y.
 	quad.size = Vector2(size * 0.35, size)
 	quad.material = _sprite_material(style.spark_texture if style else null, false)

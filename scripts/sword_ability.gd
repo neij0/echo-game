@@ -17,7 +17,8 @@ extends Node3D
 ## Skills: "sword_arc_mult" widens both arcs (at most a full circle).
 ## Look (a placeholder blade until the Guardian's model, Phase C): a dark blade
 ## whose edge glows gold inside the Echo's light, the gold slash of SlashVfx
-## (arc, smear, tip glint, impact sparks; vfx/guardian_slash.tres), and a small
+## (the one crescent, its tip glint and the sparks; vfx/guardian_slash.tres,
+## the only slash visual there is), and a small
 ## body lunge per hit (get_lunge_offset, used by the body; the finisher pulls
 ## back first).
 ## Feel: every landed hit goes through the CombatFeel child
@@ -165,8 +166,10 @@ var _guard: MeshInstance3D
 var _blade_material: StandardMaterial3D
 var _slash: SlashVfx
 var _feel: CombatFeel
-## True while the slash is being drawn, so its fade starts once.
+## True while the slash is being drawn, so its fade starts once, and true
+## once the blade of this hit has started moving (the arc's clock starts once).
 var _slash_active: bool = false
+var _slash_released: bool = false
 var _bursts: GlowLines
 var _tick: GlowLines
 
@@ -293,6 +296,7 @@ func _start_hit(index: int) -> void:
 	_time_left = _windup(index) + (finisher_duration if index == 2 else quick_duration)
 	_buffered = false
 	_applied = false
+	_slash_released = false
 	_window_left = 0.0
 	_swing_dir = player.get_attack_direction()
 	if not whoosh_sounds.is_empty():
@@ -457,7 +461,7 @@ func _update_look() -> void:
 	_draw_bursts()
 
 
-## The blade sweeps across the arc; the slash band trails it.
+## The blade sweeps across the arc; the slash crescent trails it.
 func _update_swing_look(origin: Vector3) -> void:
 	var is_finisher: bool = hit_index == 2
 	var reach: float = finisher_range if is_finisher else quick_range
@@ -471,14 +475,18 @@ func _update_swing_look(origin: Vector3) -> void:
 	var finish: float = base_angle + half_arc * side
 	if swing_time < 0.0:
 		# Anticipation: sword pulled back past the start of the arc, and the
-		# floor it is about to sweep glows faintly.
+		# stretch it is about to sweep glows faintly.
 		_blade_dir = _floor_direction(base_angle - half_arc * side * windup_pull_back)
-		_slash.show_windup(origin, start, finish, reach, hand_height)
+		_slash.show_windup(origin, start, finish, reach, is_finisher, hand_height)
 		return
+	if not _slash_released:
+		# The blade starts moving: the arc gets its own, shorter life here.
+		_slash_released = true
+		_slash.start_swing(is_finisher)
 	var t: float = clampf(swing_time / duration, 0.0, 1.0)
 	var sweep: float = minf(t * 2.5, 1.0)
 	var now: float = start + 2.0 * half_arc * side * sweep
-	_slash.show_swing(origin, start, now, reach, is_finisher, t, hand_height)
+	_slash.show_swing(origin, start, now, reach, is_finisher, hand_height)
 	_blade_dir = _floor_direction(now)
 
 
@@ -529,6 +537,9 @@ func _build_look() -> void:
 	point_forward.mesh = blade_mesh
 	point_forward.material_override = _blade_material
 	point_forward.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+	# No shadow: a blade swung next to the Echo's light threw a long dark
+	# streak across the floor, right where the slash is meant to be read.
+	point_forward.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_blade.add_child(point_forward)
 	_blade.top_level = true
 	_blade.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -538,6 +549,7 @@ func _build_look() -> void:
 	_guard.name = "Guard"
 	_guard.mesh = guard_mesh
 	_guard.material_override = _blade_material
+	_guard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_guard.top_level = true
 	_guard.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	holder.add_child(_guard)

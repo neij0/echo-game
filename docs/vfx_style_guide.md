@@ -58,15 +58,27 @@ through the same four stages: **anticipation → release → impact → fade**. 
 missing the effect reads as a glitch.
 
 ### a. Melee slash arcs — the Guardian's sword
-- **Build blocks**: an arc mesh / `draw_arc` ribbon with a gradient along its length, a thin
-  bright leading edge, a soft smear texture, 10-20 spark particles on contact, a short light
-  at the blade tip.
-- **Stages**: pull-back and a faint edge brightening (anticipation, longer on the finisher) →
-  the arc sweeps along the attack direction, widest and brightest at mid-swing (release) →
-  contact flash + sparks + a small knock-light on the target (impact) → the ribbon thins and
-  fades from the handle outwards over ~0.15-0.25 s (fade).
-- Gold. The finisher is the same effect, wider, brighter and slower, with the hit-stop
-  silence.
+- **One arc, never two.** A second layer over the first (a smear sprite, an inner band) reads
+  as two swings and flattens both into a pale slab. If a layer cannot be told apart from the
+  arc itself at game distance, it goes.
+- **Lie**: a sword swings level, so the arc lies in the ground plane, tipped only 15-25°
+  towards the camera. In the tilted view it then reads as an ellipse sweeping round the
+  body. An arc standing up towards the camera reads as a letter, not a swing.
+- **Shape**: a crescent, not a band of even width — a sharp point at the tail, widest near
+  the leading edge. Its outer rim is exactly the weapon's reach: never bigger than what the
+  attack can hit.
+- **Build blocks**: an arc mesh with the gradient in its vertex colours (a near-white hot
+  core line on the outer rim, warm gold just inside it, transparent towards the inner side
+  and the tail), additive and unshaded; a scrolling noise texture in the shader to dissolve
+  the trail; 10-20 spark particles on contact and a few shed from the leading edge; a small
+  glint at the blade tip.
+- **Stages**: pull-back and a faint, thin arc over the stretch about to be swept
+  (anticipation, longer on the finisher) → the leading edge sweeps with the real blade along
+  the attack direction (release) → contact flash + sparks on the target (impact) → the trail
+  is eaten away from behind by the noise and the whole arc is gone in 0.12-0.18 s (quick) or
+  0.2-0.25 s (finisher), whether or not the swing is still playing (fade).
+- Gold. The finisher is the same effect, a little wider and brighter and a little longer,
+  with the hit-stop silence — not a bigger copy.
 
 ### b. Charged beams and blasts — an Echo energy beam
 - **Build blocks**: a gathering point light that grows, inward-streaking particles, a beam
@@ -165,6 +177,7 @@ inspector** — the same pattern as `WorldLook`, `BossAttack`, `CharacterMoves` 
 **Worked example** — the Guardian's melee, the first effect built to this guide:
 `HitFeel` (`vfx/guardian_hit_feel.tres`) played by the `CombatFeel` node (hit stop, shake,
 the creature's white flash, stagger / knockback scales, rumble) and `SlashStyle`
-(`vfx/guardian_slash.tres`) drawn by `SlashVfx` (the four stages of family 3a). Both are
-switched part by part in `tools/combat_feel_test.tscn`, and the pictures of every stage
-are in `docs/combat_feel/`.
+(`vfx/guardian_slash.tres`) drawn by `SlashVfx` + `shaders/slash_arc.gdshader` (the four
+stages of family 3a). Both are switched part by part in `tools/combat_feel_test.tscn`, and
+the pictures of every stage are in `docs/combat_feel/` (`slash_before_after.jpg` shows the
+first pass, which broke the rules above, beside the arc that replaced it).

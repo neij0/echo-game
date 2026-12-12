@@ -75,7 +75,7 @@ func add_ring(center: Vector3, radius: float, width: float, color: Color, lift: 
 
 
 ## A flat band between two radii, filling the angles from one to the other.
-## Each end has its own colour (a slash that fades behind the blade).
+## Each end has its own colour (a wedge that fades towards one side).
 func add_band(center: Vector3, inner: float, outer: float, from_angle: float, to_angle: float, from_color: Color, to_color: Color, lift: float = 0.0) -> void:
 	var span: float = to_angle - from_angle
 	var steps: int = maxi(2, ceili(absf(span) / TAU * circle_segments))

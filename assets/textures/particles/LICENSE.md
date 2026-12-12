@@ -19,10 +19,10 @@ hand-drawn ones).
 
 | File here | In the pack | Used by |
 |---|---|---|
-| `slash_arc.png` | `PNG/slash_01.png` | the smear over the Guardian's slash arc (`SlashVfx`) |
-| `spark_streak.png` | `PNG/trace_01.png` | the sparks thrown from the contact point (`SlashVfx`) |
+| `spark_streak.png` | `PNG/trace_01.png` | the sparks from the contact point and from the leading edge (`SlashVfx`) |
 | `impact_star.png` | `PNG/star_04.png` | the flash on the floor at the contact point (`SlashVfx`) |
 | `blade_flare.png` | `PNG/flare_01.png` | the glint at the blade's tip while it sweeps (`SlashVfx`) |
+| `noise_cloud.png` | `PNG/smoke_09.png` | the noise that dissolves the slash trail (`shaders/slash_arc.gdshader`) |
 
 **Changes**: the four files were copied out of the pack and renamed after what they
 are used for (see the table). The images themselves are unchanged — same 512 x 512

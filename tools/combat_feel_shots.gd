@@ -16,10 +16,15 @@ extends Node
 ## How close the camera comes for these pictures (view height in units).
 @export var view_size: float = 9.0
 @export var settle_time: float = 0.6
+## Which way the Guardian swings for the slash pictures: towards the camera
+## and a little to the right, so the arc sweeps across the screen in front of
+## him and its lie on the ground plane can be seen (the camera looks down the
+## +x/+z diagonal).
+@export var swing_facing: Vector3 = Vector3(1.0, 0.0, 1.0)
 ## Frames saved of each swing (every frame of a quick slash, every second
 ## frame of the longer finisher).
-@export var quick_frames: int = 20
-@export var finisher_frames: int = 18
+@export var quick_frames: int = 12
+@export var finisher_frames: int = 12
 @export var finisher_step: int = 2
 ## Frames saved round a landed hit, and how many of them come before it.
 @export var hit_frames: int = 12
@@ -43,7 +48,7 @@ func _run() -> void:
 	await _wait(settle_time)
 
 	# The swing on its own: nothing within reach.
-	_place(Vector3(0.0, 0.0, 6.4), Vector3.FORWARD)
+	_place(Vector3(0.0, 0.0, 6.4), swing_facing.normalized())
 	await _wait(settle_time)
 	await _swing_pictures("slash_quick", 0, quick_frames, 1)
 	await _wait(0.8)

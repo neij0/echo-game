@@ -9,8 +9,8 @@ extends Node3D
 ## the hit itself is what is being looked at, not the fight.
 ##
 ## Keys: 1 hit stop, 2 camera shake, 3 the creature's white flash, 4 the slash
-## arc (band, smear, tip glint), 5 the impact sparks, 6 gamepad rumble,
-## 7 the Exposed ring toned down / as it was before the feel pass,
+## arc (the crescent, its tip glint and edge sparks), 5 the impact sparks,
+## 6 gamepad rumble, 7 the Exposed ring toned down / as it was before the pass,
 ## 0 everything on / off, E = Expose the dummies (the gold ring), R = back to
 ## the start (dummies on their marks, players healed).
 ## Guardian: arrow keys + Enter (sword), Echo: WASD + Space (pulse), or two
