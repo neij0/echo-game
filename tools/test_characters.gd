@@ -9,6 +9,8 @@ extends Node3D
 ## gold and carries his sword; the chains drift a little at rest, trail when
 ## the character moves (without streaming out flat) and settle again; the
 ## basic animations (legs moving, the pulse pose, the sword hold and swing).
+## Then the hand-made final Echo: her "Idle" plays by itself, loops without a
+## seam, floats her up and down and lets the soft parts follow through.
 ## "-- log" prints how far every chain's end moves.
 
 const HUMANOID: Array[String] = ["Hips", "Spine", "Chest", "Neck", "Head",
@@ -25,6 +27,12 @@ const HUMANOID: Array[String] = ["Hips", "Spine", "Chest", "Neck", "Head",
 ## Largest angle (degrees) a chain's end may swing from its modelled place at
 ## rest, and while the character moves at its full speed.
 @export var max_rest_swing: float = 30.0
+## The hand-made Echo's "Idle": how many moments of the loop are looked at,
+## the least her body must float up and down, and how far apart the two ends
+## of the loop may be (metres).
+@export var idle_steps: int = 40
+@export var idle_min_bob: float = 0.02
+@export var idle_max_seam: float = 0.0005
 @export var max_cloak_trail: float = 40.0
 @export var max_chain_trail: float = 120.0
 
@@ -49,8 +57,68 @@ func _run() -> void:
 		heads["guardian"] = await _check_character("guardian", variant, CharacterTest.GUARDIAN_BLOCKOUT, 4.6)
 	_check(heads["guardian"] > heads["echo"] * 1.5, "the Guardian stands at least 1.5x as tall as the Echo (%.2f vs %.2f)" % [
 		heads["guardian"], heads["echo"]])
+	await _check_final_echo_idle()
 	print("CHARACTER TEST: %d checks, %d failed" % [_checks, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## The hand-made final Echo's own animation (tools/blender/make_echo_idle.py):
+## it plays by itself, loops seamlessly, floats her up and down, and the soft
+## parts follow through further than the body itself.
+func _check_final_echo_idle() -> void:
+	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
+	add_child(model)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var skeleton: Skeleton3D = model.get_skeleton()
+	var player: AnimationPlayer = model.get_animation_player()
+	_check(skeleton != null and player != null, "final Echo: the model is rigged and has an AnimationPlayer")
+	if skeleton == null or player == null:
+		model.free()
+		return
+	_check(player.is_playing() and player.current_animation == "Idle",
+		"final Echo: \"Idle\" plays by itself (playing \"%s\")" % player.current_animation)
+	var idle: Animation = player.get_animation("Idle")
+	_check(idle != null and idle.loop_mode == Animation.LOOP_LINEAR, "final Echo: \"Idle\" loops")
+	if idle == null:
+		model.free()
+		return
+	_check(idle.length > 2.5 and idle.length < 4.0, "final Echo: \"Idle\" is %.2f s long" % idle.length)
+	var watched: Array[String] = ["Root", "Head", "TailMid_6", "Lantern.L"]
+	var travel: Dictionary[String, Vector3] = {}
+	var low: Dictionary[String, Vector3] = {}
+	var high: Dictionary[String, Vector3] = {}
+	var first: Dictionary[String, Vector3] = {}
+	var last: Dictionary[String, Vector3] = {}
+	for step: int in idle_steps + 1:
+		player.seek(idle.length * float(step) / float(idle_steps), true)
+		await get_tree().process_frame
+		for bone_name: String in watched:
+			var bone: int = skeleton.find_bone(bone_name)
+			if bone < 0:
+				continue
+			var at: Vector3 = skeleton.get_bone_global_pose(bone).origin
+			low[bone_name] = at if not low.has(bone_name) else low[bone_name].min(at)
+			high[bone_name] = at if not high.has(bone_name) else high[bone_name].max(at)
+			if step == 0:
+				first[bone_name] = at
+			last[bone_name] = at
+	for bone_name: String in watched:
+		if low.has(bone_name):
+			travel[bone_name] = high[bone_name] - low[bone_name]
+	_check(travel.has("Root") and travel["Root"].y > idle_min_bob,
+		"final Echo: she floats up and down (%.1f mm)" % (travel.get("Root", Vector3.ZERO).y * 1000.0))
+	for bone_name: String in ["TailMid_6", "Lantern.L"]:
+		_check(travel.has(bone_name) and travel[bone_name].length() > travel["Root"].length(),
+			"final Echo: %s follows through further than the body (%.1f mm)" % [
+				bone_name, travel.get(bone_name, Vector3.ZERO).length() * 1000.0])
+	var seam: float = 0.0
+	for bone_name: String in watched:
+		if first.has(bone_name):
+			seam = maxf(seam, first[bone_name].distance_to(last[bone_name]))
+	_check(seam < idle_max_seam, "final Echo: the loop closes (%.3f mm between its ends)" % (seam * 1000.0))
+	model.queue_free()
+	await get_tree().process_frame
 
 
 ## Returns the height of the top of the head (the rig's Head bone, at rest).

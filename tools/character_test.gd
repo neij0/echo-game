@@ -8,7 +8,8 @@ extends CoreTest
 ## Both start in their final blockout (the variants merged after the first
 ## review), with the basic animations (idle, swim / walk, pulse pose, sword
 ## swing). Keys: E = the hand-made final Echo (characters/final/echo.glb,
-## static: no rig yet), 7 = the Echo's final blockout, 1 / 2 / 3 = her first
+## rigged, playing her own looping "Idle": tools/blender/make_echo_idle.py),
+## 7 = the Echo's final blockout, 1 / 2 / 3 = her first
 ## variants (Leaf, Comet, Bell); 9 = the final Echo's size (final_scales, the
 ## model only: her collision stays); 8 = the Guardian's final blockout, 4 / 5 / 6 = his first variants
 ## (Stag, Spire, Bulwark); 0 = the capsules again, L = studio light

@@ -2,8 +2,8 @@ class_name CharacterModel
 extends Node3D
 ## A player's 3D model in place of the CapsuleBody. For now it shows the
 ## BLOCKOUT placeholders (assets/models/characters/blockout, not final art)
-## in the game, and the hand-made final Echo (characters/final/echo.glb, no
-## rig yet) in tools/character_test.tscn.
+## in the game, and the hand-made final Echo (characters/final/echo.glb,
+## rigged, with her own looping "Idle") in tools/character_test.tscn.
 ## It puts the game's shared character shader on every surface of the model
 ## (the model's own materials only say the colour and the glow of each part),
 ## the same outline through rock as the capsule, sets a standing pose on the
@@ -53,6 +53,11 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 @export var rolls: Dictionary[String, float] = {}
 
 @export_group("Moves")
+## An animation of the model itself (made in Blender and imported with the
+## model) that plays, looping, as soon as the model is shown: the hand-made
+## Echo's "Idle". Empty = none, and the model is posed by the code below
+## instead (the blockouts).
+@export var idle_animation: StringName = &""
 ## The basic animations (null = only the pose above).
 @export var moves: CharacterMoves
 ## Seconds the pulse pose lasts.
@@ -94,6 +99,8 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 
 var _holder: Node3D
 var _skeleton: Skeleton3D
+## The player of idle_animation, when the model has one.
+var _animation: AnimationPlayer
 var _see_through: ShaderMaterial
 ## The model's surfaces: {"material": ShaderMaterial, "glow": float}.
 var _surfaces: Array[Dictionary] = []
@@ -133,6 +140,11 @@ func set_model(scene: PackedScene) -> void:
 
 func get_skeleton() -> Skeleton3D:
 	return _skeleton
+
+
+## The model's own AnimationPlayer, when idle_animation found one.
+func get_animation_player() -> AnimationPlayer:
+	return _animation
 
 
 ## Names of the chains that sway.
@@ -235,6 +247,22 @@ func _build() -> void:
 	_skeleton = skeletons[0] as Skeleton3D
 	_apply_pose(pose)
 	_add_chains()
+	_play_idle(instance)
+
+
+## Starts the model's own looping animation, when it has one.
+func _play_idle(instance: Node) -> void:
+	_animation = null
+	if idle_animation == &"":
+		return
+	for node: Node in instance.find_children("*", "AnimationPlayer", true, false):
+		var player := node as AnimationPlayer
+		if not player.has_animation(idle_animation):
+			continue
+		_animation = player
+		player.play(idle_animation)
+		return
+	push_warning("CharacterModel: the model has no animation \"%s\"" % idle_animation)
 
 
 ## The shared character material for one surface: the model's material gives

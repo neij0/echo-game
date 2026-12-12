@@ -657,3 +657,38 @@ per effect, values in a `.tres` under `vfx/`).
   `test_levels` 82, `check_scripts` 188 scripts, all green.
 - [ ] After the review: the same `HitFeel` / effect-resource pattern for the Echo's skills
   and the boss attacks (Phase D).
+
+### The hand-made Echo — idle animation (waiting for review)
+Her first animation, on the hand-made model (`art/echo/echo_model.blend`, `EchoRig`).
+Technical work only: no shape, colour, proportion or rest pose was touched.
+- [x] **The pose** comes from the user's own drawing (`docs/ref/echo_idle_pose.png`, the
+  top-left pair: front and side of the same pose) measured onto the rig: floating with a
+  very slight forward lean, arms down and away from the body and swept back with soft
+  elbows and open, slightly spread fingers, her left leg straighter and lower, her right
+  knee bent with the foot drawn back, both feet pointed, head level with a small tilt.
+- [x] **`tools/blender/make_echo_idle.py`** (re-runnable, every value tunable at the top
+  of the file): it builds the pose, adds the idle motion over it, bakes frames 1-80 at
+  24 fps into the action **"Idle"** (frame 80 repeats frame 1, so the loop is seamless and
+  every frame is a keyframe to edit by hand in the Graph Editor), checks the posed mesh
+  for clipping and renders the review pictures.
+- [x] **The motion**: a float bob of the whole body (+/- 25 mm, 2.5 % of her height),
+  breathing a fifth of a loop behind it (the chest lifts and settles; **no bone scale**:
+  Blender bones pass their scale on, so an expanding chest would also swell the head and
+  arms), the arms drifting after the bob joint by joint, a lazy leg sway with the toes
+  kept pointed, and every soft chain (3 tails, 9 skirt chains per side, ears, antennae
+  with their lanterns, cheek tufts) following through with a later phase and a softer
+  swing at each joint.
+- [x] **Checks in the script**: the pose is rebuilt to within 5e-6 of Blender's own
+  evaluation, the loop closes exactly (0.0 between frame 80 and frame 1), the lowest point
+  of the whole animation stays at z = -0.037 m, and no part is pushed into another one
+  that it does not already touch in the rest pose (hands / toes against the body, hands
+  and feet against the skirt and the tails).
+- [x] **Pictures**: `docs/anim/idle/` — front, side and the game's 45 / 45 view of frames
+  1, 20, 40, 60, and `idle_pose_against_drawing.jpg` (the drawing beside frame 1).
+- [x] **In Godot**: `echo.glb` re-exported with the animation,
+  `animation/import` loop mode set in `echo.glb.import`, and `CharacterModel` plays it
+  through the new `idle_animation` export (`&"Idle"` in
+  `scenes/characters/echo_final.tscn`). `tools/test_characters.tscn`: 165 checks (8 new
+  for the idle); `check_scripts` 188, `test_core` 57, `test_game` 73, all green.
+- [ ] After the review: her swim, pulse and downed animations the same way, then the model
+  in `echo.tscn` in place of the capsule.

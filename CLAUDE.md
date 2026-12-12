@@ -263,7 +263,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   / back sheets, the sheet of the moves and the game-distance pictures (dark, pulse,
   afterglow, swing, moving) (`docs/character_blockouts/final/`; the first review's
   pictures are in `docs/character_blockouts/`). `tools/test_characters.tscn` (headless:
-  rig, shader, colours, feet, pose, chains drift / trail / settle, the moves):
+  rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
+  hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
+  the soft parts follow through):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes): `art/echo/echo_model.blend` (front / side / back pictures from
@@ -276,7 +278,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   problems), `export_to_godot.py` (the "Echo" collection ->
   `assets/models/characters/final/echo.glb`; not used by the game yet). The exported Echo
   (materials Body / Glow / Petal, painted gradients in the colour attribute "Attribute"
-  on the Petal parts) is shown, static (no rig yet), by `scenes/characters/echo_final.tscn`
+  on the Petal parts) is shown by `scenes/characters/echo_final.tscn`
   in `tools/character_test.tscn` (key E; `-- pictures <folder> final`): `CharacterModel`
   `use_vertex_colors` (the shared shader multiplies the vertex colours) and
   `glow_materials` (material name -> glow energy, for a glowing part whose material has
@@ -288,11 +290,28 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `echo.glb.import`; Godot renames them, e.g. `LeftUpperArm`, skeleton `GeneralSkeleton`);
   extras keep their names (`Toe1-5_1/2`, `TailMid` / `TailLeft` / `TailRight_1-6` + `_end`,
   `Antenna_1-4` + `Lantern`, `Ear_1-3` + `_end`, `Skirt1-7_1/2` + `_end`, `SkirtFront`,
-  `SkirtBack`, `Crown`, `CheekTuft`; `CharacterModel` sways no chain of it yet). Body
+  `SkirtBack`, `Crown`, `CheekTuft`; `CharacterModel` sways no chain of it: the baked Idle below moves them). Body
   weights = Blender's automatic weights on a cleaned copy; thin parts = smooth chain
   weights; the Antenna curve became a mesh and the Eye's Shrinkwrap was applied (originals
   in the excluded collection "Echo sources (not exported)"). Test poses:
   `tools/blender/pose_test_echo.py` (pictures in `docs/character_blockouts/final_echo/rig_poses/`).
+  **Idle animation** (`tools/blender/make_echo_idle.py`, re-runnable, every value tunable
+  at the top of the file; technical work only, no shape is touched): the action **"Idle"**
+  on `EchoRig`, frames 1-80 at 24 fps, **every frame baked** so the curves can be edited
+  by hand in the Graph Editor, frame 80 repeating frame 1 (seamless). Its base pose is the
+  user's own drawing `docs/ref/echo_idle_pose.png` (the top-left pair) measured onto the
+  rig: floating, slight forward lean, arms down / out / swept back with soft elbows and
+  open fingers, her left leg straighter and lower, her right knee bent with the foot drawn
+  back, toes pointed, head level. Over it: a float bob (+/- 25 mm), breathing by rotation
+  (**never bone scale**: Blender bones pass scale to their children, so an expanding chest
+  would swell the head and arms), the arms drifting after the bob, a lazy leg sway, and
+  every soft chain (tails, skirt leaves, ears, antennae + lanterns, cheek tufts) following
+  through with a later phase and a softer swing per joint. The script also checks that the
+  loop closes, that nothing new clips, and renders the review pictures to `docs/anim/idle/`
+  (`-- pictures <folder>`; `-- no-save` tries a change without saving). In the game:
+  `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
+  `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
+  plays it as soon as the model is shown.
   The Echo's own light is cool white-blue (`echo.tscn`
   `PlayerLight.light_color_tint`), so her white body does not turn cream. `art/` has a
   `.gdignore`; `*.blend1` backups are ignored; the .blend leaves git above 50 MB.
@@ -1102,7 +1121,8 @@ convenience: when in doubt, the asset does not ship.
 - `skills/` — `SkillDefinition`s (`echo/`, `guardian/`, `shared/`, `fallback/`) and
   `skill_catalog.tres`; `scenes/skills/` — the active skill scenes
 - `docs/` — design notes (e.g. `skills.md`: more skill ideas for later, `vfx_style_guide.md`:
-  the rules every effect follows); `docs/ref/` — hand-work reference images only (never shipped)
+  the rules every effect follows); `docs/ref/` — hand-work reference images only (never
+  shipped); `docs/anim/` — review pictures of the characters' animations
 
 ## Adding a new world
 All world-specific values live in its `WorldConfig` (`scripts/world_config.gd`); scripts get

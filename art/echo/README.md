@@ -81,6 +81,36 @@ Test poses (pictures + a list of spots that stretch; it saves nothing):
 blender --background art/echo/echo_model.blend --python tools/blender/pose_test_echo.py -- docs/character_blockouts/final_echo/rig_poses
 ```
 
+## The idle animation
+The action **"Idle"** on `EchoRig` (frames 1-80 at 24 fps, frame 80 repeats frame 1) is
+made by:
+```
+blender --background art/echo/echo_model.blend --python tools/blender/make_echo_idle.py
+... --python tools/blender/make_echo_idle.py -- --pictures docs/anim/idle
+... --python tools/blender/make_echo_idle.py -- --no-save
+```
+It sets the base pose (from your drawing `docs/ref/echo_idle_pose.png`, the top-left
+pair), adds the idle motion on top of it (float bob, breathing, the arms drifting after
+the bob, and the tails, skirt leaves, ears, antennae and cheek tufts following through),
+bakes **every frame** so the curves can be edited by hand, checks the posed mesh for new
+clipping, and **saves the file** (`--no-save` tries it without saving). With
+`--pictures <folder>` it also renders the front, side and game views of frames 1, 20, 40
+and 60 plus the comparison with your drawing.
+
+**Every value is tunable at the top of the script** (pose angles per bone, bob height,
+phases and delays, how far each soft chain swings), and a run replaces the "Idle" action,
+so: change a number, run it again, look at the pictures. To tune it by hand instead, open
+the file, pick **Animation** at the top, select the bones and edit their curves in the
+Graph Editor; a later run of the script would overwrite that work, so save a copy of the
+action (its shield icon in the Action editor) or stop running the script.
+
+It never changes a shape. After a run, export again (`export_to_godot.py`): the glTF
+carries the action, and the game plays it through `CharacterModel.idle_animation`.
+
+```
+blender --background art/echo/echo_model.blend --python tools/blender/export_to_godot.py
+```
+
 ## Fix weights by hand
 **Pose Mode** (to bend the skeleton and see the problem):
 1. Click **EchoRig** in the Outliner. In the 3D view press **Ctrl + Tab** (or the mode menu
@@ -88,7 +118,8 @@ blender --background art/echo/echo_model.blend --python tools/blender/pose_test_
 2. Click a bone, press **R** and move the mouse to turn it (**R X**, **R Y**, **R Z** turns
    about one axis; type a number such as `R Z 45` + **Enter**). **Esc** cancels.
 3. To go back to the rest pose: **A** (select all bones), then **Alt + R** (and **Alt + G**).
-   Never save the file with a pose left on (or reset it first).
+   Never save the file with a pose left on (or reset it first). The "Idle" action is not
+   a pose left on: it is the animation, and the file is meant to carry it.
 
 **Weight Paint** (to change which bone moves which part):
 1. In Pose Mode with a bone posed, go back to **Object Mode** (Ctrl + Tab), click the part

@@ -13,6 +13,7 @@ use_vertex_colors = true
 glow_materials = Dictionary[String, float]({
 "Glow": 2.5
 })
+idle_animation = &"Idle"
 hover_height = 0.2
 bob_height = 0.035
 lean_degrees = 24.0
