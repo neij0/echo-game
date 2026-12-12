@@ -282,9 +282,10 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   in `tools/character_test.tscn` (key E; `-- pictures <folder> final`): `CharacterModel`
   `use_vertex_colors` (the shared shader multiplies the vertex colours) and
   `glow_materials` (material name -> glow energy, for a glowing part whose material has
-  no emission: the Blender Glow material has none; its colour is the glow); key 9 tries
-  her size (`final_scales` 1 / 1.15 / 1.3: `CharacterModel.model_scale`, the look only,
-  the collision stays). **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
+  no emission: the Blender Glow material has none; its colour is the glow); the chosen
+  size is 1.30 (`echo_final.tscn` `CharacterModel.model_scale`, the look only, the
+  collision stays); key 9 cycles `final_scales` 1 / 1.15 / 1.3, starting at the chosen
+  1.30. **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
   `EchoRig`, joints measured on the mesh; humanoid bones (`.L` / `.R`) mapped onto
   `SkeletonProfileHumanoid` by `tools/setup_echo_bone_map.gd` (writes the BoneMap into
   `echo.glb.import`; Godot renames them, e.g. `LeftUpperArm`, skeleton `GeneralSkeleton`);

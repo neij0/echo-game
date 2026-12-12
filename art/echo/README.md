@@ -59,6 +59,12 @@ modifiers applied; Blender's Z-up becomes Godot's Y-up). It does not change or s
 .blend. Godot imports the new file the next time the editor opens. The game does not use
 it yet: wiring it in comes after you are happy with the model.
 
+**In-game size**: `scenes/characters/echo_final.tscn` sets `model_scale = 1.3`, the
+chosen size (picked from `final_scales` in `tools/character_test.tscn`; key 9 there
+starts at 1.30 and still cycles 1.0 / 1.15 / 1.3). It only scales how she is drawn; her
+collision stays as it is. It applies wherever `echo_final.tscn` is used; the real game
+does not use it yet (see above).
+
 ## The rig (EchoRig)
 `EchoRig` (in the Echo collection) is the skeleton, made by
 `tools/blender/rig_echo.py` (it refuses to run again once EchoRig exists). Every part is

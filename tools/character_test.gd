@@ -10,8 +10,8 @@ extends CoreTest
 ## swing). Keys: E = the hand-made final Echo (characters/final/echo.glb,
 ## rigged, playing her own looping "Idle": tools/blender/make_echo_idle.py),
 ## 7 = the Echo's final blockout, 1 / 2 / 3 = her first
-## variants (Leaf, Comet, Bell); 9 = the final Echo's size (final_scales, the
-## model only: her collision stays); 8 = the Guardian's final blockout, 4 / 5 / 6 = his first variants
+## variants (Leaf, Comet, Bell); 9 = the final Echo's size (final_scales, starting at
+## the chosen 1.30, the model only: her collision stays); 8 = the Guardian's final blockout, 4 / 5 / 6 = his first variants
 ## (Stag, Spire, Bulwark); 0 = the capsules again, L = studio light
 ## (to look at the shapes), Z = close view / game distance, plus the keys of
 ## the core test (F creatures, C cut-away, R restart...). The creatures start
@@ -50,7 +50,7 @@ const HAND: int = 4
 
 var echo_model: CharacterModel
 var echo_final_model: CharacterModel
-var final_scale_index: int = 0
+var final_scale_index: int = 2
 var guardian_model: CharacterModel
 var darkness: Darkness
 var studio_light: bool = false
