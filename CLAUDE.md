@@ -299,14 +299,18 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   weights = Blender's automatic weights on a cleaned copy; thin parts = smooth chain
   weights; the Antenna curve became a mesh and the Eye's Shrinkwrap was applied (originals
   in the excluded collection "Echo sources (not exported)"). Test poses:
-  `tools/blender/pose_test_echo.py` (compared with the rest pose itself; pictures in
+  `tools/blender/pose_test_echo.py` (fist and a relaxed open hand among them; compared
+  with the rest pose itself; pictures in
   `docs/echo_refine/after/rig_poses/`, from before the refinement in
   `docs/character_blockouts/final_echo/rig_poses/`).
   **Refinement pass** (`tools/blender/refine_echo_model.py`, run once; refuses a file
   that already had it, scene property `echo_refine_pass`; the file before it:
-  `art/echo/backup/echo_model_before_refine.blend`): the hands rebuilt (one quad mesh:
-  palm, four fingers, a lower thumb, loops at every joint; bones on the new joints, same
-  names), the skirt leaves rebuilt as smooth cupped petals with pointed tips (same count,
+  `art/echo/backup/echo_model_before_refine.blend`; re-run from that backup to change a
+  step: everything else comes out identical): the hands rebuilt (one quad mesh: a small
+  narrow palm 3.35 cm, long slender tapered fingers (middle 4.2 cm, index 3.8, ring 3.9,
+  little 3.2), a real thumb 3.0 cm set low on the side and turned ~31 degrees out, loops
+  at every joint; hand 7.5 cm = 0.72 of the face height; bones on the new joints, same
+  names; second version after the review: `docs/echo_refine/hands_v2/`), the skirt leaves rebuilt as smooth cupped petals with pointed tips (same count,
   place, size and sampled colours; root rows take the body weights), the tails cupped,
   smooth and 8 mm thick, legs x0.92 long / x1.10 thick, neck 8 mm shorter / x1.12 thick,
   head x1.10, eyes x1.10 laid on the face, clean-up (duplicate Crown, coincident

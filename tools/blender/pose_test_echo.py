@@ -4,7 +4,7 @@ weights. It changes nothing: the poses are set in memory, never saved.
 Run headless (from the project folder):
   blender --background art/echo/echo_model.blend --python tools/blender/pose_test_echo.py -- <folder>
 
-For each pose (arms down, knees bent, fist, head turn, tail curl): a
+For each pose (arms down, knees bent, fist, relaxed open hand, head turn, tail curl): a
 picture (front, side and three-quarter, or a close view), and a list of
 the places where the surface stretches or squashes a lot (an edge longer
 than STRETCH x or shorter than SQUASH x its rest length), by the nearest
@@ -69,6 +69,18 @@ def pose_fist(rig):
             rotate(rig, "Thumb_%d%s" % (k, suffix), (1.0 * sign, 0.6, 0.0), angle)
 
 
+def pose_hand_open(rig):
+    """A relaxed open hand: a light curl at every joint, the fingers fanned."""
+    for suffix, sign in ((".L", 1.0), (".R", -1.0)):
+        for finger, spread in (("Index", -6.0), ("Middle", 0.0), ("Ring", 5.0), ("Little", 10.0)):
+            rotate(rig, "%s_1%s" % (finger, suffix), (0.0, 0.0, 1.0), spread * sign)
+            for k, curl in ((1, 8.0), (2, 14.0), (3, 10.0)):
+                rotate(rig, "%s_%d%s" % (finger, k, suffix), (0.0, 1.0, 0.0), curl * sign)
+        rotate(rig, "Thumb_1%s" % suffix, (0.0, 0.0, 1.0), -12.0 * sign)
+        for k, angle in ((2, 10.0), (3, 10.0)):
+            rotate(rig, "Thumb_%d%s" % (k, suffix), (1.0 * sign, 0.6, 0.0), angle)
+
+
 def pose_head_turn(rig):
     rotate(rig, "Neck", (0.0, 0.0, 1.0), 15.0)
     rotate(rig, "Head", (0.0, 0.0, 1.0), 35.0)
@@ -85,6 +97,7 @@ POSES = [
     ("arms_down", pose_arms_down, "body"),
     ("knees_bent", pose_knees_bent, "body"),
     ("fist", pose_fist, "hand"),
+    ("hand_open", pose_hand_open, "hand"),
     ("head_turn", pose_head_turn, "head"),
     ("tail_curl", pose_tail_curl, "body"),
 ]

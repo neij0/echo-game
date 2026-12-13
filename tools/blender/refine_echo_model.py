@@ -63,35 +63,38 @@ PALM_RING_2 = 0.024
 RING_1_TOP = (0.0172, 0.0060, -0.0060, -0.0172)
 RING_1_C = (0.0072, -0.0066)
 RING_1_PATCH = ((0.0050, 0.0045, 0.0080), (0.0050, -0.0045, 0.0080))
-RING_2_B = (0.0150, 0.0052, -0.0045, -0.0180)
+# (second version, after the review of 9c2955d: the first fingers were as thick as a
+# quarter of their length and read as nubs from above; now a narrower palm, slender
+# tapered fingers and a thumb that turns out in the palm plane)
+RING_2_B = (0.0138, 0.0048, -0.0041, -0.0166)
 RING_2_C = (0.0070, -0.0060)
-RING_2_PATCH = ((0.0170, 0.0045, -0.0070), (0.0170, -0.0045, -0.0070))
-KNUCKLE_B = (0.0190, 0.0093, -0.0005, -0.0100, -0.0185)
-KNUCKLE_A_TOP = (0.0375, 0.0385, 0.0380, 0.0365, 0.0335)
+RING_2_PATCH = ((0.0170, 0.0042, -0.0070), (0.0170, -0.0042, -0.0070))
+KNUCKLE_B = (0.0162, 0.0079, -0.0004, -0.0085, -0.0157)
+KNUCKLE_A_TOP = (0.0345, 0.0355, 0.0350, 0.0337, 0.0310)
 KNUCKLE_A_BOTTOM = 0.0020  # palm side, further out than the back
-KNUCKLE_C_TOP = (0.0058, 0.0068, 0.0071, 0.0066, 0.0055)
-KNUCKLE_C_BOTTOM = (-0.0055, -0.0058, -0.0058, -0.0057, -0.0052)
-KNUCKLE_PATCH = ((0.0310, 0.0198, -0.0028), (0.0310, 0.0198, 0.0028))
+KNUCKLE_C_TOP = (0.0052, 0.0060, 0.0062, 0.0058, 0.0050)
+KNUCKLE_C_BOTTOM = (-0.0050, -0.0052, -0.0052, -0.0051, -0.0047)
+KNUCKLE_PATCH = ((0.0290, 0.0168, -0.0026), (0.0290, 0.0168, 0.0026))
 # finger: (length, fan degrees to the thumb side, bends at the three joints)
 FINGERS = {
-    "Index": (0.034, 1.5, (5.0, 9.0, 6.0)),
-    "Middle": (0.038, 0.0, (6.0, 10.0, 7.0)),
-    "Ring": (0.035, -1.5, (7.0, 11.0, 7.0)),
-    "Little": (0.028, -4.0, (8.0, 12.0, 8.0)),
+    "Index": (0.038, 2.0, (4.0, 7.0, 5.0)),
+    "Middle": (0.042, 0.0, (4.0, 8.0, 5.0)),
+    "Ring": (0.039, -2.0, (5.0, 8.0, 6.0)),
+    "Little": (0.032, -5.0, (6.0, 9.0, 6.0)),
 }
 FINGER_JOINTS = (0.45, 0.75)            # PIP, DIP along the finger
-FINGER_RINGS = (0.12, 0.30, 0.45, 0.62, 0.75)
-FINGER_WIDTH = (0.98, 0.86)             # of the knuckle column: first ring, last ring
-FINGER_HEIGHT = (0.0052, 0.0042)        # half height: first ring, last ring
-KNUCKLE_BULGE = {0.45: 1.06, 0.75: 1.03}
-TIP_SHARE = 0.55                        # the cap at the tip, of the last ring
-THUMB_LENGTH = 0.032
-THUMB_DIRECTION = (0.70, 0.60, -0.45)   # in (a, b, c)
+FINGER_RINGS = (0.12, 0.30, 0.45, 0.62, 0.75, 0.88)
+FINGER_WIDTH = (0.74, 0.54)             # of the knuckle column: first ring, last ring
+FINGER_HEIGHT = (0.0031, 0.0023)        # half height: first ring, last ring
+KNUCKLE_BULGE = {0.45: 1.07, 0.75: 1.04}
+TIP_SHARE = 0.6                         # the cap at the tip, of the last ring
+THUMB_LENGTH = 0.030
+THUMB_DIRECTION = (0.70, 0.70, -0.18)   # in (a, b, c): about 45 degrees out, a little palm-ward
 THUMB_JOINTS = (0.38, 0.70)
-THUMB_RINGS = (0.15, 0.38, 0.55, 0.70)
-THUMB_BENDS = (18.0, 12.0)              # towards the fingers, then towards the palm
-THUMB_WIDTH = (0.0052, 0.0040)
-THUMB_HEIGHT = (0.0050, 0.0040)
+THUMB_RINGS = (0.15, 0.38, 0.55, 0.70, 0.85)
+THUMB_BENDS = (10.0, 8.0)               # towards the fingers, then towards the palm
+THUMB_WIDTH = (0.0042, 0.0029)
+THUMB_HEIGHT = (0.0038, 0.0027)
 HAND_BONE_START = 0.003                 # the wrist joint, past the wrist loop
 
 # 4. Petals

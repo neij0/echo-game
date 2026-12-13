@@ -716,7 +716,19 @@ name kept). The untouched file is `art/echo/backup/echo_model_before_refine.blen
   model (render layer 11, `CharacterModel.model_layers`); a new `FaceLight` lights only
   her model from in front of and above her face (no hot spot, no fog glow); the eyes
   glow 4.0 (`CharacterModel.glow_meshes`).
+- [x] **Hands, second version** (the user approved everything else and asked for the
+  hands again: from above the first fingers read as nubs, the thumb as a bump): the
+  whole refine re-run from the backup with new hand values only (every other vertex,
+  weight, colour, bone and Idle curve checked identical to 9c2955d): a narrower, shorter
+  palm (3.35 cm), slender tapered fingers (middle 4.2 cm = 1.26 x palm, index 1.14,
+  ring 1.17, little 0.96; about 6 -> 4.4 mm wide, were 9 mm), a thumb of 3.0 cm (0.71 x
+  the middle finger) set low on the side, ~31 degrees out, two visible segments; hand
+  7.5 cm = 0.72 x the face height. Idle: fingers curl less and fan a little, the wrist
+  stays on the arm line. Fist (worst squash x0.52, was x0.37) and a new relaxed open hand
+  pose in `pose_test_echo.py`; 0 Idle clipping; 15,658 triangles.
+  Pictures: `docs/echo_refine/hands_v2/` (`sheet_hands.jpg`: top, side and palm, rest
+  and Idle; the game camera sheets).
 - [x] **Pictures**: `docs/echo_refine/` (before / after with the same cameras, the
   sheets, the game camera in the game darkness still and moving, the fist test in
-  `after/rig_poses/`) and `docs/anim/idle/` again. `test_characters` 165,
+  `after/rig_poses/`; `after/` shows the current model) and `docs/anim/idle/` again. `test_characters` 165,
   `check_scripts` 189, `test_core` 57, `test_game` 73, `test_levels` 82, all green.

@@ -62,10 +62,10 @@ BODY_LIFT = 0.045
 # and how far each finger fans out (about z), so the hand stays open.
 # The refined hands already have a slight curve and fan at rest, so these are
 # only what the relaxed pose adds to it.
-FINGER_CURL = (7.0, 12.0, 9.0)
-FINGER_SPREAD = {"Index": -2.0, "Middle": 0.0, "Ring": 1.5, "Little": 3.5}
-THUMB_CURL = (10.0, 13.0, 9.0)
-THUMB_SPREAD = -9.0
+FINGER_CURL = (4.0, 7.0, 5.0)
+FINGER_SPREAD = {"Index": -5.0, "Middle": 0.0, "Ring": 4.0, "Little": 9.0}
+THUMB_CURL = (6.0, 8.0, 6.0)
+THUMB_SPREAD = -14.0
 # Every toe joint, so the toes hang relaxed rather than splayed.
 TOE_CURL = 6.0
 
@@ -87,7 +87,7 @@ POSE = {
     "Shoulder.L": [("y", 5.0), ("z", 6.0)],
     "UpperArm.L": [("y", 25.0), ("z", 20.0)],
     "LowerArm.L": [("y", 4.0), ("z", -8.0)],
-    "Hand.L": [("y", 8.0), ("z", -4.0)],
+    "Hand.L": [("y", -5.0), ("z", -4.0)],
     # Legs: the left one straighter and lower, the right one bent with the
     # foot drawn back; both feet pointed downward.
     "UpperLeg.L": [("x", 2.0), ("y", 3.0)],

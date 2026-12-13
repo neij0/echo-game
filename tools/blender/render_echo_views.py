@@ -7,6 +7,11 @@ under a plain studio light. Pictures are JPEGs named <state>_<view>.jpg.
 
     blender --background art/echo/echo_model.blend --python tools/blender/render_echo_views.py -- <folder>
 
+Only the hand, from above, the side and below (rest + Idle frame 1); --sheet on two such
+folders makes sheet_hands.jpg:
+
+    blender --background art/echo/echo_model.blend --python tools/blender/render_echo_views.py -- --hands <folder>
+
 A before / after sheet of two such folders (top row = before, bottom row = after, one
 sheet per state, plus the close views, and the in-game pictures when both folders have a
 "game" folder made by tools/character_test.tscn "-- pictures <folder>/game refine"):
@@ -38,6 +43,12 @@ CLOSE_VIEWS = {
     "face_side": ("Head", Vector((0.0, -0.02, 0.07)), Vector((1.0, -0.15, 0.05)), 0.30),
     "hand_top": ("Hand.L", Vector((0.03, -0.02, 0.0)), Vector((0.0, -0.15, 1.0)), 0.16),
     "hand_front": ("Hand.L", Vector((0.03, -0.02, 0.0)), Vector((0.15, -1.0, 0.25)), 0.16),
+}
+# hand close-ups ("--hands"): from above, from the side and from below (the palm)
+HAND_VIEWS = {
+    "hand_top": CLOSE_VIEWS["hand_top"],
+    "hand_side": CLOSE_VIEWS["hand_front"],
+    "hand_palm": ("Hand.L", Vector((0.03, -0.02, 0.0)), Vector((0.0, -0.15, -1.0)), 0.16),
 }
 PICTURE_SIZE = (600, 900)
 CLOSE_SIZE = (600, 600)
@@ -146,6 +157,19 @@ def render(folder):
             shoot(camera, folder, "%s_%s" % (state, view), direction, target, size, CLOSE_SIZE)
 
 
+def render_hands(folder):
+    os.makedirs(folder, exist_ok=True)
+    only_echo()
+    camera = studio()
+    rig = bpy.data.objects["EchoRig"]
+    for state in STATES:
+        set_state(rig, state)
+        for view, (bone_name, offset, direction, size) in HAND_VIEWS.items():
+            bone = rig.pose.bones[bone_name]
+            target = rig.matrix_world @ bone.head + offset
+            shoot(camera, folder, "%s_%s" % (state, view), direction, target, size, CLOSE_SIZE)
+
+
 def load(path):
     image = bpy.data.images.load(path)
     width, height = image.size
@@ -194,12 +218,15 @@ def sheet(before, after, folder):
     os.makedirs(folder, exist_ok=True)
     groups = {"sheet_%s" % state: ["%s_%s" % (state, view) for view in VIEWS] for state in STATES}
     groups["sheet_close"] = ["idle_%s" % view for view in CLOSE_VIEWS]
+    groups["sheet_hands"] = ["%s_%s" % (state, view) for state in STATES for view in HAND_VIEWS]
     # the real game camera in the game darkness (tools/character_test.tscn
     # "-- pictures <folder>/game refine"), when both folders have them
     if os.path.isdir(os.path.join(before, GAME_FOLDER)) and os.path.isdir(os.path.join(after, GAME_FOLDER)):
         for view in ("close", "game"):
             groups["sheet_game_%s" % view] = [os.path.join(GAME_FOLDER, "refine_%s_%s" % (view, move)) for move in GAME_MOVES]
     for name, names in groups.items():
+        if not all(os.path.exists(os.path.join(folder_, n + ".jpg")) for folder_ in (before, after) for n in names):
+            continue  # a set one of the folders does not have
         top = row_of(before, names, SHEET_HEIGHT)
         bottom = row_of(after, names, SHEET_HEIGHT)
         width = max(top.shape[1], bottom.shape[1])
@@ -218,6 +245,9 @@ def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not arguments:
         raise SystemExit("render_echo_views: give an output folder (or --sheet <before> <after> <folder>)")
+    if arguments[0] == "--hands":
+        render_hands(os.path.abspath(arguments[1]))
+        return
     if arguments[0] == "--sheet":
         sheet(*[os.path.abspath(path) for path in arguments[1:4]])
         return

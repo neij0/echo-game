@@ -90,6 +90,7 @@ Test poses (pictures + a list of spots that stretch; it saves nothing):
 ```
 blender --background art/echo/echo_model.blend --python tools/blender/pose_test_echo.py -- docs/echo_refine/after/rig_poses
 ```
+(Poses: arms down, knees bent, fist, a relaxed open hand, head turn, tail curl.)
 (It compares against the rest pose itself, not a frame of the Idle, and its hand close-up
 follows the Hand.L bone. The pictures from before the refinement pass are in
 `docs/character_blockouts/final_echo/rig_poses/`.)
@@ -137,9 +138,16 @@ What `tools/blender/refine_echo_model.py` changed (every number is at the top of
 script; it refuses to run on a file that already had the pass, so to try other numbers:
 copy the backup back, change them, run it again, then `make_echo_idle.py`):
 - **Hands**: the old hand (splayed claw fingers, two 7-sided faces) rebuilt as one clean
-  quad mesh: a palm, four fingers (middle longest) and a thumb set lower on the palm, a
-  slight natural curve, soft knuckles, an edge loop at every joint. The hand bones sit on
-  the new joints (same names); the weights are made for the new loops (fist test below).
+  quad mesh: a small narrow palm, four long slender fingers tapering to soft round tips
+  (middle longest) and a real thumb set lower on the side of the palm, turned about 30-40
+  degrees out with two visible segments; a slight natural curve, soft knuckles, an edge
+  loop at every joint. The hand bones sit on the new joints (same names); the weights are
+  made for the new loops (fist and open-hand test below). Second version (after your
+  review of the first, whose fingers read as nubs from above): palm 3.35 cm (wrist joint
+  to the middle knuckle), middle finger 4.2 cm, index 3.8, ring 3.9, little 3.2, thumb
+  3.0 (0.71 of the middle finger); the whole hand 7.5 cm, 0.72 of the face height (chin
+  to brow, 10.4 cm). The Idle curls the fingers less, fans them a little and keeps the
+  wrist on the line of the arm, so they read long from above too.
 - **Skirt leaves** (SkirtSide 7, SkirtFront, SkirtBack): each leaf rebuilt as a smooth,
   gently cupped petal with a pointed tip, same place, length, width and painted colours
   (sampled from the old leaf); its top row takes the body weights where it sits (so it
@@ -160,7 +168,9 @@ blender --background --python tools/blender/render_echo_views.py -- --sheet docs
 ```
 The first renders front, side, three-quarter and the game view, in the rest pose and on
 Idle frame 1, plus close views of the face and the hand; the second puts the two folders
-side by side (`docs/echo_refine/sheet_*.jpg`, top row = before). The in-game pictures
+side by side (`docs/echo_refine/sheet_*.jpg`, top row = before). `-- --hands <folder>`
+renders only the hand from above, the side and below (the hands review:
+`docs/echo_refine/hands_v2/`, `sheet_hands.jpg`, before = the first rebuilt hand). The in-game pictures
 (real game camera, game darkness, still and moving) come from
 `godot --path . res://tools/character_test.tscn -- pictures <folder>/game refine`.
 
