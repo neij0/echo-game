@@ -996,6 +996,13 @@ The world is tilted to match the characters, still 2D:
   little below the body; a creature's follows `get_body_visibility()`.
 
 ## Rules
+- **No windows while the user works: every Godot run that makes no pictures runs with
+  `--headless`** (`check_scripts`, every `test_*` scene or script, `check_levels`, the
+  simulations such as `sim_boss_fight`, exports, `--import`). Runs that make pictures
+  (screenshots, captures, `-- pictures` / `-- shots` / `-- look` / `-- haze`, `game_shots`,
+  `ui_capture`, `island_preview`) and the FPS benchmarks keep their window exactly as they
+  are (same window, same picture quality): never add `--headless` to them. Blender always
+  runs in background mode (`-b` / `--background`), its renders included.
 - **Godot 4 + GDScript only.** No C#, no GDExtension, no third-party addons unless agreed first.
 - **Typed GDScript everywhere**: typed variables, parameters and return types
   (`var speed: float = 100.0`, `func foo(x: int) -> void:`). The project warns on untyped declarations.
