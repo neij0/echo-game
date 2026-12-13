@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/pulse_ability.gd" id="2_pulse"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/distress_pulse.gd" id="6_distress"]
 [ext_resource type="Script" path="res://scripts/goal_echo.gd" id="4_goal"]
 [ext_resource type="Script" path="res://scripts/sand_trail_maker.gd" id="9_sand"]
+[ext_resource type="Script" path="res://scripts/face_light.gd" id="10_face"]
 
 [node name="Echo" instance=ExtResource("1_base")]
 player_number = 1
@@ -18,7 +19,13 @@ color = Color(0.3, 0.9, 1, 1)
 rim_energy = 2.2
 
 [node name="PlayerLight" parent="." index="2"]
+light_cull_mask = 1047551
 light_color_tint = Color(0.82, 0.91, 1, 1)
+
+[node name="FaceLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+light_cull_mask = 1024
+script = ExtResource("10_face")
 
 [node name="Pulse" type="Node" parent="." node_paths=PackedStringArray("player", "ready_cue")]
 script = ExtResource("2_pulse")

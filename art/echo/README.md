@@ -2,7 +2,9 @@
 
 `echo_model.blend` is where the final Echo is modelled by hand. The scripts in
 `tools/blender/` only prepare the file, check the model and export it: they never make or
-change a shape.
+change a shape. The one exception is the **refinement pass** you asked for on 2026-12-13
+(`refine_echo_model.py`, see "The refinement pass" below): it ran once, and the file from
+before it is kept in `backup/`.
 
 All commands are run from the project folder (`C:\Users\NEIJ0\echo-game`) in a terminal.
 `blender` below means:
@@ -18,7 +20,9 @@ What is in it:
   wireframe of the old blockout ("Blockout scale guide"; click its eye icon to compare).
 - Units: metres. 1 Blender metre = 1 unit in the game. The floor is z = 0: keep the soles
   on it. The Echo faces **-Y** (towards you in the front view).
-- The pictures are sized so the top of her head is at 1.007 m, the blockout's height.
+- The pictures are sized so the top of her head is at 1.007 m, the blockout height. Since
+  the refinement pass her legs are 8 % shorter, so the model now stands about 3 cm lower
+  than the pictures from the hips up (crown top 0.98 m).
 
 ## Front, side and back views
 Move the mouse over the 3D view, then press (number pad keys):
@@ -77,15 +81,18 @@ Antenna curve (the Antenna is now a mesh of the same shape: curves cannot hold w
 and the Eye with its Shrinkwrap (applied in the Eye; it would drag the eyes when the head
 turns). Do not delete EchoRig's Armature modifiers.
 
-After reshaping the thumb or fingers, run `refit_hand_bones.py` (bones onto the loops), then
-`weight_hand_root.py` (thumb loops, the palm wall the thumb is bridged to, finger base loops).
-Both keep the shape (they refuse to save if it changes); they match this mesh's layout, so
-read their headers if you rebuild the hand differently.
+`refit_hand_bones.py` and `weight_hand_root.py` were made for the hand from before the
+refinement pass (its thumb bridged to a palm wall): **do not run them on the new hand**.
+The new hand gets its bones and weights from `refine_echo_model.py` (`build_hand`,
+`place_hand_bones`); after reshaping it by hand, fix its weights in Weight Paint (below).
 
 Test poses (pictures + a list of spots that stretch; it saves nothing):
 ```
-blender --background art/echo/echo_model.blend --python tools/blender/pose_test_echo.py -- docs/character_blockouts/final_echo/rig_poses
+blender --background art/echo/echo_model.blend --python tools/blender/pose_test_echo.py -- docs/echo_refine/after/rig_poses
 ```
+(It compares against the rest pose itself, not a frame of the Idle, and its hand close-up
+follows the Hand.L bone. The pictures from before the refinement pass are in
+`docs/character_blockouts/final_echo/rig_poses/`.)
 
 ## The idle animation
 The action **"Idle"** on `EchoRig` (frames 1-80 at 24 fps, frame 80 repeats frame 1) is
@@ -116,6 +123,46 @@ carries the action, and the game plays it through `CharacterModel.idle_animation
 ```
 blender --background art/echo/echo_model.blend --python tools/blender/export_to_godot.py
 ```
+
+## The refinement pass (2026-12-13)
+A one-time pass on your model, asked for after seeing her in the game: it improves the
+quality of the parts you listed and keeps the design (silhouette, colours, materials,
+painted vertex colours, every part, every bone name).
+
+**Going back**: `backup/echo_model_before_refine.blend` is the file exactly as it was
+before. Copy it over `echo_model.blend` to undo everything (then run `make_echo_idle.py`
+and `export_to_godot.py` again).
+
+What `tools/blender/refine_echo_model.py` changed (every number is at the top of the
+script; it refuses to run on a file that already had the pass, so to try other numbers:
+copy the backup back, change them, run it again, then `make_echo_idle.py`):
+- **Hands**: the old hand (splayed claw fingers, two 7-sided faces) rebuilt as one clean
+  quad mesh: a palm, four fingers (middle longest) and a thumb set lower on the palm, a
+  slight natural curve, soft knuckles, an edge loop at every joint. The hand bones sit on
+  the new joints (same names); the weights are made for the new loops (fist test below).
+- **Skirt leaves** (SkirtSide 7, SkirtFront, SkirtBack): each leaf rebuilt as a smooth,
+  gently cupped petal with a pointed tip, same place, length, width and painted colours
+  (sampled from the old leaf); its top row takes the body weights where it sits (so it
+  moves with the waist), the back petal lies 5 mm over the side petals and the middle tail
+  (the Idle sway pushed them through it). The three tails: smooth shading, cupped, 8 mm
+  thick instead of 2 cm (they read as boxes).
+- **Proportions** (about 5-15 %): legs 8 % shorter and 10 % thicker, neck 8 mm shorter and
+  12 % thicker, head 10 % bigger (ears, antennae and lanterns keep their size).
+- **Eyes**: 10 % bigger, laid on the face 1.2 mm above it (parts were inside the head).
+- **Clean-up**: a duplicate Crown removed, coincident vertices merged (lanterns, chest
+  crystal, ear, tails, antennae: the antennae had 96 open edges), the unapplied scale of
+  Tail.001 / TailPath.001 applied, two 8-sided faces on the feet split into quads.
+
+Review pictures (same cameras before and after):
+```
+blender --background art/echo/echo_model.blend --python tools/blender/render_echo_views.py -- docs/echo_refine/after
+blender --background --python tools/blender/render_echo_views.py -- --sheet docs/echo_refine/before docs/echo_refine/after docs/echo_refine
+```
+The first renders front, side, three-quarter and the game view, in the rest pose and on
+Idle frame 1, plus close views of the face and the hand; the second puts the two folders
+side by side (`docs/echo_refine/sheet_*.jpg`, top row = before). The in-game pictures
+(real game camera, game darkness, still and moving) come from
+`godot --path . res://tools/character_test.tscn -- pictures <folder>/game refine`.
 
 ## Fix weights by hand
 **Pose Mode** (to bend the skeleton and see the problem):

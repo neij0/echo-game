@@ -51,16 +51,19 @@ FRAME_END = 80
 ACTION_NAME = "Idle"
 
 # ------------------------------------------------------------- base pose
-# Her height (the top of her head) in metres: the bob is a share of it.
-HEIGHT = 1.007
+# Her height (the top of her head, crown included) in metres: the bob is a
+# share of it. 0.98 since the refinement pass (refine_echo_model.py; 1.007 before).
+HEIGHT = 0.98
 # The whole body is lifted by this much, so she floats with her toes pointed
 # instead of standing (the game lifts her further: CharacterModel.hover_height).
 BODY_LIFT = 0.045
 
 # How far each finger joint curls (about the hand's y: the palm faces down),
 # and how far each finger fans out (about z), so the hand stays open.
-FINGER_CURL = (9.0, 15.0, 11.0)
-FINGER_SPREAD = {"Index": -5.0, "Middle": -1.0, "Ring": 3.0, "Little": 7.0}
+# The refined hands already have a slight curve and fan at rest, so these are
+# only what the relaxed pose adds to it.
+FINGER_CURL = (7.0, 12.0, 9.0)
+FINGER_SPREAD = {"Index": -2.0, "Middle": 0.0, "Ring": 1.5, "Little": 3.5}
 THUMB_CURL = (10.0, 13.0, 9.0)
 THUMB_SPREAD = -9.0
 # Every toe joint, so the toes hang relaxed rather than splayed.
@@ -71,13 +74,14 @@ TOE_CURL = 6.0
 LOW_LEG = "L"
 
 POSE = {
-    # Torso: upright with a very slight forward lean, the head kept level.
-    "Hips": [("x", 2.0)],
-    "Spine": [("x", 2.0)],
-    "Chest": [("x", 2.0)],
-    "UpperChest": [("x", 1.0)],
-    "Neck": [("x", -4.0)],
-    "Head": [("x", -8.0), ("y", 3.0), ("z", 2.0)],
+    # Torso: upright and straight (the lean and the arch were halved and more
+    # in the refinement pass: she floats upright), the head level.
+    "Hips": [("x", 0.5)],
+    "Spine": [("x", 0.5)],
+    "Chest": [("x", 0.0)],
+    "UpperChest": [("x", 0.0)],
+    "Neck": [("x", -1.0)],
+    "Head": [("x", -2.5), ("y", 3.0), ("z", 2.0)],
     # Arms: down and clearly away from the body, swept back, with a soft
     # bend at the elbow and the hand relaxed.
     "Shoulder.L": [("y", 5.0), ("z", 6.0)],
@@ -109,9 +113,9 @@ BOB_SIDE_PHASE = 0.25
 # behind the bob), mirror (flip the y / z turn on the ".R" side).
 MOTION = [
     # Breathing: the chest lifts and settles, a little after the bob.
-    ("Spine", "x", -1.1, 1, 0.18, False),
-    ("Chest", "x", -0.9, 1, 0.22, False),
-    ("UpperChest", "x", -0.7, 1, 0.26, False),
+    ("Spine", "x", -0.8, 1, 0.18, False),
+    ("Chest", "x", -0.6, 1, 0.22, False),
+    ("UpperChest", "x", -0.5, 1, 0.26, False),
     ("Neck", "x", 0.8, 1, 0.30, False),
     ("Head", "x", 0.6, 1, 0.34, False),
     ("Head", "z", 0.7, 1, 0.08, False),

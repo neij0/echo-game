@@ -88,10 +88,11 @@ POSES = [
     ("head_turn", pose_head_turn, "head"),
     ("tail_curl", pose_tail_curl, "body"),
 ]
-# view: target, ortho size, directions
+# view: target (a point, or a bone whose middle the camera follows), ortho
+# size, directions
 FRAMES = {
     "body": ((0.0, 0.05, 0.55), 1.25, [(0.0, -1.0, 0.15), (1.0, 0.0, 0.15), (0.8, -1.0, 0.45)]),
-    "hand": ((0.40, -0.06, 0.70), 0.26, [(0.0, -1.0, 0.3), (0.3, -0.4, 1.0), (1.0, -0.5, 0.2)]),
+    "hand": ("Hand.L", 0.20, [(0.0, -1.0, 0.3), (0.3, -0.4, 1.0), (1.0, -0.5, 0.2)]),
     "head": ((0.0, -0.03, 0.88), 0.55, [(0.0, -1.0, 0.15), (1.0, 0.0, 0.1), (0.8, -1.0, 0.45)]),
 }
 
@@ -156,6 +157,10 @@ def setup_render():
 
 def shoot(camera, frame, path):
     target, size, directions = FRAMES[frame]
+    if isinstance(target, str):
+        rig = bpy.data.objects[RIG]
+        bone = rig.pose.bones[target]
+        target = rig.matrix_world @ (bone.head + (bone.tail - bone.head) * 2.0)
     pictures = []
     for direction in directions:
         d = Vector(direction).normalized()
@@ -183,6 +188,12 @@ def main():
     meshes = [obj for obj in bpy.data.collections["Echo"].all_objects if obj.type == "MESH"]
     camera = setup_render()
     rig.hide_render = True
+    # the rest pose itself, not a frame of an action
+    if rig.animation_data:
+        rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
     rest = evaluated(meshes)
     shoot(camera, "body", os.path.join(folder, "pose_0_rest"))
     for number, (name, pose, frame) in enumerate(POSES, 1):

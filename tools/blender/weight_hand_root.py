@@ -89,6 +89,9 @@ def thumb_shares(s):
 
 
 def main():
+    if bpy.context.scene.get("echo_refine_pass"):
+        raise SystemExit("this script matches the hand from before the refinement pass; "
+                         "the rebuilt hand gets its bones and weights from refine_echo_model.py")
     cube = bpy.data.objects["Cube"]
     plane = cube.matrix_world.translation.x
     if cube.mode != "OBJECT":

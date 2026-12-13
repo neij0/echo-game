@@ -14,6 +14,9 @@ extends Node
 ##   afterglow) beside the Guardian's final blockout, then at the game
 ##   distance for each of the test's final_scales (final_game_scale_<x>_...:
 ##   dark and pulse).
+## - "refine": only the hand-made final Echo at her chosen size in the game's
+##   darkness (refine_...): close and at the game distance, standing still,
+##   swimming towards the camera and swimming sideways.
 
 @export var test: CharacterTest
 @export var folder: String = ""
@@ -21,6 +24,18 @@ extends Node
 @export var with_variants: bool = false
 ## Only the pictures of the hand-made final Echo.
 @export var final_only: bool = false
+## Only the darkness pictures of the hand-made final Echo, still and moving.
+@export var refine_only: bool = false
+## Her moves in those pictures: the action held (towards the camera, then away
+## from the Guardian, who stands on her right) and the picture's name; the
+## seconds it is held (the lean is near its full angle by then), and how far
+## back she starts, so she ends near where she stood.
+@export var refine_moves: Dictionary[String, String] = {
+	"p1_move_down": "2_moving_toward",
+	"p1_move_left": "3_moving_side",
+}
+@export var refine_move_time: float = 0.45
+@export var refine_lead: float = 1.1
 ## The final Echo's close view: the view height and the units between the two.
 @export var final_close_view: float = 2.4
 @export var final_close_distance: float = 1.3
@@ -59,6 +74,10 @@ func _run() -> void:
 	test._info.visible = false
 	test.set_creatures_frozen(true)
 	await _wait(0.5)
+	if refine_only:
+		await _refine_pictures()
+		get_tree().quit()
+		return
 	if final_only:
 		await _final_pictures()
 		get_tree().quit()
@@ -90,6 +109,35 @@ func _final_pictures() -> void:
 		_place_pair(start, right, away)
 		await _pulse_pictures("final_game_scale_%d" % roundi(test.final_scales[index] * 100.0), true, false)
 	test.set_final_scale(0)
+
+
+## The hand-made final Echo at her chosen size (the test's starting
+## final_scale_index), in the game's darkness: close, then at the game
+## distance; standing still, then swimming (refine_moves).
+func _refine_pictures() -> void:
+	var start: Vector3 = test.echo.global_position
+	var right: Vector3 = _flat(test.camera.global_basis.x)
+	var away: Vector3 = _flat(-test.camera.global_basis.z)
+	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
+	test.set_final_scale(test.final_scale_index)
+	for view: String in ["close", "game"]:
+		var close: bool = view == "close"
+		test.set_close_view(close, final_close_view)
+		_place_pair(start, right, away, final_close_distance if close else 0.0)
+		await _wait(settle_time)
+		await _save("refine_%s_1_still" % view, not close)
+		for action: String in refine_moves:
+			var heading: Vector3 = -away if action.ends_with("down") else -right
+			_place_pair(start - heading * refine_lead, right, away, final_close_distance if close else 0.0)
+			test.guardian.global_position = start + right * (final_close_distance if close else pair_distance)
+			test.guardian.reset_physics_interpolation()
+			await _wait(0.4)
+			Input.action_press(action)
+			await _wait(refine_move_time)
+			await _save("refine_%s_%s" % [view, refine_moves[action]], not close)
+			Input.action_release(action)
+			await _wait(0.6)
+	test.set_close_view(false)
 
 
 ## Dark, the pulse front and the afterglow (prefix_1_dark ...).

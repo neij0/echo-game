@@ -268,7 +268,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   the soft parts follow through):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
-  character shapes): `art/echo/echo_model.blend` (front / side / back pictures from
+  character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
+  see below): `art/echo/echo_model.blend` (front / side / back pictures from
   `docs/ref/echo_*.png` on orthographic image empties, scaled so the head top = the
   blockout's 1.007 m; metres = Godot units; faces -Y; collection "Echo" = the model).
   Scripts (Blender headless, guide in `art/echo/README.md`): `crop_reference.py` (cuts
@@ -285,7 +286,10 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   no emission: the Blender Glow material has none; its colour is the glow); the chosen
   size is 1.30 (`echo_final.tscn` `CharacterModel.model_scale`, the look only, the
   collision stays); key 9 cycles `final_scales` 1 / 1.15 / 1.3, starting at the chosen
-  1.30. **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
+  1.30. The scene bob is 0 (the Idle floats her) and the lean while moving 11 degrees;
+  `glow_meshes` (mesh name -> glow energy, wins over `glow_materials`) makes the eyes
+  glow 4.0 (the crystal and lanterns 2.5, same colour); `model_layers` puts every mesh of
+  the model on render layer 11. **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
   `EchoRig`, joints measured on the mesh; humanoid bones (`.L` / `.R`) mapped onto
   `SkeletonProfileHumanoid` by `tools/setup_echo_bone_map.gd` (writes the BoneMap into
   `echo.glb.import`; Godot renames them, e.g. `LeftUpperArm`, skeleton `GeneralSkeleton`);
@@ -295,13 +299,29 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   weights = Blender's automatic weights on a cleaned copy; thin parts = smooth chain
   weights; the Antenna curve became a mesh and the Eye's Shrinkwrap was applied (originals
   in the excluded collection "Echo sources (not exported)"). Test poses:
-  `tools/blender/pose_test_echo.py` (pictures in `docs/character_blockouts/final_echo/rig_poses/`).
+  `tools/blender/pose_test_echo.py` (compared with the rest pose itself; pictures in
+  `docs/echo_refine/after/rig_poses/`, from before the refinement in
+  `docs/character_blockouts/final_echo/rig_poses/`).
+  **Refinement pass** (`tools/blender/refine_echo_model.py`, run once; refuses a file
+  that already had it, scene property `echo_refine_pass`; the file before it:
+  `art/echo/backup/echo_model_before_refine.blend`): the hands rebuilt (one quad mesh:
+  palm, four fingers, a lower thumb, loops at every joint; bones on the new joints, same
+  names), the skirt leaves rebuilt as smooth cupped petals with pointed tips (same count,
+  place, size and sampled colours; root rows take the body weights), the tails cupped,
+  smooth and 8 mm thick, legs x0.92 long / x1.10 thick, neck 8 mm shorter / x1.12 thick,
+  head x1.10, eyes x1.10 laid on the face, clean-up (duplicate Crown, coincident
+  vertices, Tail.001 scale, foot n-gons). `refit_hand_bones.py` / `weight_hand_root.py`
+  match the old hand and refuse the refined file. Pictures with the same cameras:
+  `tools/blender/render_echo_views.py` (`docs/echo_refine/before|after/`, `--sheet` ->
+  `docs/echo_refine/sheet_*.jpg`) and the game camera in the game darkness
+  (`tools/character_test.tscn -- pictures <folder> refine`, in `<before|after>/game/`).
   **Idle animation** (`tools/blender/make_echo_idle.py`, re-runnable, every value tunable
   at the top of the file; technical work only, no shape is touched): the action **"Idle"**
   on `EchoRig`, frames 1-80 at 24 fps, **every frame baked** so the curves can be edited
   by hand in the Graph Editor, frame 80 repeating frame 1 (seamless). Its base pose is the
   user's own drawing `docs/ref/echo_idle_pose.png` (the top-left pair) measured onto the
-  rig: floating, slight forward lean, arms down / out / swept back with soft elbows and
+  rig: floating upright (straight torso since the refinement pass), arms down / out /
+  swept back with soft elbows and
   open fingers, her left leg straighter and lower, her right knee bent with the foot drawn
   back, toes pointed, head level. Over it: a float bob (+/- 25 mm), breathing by rotation
   (**never bone scale**: Blender bones pass scale to their children, so an expanding chest
@@ -314,7 +334,11 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
   The Echo's own light is cool white-blue (`echo.tscn`
-  `PlayerLight.light_color_tint`), so her white body does not turn cream. `art/` has a
+  `PlayerLight.light_color_tint`), so her white body does not turn cream. It leaves
+  render layer 11 out (`light_cull_mask`): at the top of her head it blew the head out
+  and left the face dark. Her model is lit instead by her **`FaceLight`** (layer 11
+  only: 2.2 energy, 2.6 range, 0.55 in front of her along her facing and 1.75 high, no
+  shadow, no fog; not in `player_lights`), so the world is lit exactly as before. `art/` has a
   `.gdignore`; `*.blend1` backups are ignored; the .blend leaves git above 50 MB.
 - **Level play-test**: `tools/level_test.tscn` (F6): the real Ocean levels (exports
   `stage_index`, `level_index`, `challenge_mode`, `forced_seed`) with the HUD's player

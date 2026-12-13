@@ -692,3 +692,31 @@ Technical work only: no shape, colour, proportion or rest pose was touched.
   for the idle); `check_scripts` 188, `test_core` 57, `test_game` 73, all green.
 - [ ] After the review: her swim, pulse and downed animations the same way, then the model
   in `echo.tscn` in place of the capsule.
+
+### The hand-made Echo — refinement pass (waiting for review)
+Asked for by the user after seeing her in the game: improve the quality of the design,
+not redesign it (silhouette, colours, materials, painted colours, every part and bone
+name kept). The untouched file is `art/echo/backup/echo_model_before_refine.blend`.
+- [x] **`tools/blender/refine_echo_model.py`** (one pass, refuses a file that had it):
+  hands rebuilt (palm, 4 fingers + a lower thumb, middle longest, slight curve, soft
+  knuckles, a loop at every joint; the span 9.3 -> 5.9 cm, the length still under the
+  face height; bones on the new joints), skirt leaves rebuilt as smooth cupped petals
+  with pointed tips (9 leaves, same place / size / colours), tails cupped, smooth, 8 mm
+  thick (were 2 cm boxes), legs x0.92 long / x1.10 thick, neck 8 mm shorter / x1.12
+  thick, head x1.10 (head = 15.9 % of her height, was 14.1 %), eyes x1.10 laid on the
+  face, and the clean-up (a duplicate Crown, coincident vertices, the antennae open
+  edges, Tail.001 scale, foot n-gons). `check_model`: 15,338 triangles (budget 16,000),
+  0 problems (2 before).
+- [x] **Idle**: an upright torso (no forward lean or back arch; `make_echo_idle.py`
+  `POSE` / breathing), the fingers relaxed for the new hand; 0 clipping problems (the
+  petal roots follow the body weights, the back petal lies 5 mm over the side petals and
+  the middle tail). `echo_final.tscn`: lean 24 -> 11 degrees, scene bob 0.035 -> 0 (the
+  Idle already floats her +/- 24 mm).
+- [x] **Light**: her `PlayerLight` (unchanged for the world) no longer lights her own
+  model (render layer 11, `CharacterModel.model_layers`); a new `FaceLight` lights only
+  her model from in front of and above her face (no hot spot, no fog glow); the eyes
+  glow 4.0 (`CharacterModel.glow_meshes`).
+- [x] **Pictures**: `docs/echo_refine/` (before / after with the same cameras, the
+  sheets, the game camera in the game darkness still and moving, the fist test in
+  `after/rig_poses/`) and `docs/anim/idle/` again. `test_characters` 165,
+  `check_scripts` 189, `test_core` 57, `test_game` 73, `test_levels` 82, all green.

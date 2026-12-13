@@ -43,6 +43,14 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## of its own (its glow colour is then its own colour). The model's emission,
 ## when it has one, wins.
 @export var glow_materials: Dictionary[String, float] = {}
+## Mesh name -> glow energy, for one part that must glow more (or less) than
+## the others of its material (the Echo's eyes share Glow with her crystal);
+## its colour stays the material's. Wins over glow_materials.
+@export var glow_meshes: Dictionary[String, float] = {}
+## The render layers of every mesh of the model. The Echo's model is on a
+## layer of its own: her PlayerLight leaves it out and her FaceLight lights
+## only it.
+@export_flags_3d_render var model_layers: int = 1
 
 @export_group("Pose")
 ## Bone name -> the direction it points along, in the model's own space
@@ -240,7 +248,11 @@ func _build() -> void:
 		var mesh_instance := node as MeshInstance3D
 		for surface: int in mesh_instance.mesh.get_surface_count():
 			var painted: bool = use_vertex_colors and (mesh_instance.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0
-			mesh_instance.set_surface_override_material(surface, _material_for(mesh_instance.mesh.surface_get_material(surface), painted))
+			var material := _material_for(mesh_instance.mesh.surface_get_material(surface), painted)
+			if glow_meshes.has(String(mesh_instance.name)):
+				_set_glow(material, glow_meshes[String(mesh_instance.name)])
+			mesh_instance.set_surface_override_material(surface, material)
+		mesh_instance.layers = model_layers
 	var skeletons: Array[Node] = instance.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():
 		return
@@ -291,6 +303,17 @@ func _material_for(source: Material, painted: bool = false) -> ShaderMaterial:
 	material.next_pass = _see_through
 	_surfaces.append({"material": material, "glow": glow})
 	return material
+
+
+## Gives one surface its own glow energy (its glow colour is kept, else its
+## body colour).
+func _set_glow(material: ShaderMaterial, glow: float) -> void:
+	for surface: Dictionary in _surfaces:
+		if surface["material"] == material:
+			surface["glow"] = glow
+	if material.get_shader_parameter("glow_color") == null:
+		material.set_shader_parameter("glow_color", material.get_shader_parameter("body_color"))
+	material.set_shader_parameter("glow_energy", glow * glow_scale)
 
 
 ## Aims the listed bones, parents before children.

@@ -17,7 +17,8 @@ extends CoreTest
 ## the core test (F creatures, C cut-away, R restart...). The creatures start
 ## frozen and hidden.
 ## "-- pictures <folder>" saves pictures of every variant (CharacterTestShots);
-## "-- pictures <folder> final" only those of the hand-made final Echo.
+## "-- pictures <folder> final" only those of the hand-made final Echo;
+## "-- pictures <folder> refine" only her darkness pictures, still and moving.
 
 const ECHO_BLOCKOUT: PackedScene = preload("res://scenes/characters/echo_blockout.tscn")
 const GUARDIAN_BLOCKOUT: PackedScene = preload("res://scenes/characters/guardian_blockout.tscn")
@@ -80,6 +81,7 @@ func _ready() -> void:
 		shots.folder = arguments[1]
 		shots.with_variants = arguments.has("variants")
 		shots.final_only = arguments.has("final")
+		shots.refine_only = arguments.has("refine")
 		add_child(shots)
 
 
