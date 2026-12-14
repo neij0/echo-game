@@ -12,6 +12,11 @@ folders makes sheet_hands.jpg:
 
     blender --background art/echo/echo_model.blend --python tools/blender/render_echo_views.py -- --hands <folder>
 
+The shoulders (rest, arms down / up / forward, Idle frame 1; front, three-quarter and
+back); --sheet on two such folders makes sheet_shoulders_<view>.jpg:
+
+    blender --background art/echo/echo_model.blend --python tools/blender/render_echo_views.py -- --shoulders <folder>
+
 A before / after sheet of two such folders (top row = before, bottom row = after, one
 sheet per state, plus the close views, and the in-game pictures when both folders have a
 "game" folder made by tools/character_test.tscn "-- pictures <folder>/game refine"):
@@ -49,6 +54,22 @@ HAND_VIEWS = {
     "hand_top": CLOSE_VIEWS["hand_top"],
     "hand_side": CLOSE_VIEWS["hand_front"],
     "hand_palm": ("Hand.L", Vector((0.03, -0.02, 0.0)), Vector((0.0, -0.15, -1.0)), 0.16),
+}
+# shoulder close-ups ("--shoulders"): views of the chest and both shoulders
+SHOULDER_TARGET = Vector((0.0055, -0.05, 0.70))
+SHOULDER_VIEWS = {
+    "front": (Vector((0.0, -1.0, 0.08)), 0.36),
+    "three_quarter": (Vector((0.8, -1.0, 0.3)), 0.36),
+    "back": (Vector((0.0, 1.0, 0.08)), 0.36),
+}
+# poses: bone -> turns (axis in the armature space, degrees), the .R side mirrored;
+# "idle" = frame 1 of the Idle
+SHOULDER_POSES = {
+    "rest": {},
+    "arms_down": {"UpperArm": [((0.0, 1.0, 0.0), 70.0)], "LowerArm": [((0.0, 0.0, 1.0), 10.0)]},
+    "arms_up": {"UpperArm": [((0.0, 1.0, 0.0), -60.0)]},
+    "arms_forward": {"UpperArm": [((0.0, 0.0, 1.0), -80.0)]},
+    "idle": None,
 }
 PICTURE_SIZE = (600, 900)
 CLOSE_SIZE = (600, 600)
@@ -170,6 +191,52 @@ def render_hands(folder):
             shoot(camera, folder, "%s_%s" % (state, view), direction, target, size, CLOSE_SIZE)
 
 
+def turn_bone(rig, name, axis, degrees):
+    """Turns a pose bone about an axis of the armature space (its head stays)."""
+    bpy.context.view_layer.update()
+    bone = rig.pose.bones[name]
+    matrix = bone.matrix.copy()
+    head = matrix.translation.copy()
+    turned = Matrix.Rotation(math.radians(degrees), 4, Vector(axis))
+    matrix = turned @ matrix
+    matrix.translation = head
+    bone.matrix = matrix
+    bpy.context.view_layer.update()
+
+
+def set_shoulder_pose(rig, pose):
+    scene = bpy.context.scene
+    if pose == "idle":
+        set_state(rig, "idle")
+        return
+    if rig.animation_data:
+        rig.animation_data.action = None
+    rig.data.pose_position = "POSE"
+    for bone in rig.pose.bones:
+        bone.matrix_basis = Matrix.Identity(4)
+    for name, turns in SHOULDER_POSES[pose].items():
+        for suffix, sign in ((".L", 1.0), (".R", -1.0)):
+            for axis, degrees in turns:
+                # mirrored across x: the axis with its x flipped, the other way round
+                if sign > 0:
+                    turn_bone(rig, name + suffix, axis, degrees)
+                else:
+                    turn_bone(rig, name + suffix, (-axis[0], axis[1], axis[2]), -degrees)
+    bpy.context.view_layer.update()
+
+
+def render_shoulders(folder):
+    os.makedirs(folder, exist_ok=True)
+    only_echo()
+    camera = studio()
+    rig = bpy.data.objects["EchoRig"]
+    for pose in SHOULDER_POSES:
+        set_shoulder_pose(rig, "idle" if pose == "idle" else pose)
+        for view, (direction, size) in SHOULDER_VIEWS.items():
+            target = SHOULDER_TARGET + (Vector((0.0, 0.0, 0.03)) if pose == "idle" else Vector())
+            shoot(camera, folder, "%s_%s" % (pose, view), direction, target, size, CLOSE_SIZE)
+
+
 def load(path):
     image = bpy.data.images.load(path)
     width, height = image.size
@@ -218,6 +285,8 @@ def sheet(before, after, folder):
     os.makedirs(folder, exist_ok=True)
     groups = {"sheet_%s" % state: ["%s_%s" % (state, view) for view in VIEWS] for state in STATES}
     groups["sheet_close"] = ["idle_%s" % view for view in CLOSE_VIEWS]
+    for view in SHOULDER_VIEWS:
+        groups["sheet_shoulders_%s" % view] = ["%s_%s" % (pose, view) for pose in SHOULDER_POSES]
     groups["sheet_hands"] = ["%s_%s" % (state, view) for state in STATES for view in HAND_VIEWS]
     # the real game camera in the game darkness (tools/character_test.tscn
     # "-- pictures <folder>/game refine"), when both folders have them
@@ -245,6 +314,9 @@ def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not arguments:
         raise SystemExit("render_echo_views: give an output folder (or --sheet <before> <after> <folder>)")
+    if arguments[0] == "--shoulders":
+        render_shoulders(os.path.abspath(arguments[1]))
+        return
     if arguments[0] == "--hands":
         render_hands(os.path.abspath(arguments[1]))
         return

@@ -8,7 +8,9 @@ the pass is kept in art/echo/backup/echo_model_before_refine.blend.
     blender --background art/echo/echo_model.blend --python tools/blender/refine_echo_model.py
 
 It refuses to run twice on the same file (the scene property "echo_refine_pass");
-to run it again, copy the backup over echo_model.blend first. Then run
+to run it again (e.g. to change a step), copy
+art/echo/backup/echo_model_before_refine.blend over echo_model.blend first: every
+step comes out the same unless its values changed. Then run
 make_echo_idle.py (the Idle is baked on the old bones) and export_to_godot.py.
 
 What it does, in order:
@@ -26,6 +28,16 @@ What it does, in order:
    width and colours; gently cupped, a pointed tip, smooth shading); the tails cupped,
    thinner and smooth.
 5. Eyes: a little bigger, projected onto the face (they floated in front of it).
+6. Shoulders (asked for by the user on 2026-12-14, after the review of the
+   pass: too narrow and thin, the arm starting right under the neck, a notch
+   at the armpit, a pinch when the arms come down): a flatter shoulder line
+   and a soft rounded cap (deltoid) a little wider, rounder rings round the
+   upper arm instead of a flat slab, re-spaced loops and a new ring between
+   the deltoid and the middle of the upper arm, the shoulder joint moved out
+   under the cap and the weights of the shoulder rings set by hand (tuned
+   with poses: arms down, up, forward, back). Only the shoulder region of
+   the body cage changes; the file before it is
+   art/echo/backup/echo_model_before_shoulders.blend.
 Every value is at the top of the file.
 """
 
@@ -120,6 +132,62 @@ TAIL_THICKNESS = 0.008
 EYE_GROW = 1.10
 EYE_LIFT = 0.0
 EYE_SURFACE_OFFSET = 0.0012
+
+# 6. Shoulders (the left half of the body cage, world metres; the Mirror makes
+# the right). Rings round the upper arm, from the torso out: tf / tb = top
+# front / back, bf / bb = bottom front / back (the front is -y). SHOULDER_FIND:
+# where each vertex is after steps 1-5 (found within SHOULDER_FIND_TOLERANCE);
+# SHOULDER_SHAPE: where it goes. R4 (the middle of the upper arm) and
+# everything further out stay; a new ring R3b is cut half way from R3 to R4.
+SHOULDER_FIND_TOLERANCE = 0.0012
+SHOULDER_FIND = {
+    "R0_bf": (0.0573, -0.1013, 0.7037), "R0_bb": (0.0574, -0.0003, 0.7037),
+    "R0_tf": (0.0566, -0.0637, 0.7466), "R0_tb": (0.0570, -0.0068, 0.7470),
+    "R1_bf": (0.0664, -0.0982, 0.7049), "R1_bb": (0.0664, -0.0025, 0.7049),
+    "R1_tf": (0.0668, -0.0644, 0.7505), "R1_tb": (0.0671, -0.0084, 0.7508),
+    "R2_bf": (0.0768, -0.0952, 0.7046), "R2_bb": (0.0768, -0.0045, 0.7046),
+    "R2_tf": (0.0768, -0.0651, 0.7461), "R2_tb": (0.0773, -0.0099, 0.7465),
+    "R3_bf": (0.0961, -0.0895, 0.7041), "R3_bb": (0.0961, -0.0083, 0.7041),
+    "R3_tf": (0.0961, -0.0666, 0.7357), "R3_tb": (0.0961, -0.0126, 0.7361),
+    "R4_bf": (0.1578, -0.0715, 0.7024), "R4_bb": (0.1578, -0.0206, 0.7024),
+    "R4_tf": (0.1578, -0.0715, 0.7270), "R4_tb": (0.1578, -0.0206, 0.7270),
+}
+SHOULDER_SHAPE = {
+    # R0: where the arm leaves the torso (top: the end of the shoulder line;
+    # bottom: the armpit, a little lower so it rounds off instead of a notch)
+    "R0_tf": (0.0600, -0.0680, 0.7510), "R0_tb": (0.0600, -0.0060, 0.7510),
+    "R0_bf": (0.0560, -0.1000, 0.7000), "R0_bb": (0.0560, -0.0010, 0.7000),
+    # R1: the shoulder point on top, the armpit folds (chest / back) below
+    "R1_tf": (0.0735, -0.0740, 0.7555), "R1_tb": (0.0735, -0.0065, 0.7555),
+    "R1_bf": (0.0690, -0.0880, 0.7005), "R1_bb": (0.0690, -0.0060, 0.7005),
+    # R2: the deltoid cap at its fullest (wider on top than below)
+    "R2_tf": (0.0875, -0.0775, 0.7550), "R2_tb": (0.0875, -0.0110, 0.7550),
+    "R2_bf": (0.0850, -0.0720, 0.7005), "R2_bb": (0.0850, -0.0200, 0.7005),
+    # R3: the deltoid tapering into the arm
+    "R3_tf": (0.1030, -0.0740, 0.7440), "R3_tb": (0.1030, -0.0150, 0.7440),
+    "R3_bf": (0.1020, -0.0700, 0.7015), "R3_bb": (0.1020, -0.0220, 0.7015),
+    # R3b (new): half way to R4
+    "R3b_tf": (0.1280, -0.0715, 0.7325), "R3b_tb": (0.1280, -0.0190, 0.7325),
+    "R3b_bf": (0.1280, -0.0710, 0.7020), "R3b_bb": (0.1280, -0.0210, 0.7020),
+}
+# weights per ring and side (t = the two top vertices, b = the two bottom ones);
+# they replace the ring's weights of SHOULDER_GROUPS
+SHOULDER_WEIGHTS = {
+    "R0_t": {"Neck": 0.08, "UpperChest": 0.17, "Shoulder.L": 0.55, "UpperArm.L": 0.20},
+    "R0_b": {"Chest": 0.05, "UpperChest": 0.40, "Shoulder.L": 0.15, "UpperArm.L": 0.40},
+    "R1_t": {"UpperChest": 0.05, "Shoulder.L": 0.45, "UpperArm.L": 0.50},
+    "R1_b": {"UpperChest": 0.25, "Shoulder.L": 0.15, "UpperArm.L": 0.60},
+    "R2_t": {"Shoulder.L": 0.35, "UpperArm.L": 0.65},
+    "R2_b": {"UpperChest": 0.10, "Shoulder.L": 0.10, "UpperArm.L": 0.80},
+    "R3_t": {"Shoulder.L": 0.03, "UpperArm.L": 0.97},
+    "R3_b": {"UpperArm.L": 1.0},
+    "R3b_t": {"UpperArm.L": 1.0},
+    "R3b_b": {"UpperArm.L": 1.0},
+}
+SHOULDER_GROUPS = ("Neck", "Chest", "UpperChest", "Shoulder.L", "UpperArm.L", "LowerArm.L")
+# the shoulder joint (UpperArm head = Shoulder tail): out under the cap and a
+# little forward (searched with poses: no surface crossing, least squashing)
+SHOULDER_JOINT = (0.0730, -0.0500, 0.7270)
 
 AXES = ("x", "y", "z")
 
@@ -1016,6 +1084,73 @@ def eyes():
     log("eyes: x%.2f, %d vertices laid on the face (%.1f mm above it)" % (EYE_GROW, moved, EYE_SURFACE_OFFSET * 1000.0))
 
 
+# ---------------------------------------------------------------- 6. shoulders
+
+def shoulders():
+    rig = bpy.data.objects[RIG]
+    cube = bpy.data.objects["Cube"]
+    world = cube.matrix_world
+    to_local = world.inverted()
+    bm = bmesh.new()
+    bm.from_mesh(cube.data)
+    bm.verts.ensure_lookup_table()
+    deform = bm.verts.layers.deform.verify()
+    groups = {group.name: group.index for group in cube.vertex_groups}
+    found = {}
+    for role, where in SHOULDER_FIND.items():
+        near = [v for v in bm.verts if ((world @ v.co) - Vector(where)).length < SHOULDER_FIND_TOLERANCE]
+        if len(near) != 1:
+            raise SystemExit("REFINE: shoulder vertex %s: %d found near %s" % (role, len(near), where))
+        found[role] = near[0]
+    # the new ring R3b: the four edges R3 -> R4 split in the middle, then each face cut
+    for corner in ("tf", "tb", "bf", "bb"):
+        a, b = found["R3_" + corner], found["R4_" + corner]
+        edge = next((e for e in a.link_edges if e.other_vert(a) is b), None)
+        if edge is None:
+            raise SystemExit("REFINE: no edge R3_%s - R4_%s" % (corner, corner))
+        _, found["R3b_" + corner] = bmesh.utils.edge_split(edge, a, 0.5)
+    new_ring = [found["R3b_" + corner] for corner in ("tf", "tb", "bf", "bb")]
+    split = []  # in a fixed order (a set's order changes from run to run)
+    for vertex in new_ring:
+        split.extend(f for f in vertex.link_faces if f not in split)
+    for face in split:
+        inside = [v for v in face.verts if v in new_ring]
+        if len(inside) == 2 and len(face.verts) == 6:
+            bmesh.utils.face_split(face, inside[0], inside[1])
+    for role, where in SHOULDER_SHAPE.items():
+        found[role].co = to_local @ Vector(where)
+    weighted = 0
+    for role, vertex in found.items():
+        ring, corner = role.rsplit("_", 1)
+        weights = SHOULDER_WEIGHTS.get(ring + "_" + corner[0])
+        if weights is None:
+            continue
+        weighted += 1
+        for name in SHOULDER_GROUPS:
+            if name in groups and groups[name] in vertex[deform]:
+                del vertex[deform][groups[name]]
+        for name, weight in weights.items():
+            vertex[deform][groups[name]] = weight
+    bm.to_mesh(cube.data)
+    bm.free()
+    cube.data.update()
+    set_active(rig)
+    bpy.ops.object.mode_set(mode="EDIT")
+    edit = rig.data.edit_bones
+    # every bone keeps its roll axis (moving a joint must not twist any bone)
+    axes = {bone.name: bone.z_axis.copy() for bone in edit}
+    joint = rig.matrix_world.inverted() @ Vector(SHOULDER_JOINT)
+    for suffix, sign in ((".L", 1.0), (".R", -1.0)):
+        point = Vector((joint.x * sign, joint.y, joint.z))
+        edit["UpperArm" + suffix].head = point
+        edit["Shoulder" + suffix].tail = point
+    for bone in edit:
+        bone.align_roll(axes[bone.name])
+    bpy.ops.object.mode_set(mode="OBJECT")
+    log("shoulders: %d cage vertices placed (ring R3b added), weights of %d set, joint at %s" % (
+        len(SHOULDER_SHAPE), weighted, tuple(round(c, 4) for c in SHOULDER_JOINT)))
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -1032,6 +1167,7 @@ def main():
     petals()
     bpy.context.view_layer.update()
     eyes()
+    shoulders()
     rig.data.pose_position = pose_position
     scene[MARK] = 1
     if "--no-save" in sys.argv:

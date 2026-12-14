@@ -314,7 +314,17 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   place, size and sampled colours; root rows take the body weights), the tails cupped,
   smooth and 8 mm thick, legs x0.92 long / x1.10 thick, neck 8 mm shorter / x1.12 thick,
   head x1.10, eyes x1.10 laid on the face, clean-up (duplicate Crown, coincident
-  vertices, Tail.001 scale, foot n-gons). `refit_hand_bones.py` / `weight_hand_root.py`
+  vertices, Tail.001 scale, foot n-gons). **Step 6, shoulders** (asked for on 2026-12-14;
+  `SHOULDER_*` values; the approved model before it:
+  `art/echo/backup/echo_model_before_shoulders.blend`): only the shoulder of the body
+  cage changes: a flatter shoulder line, a soft rounded cap ~6 mm wider, rounder upper-arm
+  rings (were a flat slab), re-spaced loops + a new ring R3b, a rounder armpit; the
+  UpperArm head (= Shoulder tail) moved out under the cap to (0.073, -0.050, 0.727) and
+  the shoulder rings weighted by hand, both tuned with poses (no surface crossing; less
+  squash than before in every pose); every bone keeps its roll axis. Pictures:
+  `docs/echo_refine/shoulders/` (`render_echo_views.py -- --shoulders <folder>`, `--sheet`).
+  The pass is deterministic: re-run from the refine backup, every other step comes out
+  identical. `refit_hand_bones.py` / `weight_hand_root.py`
   match the old hand and refuse the refined file. Pictures with the same cameras:
   `tools/blender/render_echo_views.py` (`docs/echo_refine/before|after/`, `--sheet` ->
   `docs/echo_refine/sheet_*.jpg`) and the game camera in the game darkness

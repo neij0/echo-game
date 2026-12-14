@@ -132,7 +132,8 @@ painted vertex colours, every part, every bone name).
 
 **Going back**: `backup/echo_model_before_refine.blend` is the file exactly as it was
 before. Copy it over `echo_model.blend` to undo everything (then run `make_echo_idle.py`
-and `export_to_godot.py` again).
+and `export_to_godot.py` again). `backup/echo_model_before_shoulders.blend` is the pass
+without its shoulder step (the hands you approved).
 
 What `tools/blender/refine_echo_model.py` changed (every number is at the top of the
 script; it refuses to run on a file that already had the pass, so to try other numbers:
@@ -160,6 +161,20 @@ copy the backup back, change them, run it again, then `make_echo_idle.py`):
 - **Clean-up**: a duplicate Crown removed, coincident vertices merged (lanterns, chest
   crystal, ear, tails, antennae: the antennae had 96 open edges), the unapplied scale of
   Tail.001 / TailPath.001 applied, two 8-sided faces on the feet split into quads.
+- **Shoulders** (step 6, added on 2026-12-14 after your review: too narrow and thin, the
+  arm starting right under the neck, a notch at the armpit, a pinch with the arms down).
+  Only the shoulder of the body cage changes: a flatter shoulder line from the neck, a
+  soft rounded cap (deltoid) about 6 mm wider per side, rounder rings round the upper arm
+  (it was a flat slab: 9 cm deep, 3 cm tall), the loops re-spaced and one new loop between
+  the cap and the middle of the upper arm, a rounder armpit. The shoulder joint moved out
+  under the cap and a little forward, and the shoulder rings have weights set by hand;
+  both were tuned with poses (arms down, up, forward, back: no part of the surface pushes
+  through another, and nothing squashes as much as before). Everything else is exactly as
+  before (checked vertex by vertex). The approved model before this step:
+  `backup/echo_model_before_shoulders.blend`. Pictures: `docs/echo_refine/shoulders/`
+  (`sheet_shoulders_<front|three_quarter|back>.jpg`: top row before; rest, arms down, up,
+  forward, Idle frame 1), `rig_poses/` = the pose test after it; made with
+  `render_echo_views.py -- --shoulders <folder>` and `-- --sheet`.
 
 Review pictures (same cameras before and after):
 ```
