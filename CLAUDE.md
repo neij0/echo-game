@@ -347,6 +347,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
+  **Swim pose options** (pictures only, waiting for the user's pick: A Glide, B Dancer,
+  C Dart, or a mix; she never walks, she swims / glides): `tools/blender/make_echo_swim_options.py`
+  poses the rig in memory and never saves (body lean on the Hips, per-bone turns as in the
+  Idle, "aims" that point a bone or a whole chain along a direction in the heading or body
+  frame, chains easing in from their root), runs the Idle's clipping check against the
+  rest pose (0 on all three) and renders side / front / three-quarter / game camera
+  (facing it, and swimming across the screen) + `swim_options_sheet.jpg` to
+  `docs/anim/swim_options/`. It imports `make_echo_idle.py` (guarded by `__main__`).
   The Echo's own light is cool white-blue (`echo.tscn`
   `PlayerLight.light_color_tint`), so her white body does not turn cream. It leaves
   render layer 11 out (`light_cull_mask`): at the top of her head it blew the head out

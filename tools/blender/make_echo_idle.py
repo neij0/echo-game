@@ -727,4 +727,7 @@ def main():
     print("IDLE: %d clipping problem(s)" % problems)
 
 
-main()
+# Run by Blender (--python) the script is "__main__"; make_echo_swim_options.py
+# imports it for its pose helpers and the clipping check without baking anything.
+if __name__ == "__main__":
+    main()
