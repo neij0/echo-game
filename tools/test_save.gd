@@ -11,6 +11,8 @@ extends SceneTree
 const TEST_SAVE: String = "user://test_save.json"
 const TEST_SETTINGS: String = "user://test_settings.json"
 const WORLD_PATH: String = "res://worlds/ocean.tres"
+## A path whose folder does not exist: every write to it fails.
+const UNWRITABLE_SAVE: String = "user://qa_missing_folder/sub/save.json"
 
 var _failures: int = 0
 
@@ -19,6 +21,8 @@ func _initialize() -> void:
 	_test_round_trip()
 	_test_defaults_and_broken_files()
 	_test_world_progress()
+	_test_failed_write()
+	_test_bad_stage_index()
 	for path: String in [TEST_SAVE, TEST_SETTINGS]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -127,6 +131,50 @@ func _test_world_progress() -> void:
 	_expect(is_equal_approx(game.get_volume("Music"), 0.35), "a bus volume is saved and loaded")
 	game.set_volume("SFX", 7.0)
 	_expect(is_equal_approx(game.get_volume("SFX"), 1.0), "a bus volume is clamped to 0-1")
+	game.free()
+
+
+## QA Q01: a failed write is reported (the stage summary must not claim
+## "Progress saved"); a good write replaces the old file in one step.
+func _test_failed_write() -> void:
+	var save := SaveData.new()
+	_expect(save.write(UNWRITABLE_SAVE) != OK and not FileAccess.file_exists(UNWRITABLE_SAVE),
+		"writing into a missing folder fails and leaves no file")
+	save.stage_index = 1
+	_expect(save.write(TEST_SAVE) == OK, "a save is written")
+	save.stage_index = 2
+	_expect(save.write(TEST_SAVE) == OK, "and written again over the old file")
+	var again: SaveData = SaveData.read(TEST_SAVE)
+	_expect(again != null and again.stage_index == 2, "the second write replaced the first")
+	_expect(not FileAccess.file_exists(TEST_SAVE + SaveData.TEMP_SUFFIX), "no temporary file is left behind")
+
+	var game := GameState.new()
+	game.save_path = UNWRITABLE_SAVE
+	game.settings_path = TEST_SETTINGS
+	var worlds: Array[WorldConfig] = [load(WORLD_PATH) as WorldConfig]
+	game.worlds = worlds
+	game.save = game._fresh_save()
+	game.complete_stage()
+	_expect(not game.last_save_written, "Game knows the stage's save could not be written")
+	_expect(game.save.stage_index == 1, "the progress is still kept in memory")
+	game.save_path = TEST_SAVE
+	_expect(game.write_save() and game.last_save_written, "writing again to a good path succeeds and says so")
+	game.free()
+
+
+## QA Q06: a save with a negative stage (hand-edited or broken) starts at
+## stage 1 instead of playing "stage 0" twice.
+func _test_bad_stage_index() -> void:
+	var negative: SaveData = SaveData.from_dict({"world": "ocean", "stage": -1})
+	_expect(negative.stage_index == 0, "a negative stage index is read as the first stage (got %d)" % negative.stage_index)
+	var game := GameState.new()
+	game.save_path = TEST_SAVE
+	game.settings_path = TEST_SETTINGS
+	var worlds: Array[WorldConfig] = [load(WORLD_PATH) as WorldConfig]
+	game.worlds = worlds
+	game.save = negative
+	game.complete_stage()
+	_expect(game.save.stage_index == 1, "completing it moves on to stage 2 (got %d)" % game.save.stage_index)
 	game.free()
 
 

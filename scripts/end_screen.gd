@@ -176,7 +176,9 @@ func get_default_focus() -> Control:
 
 
 ## The stage is complete (the boss fell): stats, then Continue.
-func show_stage_cleared(stage_number: int, beat_boss: bool, saved: bool, stage_time: float, pulses: int, hits: int, kills: int, players: Array[Player]) -> void:
+## saved: the progress was written ("Progress saved"); save_failed: writing it
+## was tried and failed (a warning instead). Both false: nothing is said (F6).
+func show_stage_cleared(stage_number: int, beat_boss: bool, saved: bool, stage_time: float, pulses: int, hits: int, kills: int, players: Array[Player], save_failed: bool = false) -> void:
 	_start(summary_backdrop, &"HeaderLabel", victory_rule_color)
 	_title.text = Game.text("stage_cleared") % stage_number
 	_subtitle.text = Game.text("boss_down") if beat_boss else ""
@@ -206,6 +208,9 @@ func show_stage_cleared(stage_number: int, beat_boss: bool, saved: bool, stage_t
 	if saved:
 		var saved_label: Label = _make_label(_body, &"EchoLabel", 18)
 		saved_label.text = Game.text("progress_saved")
+	elif save_failed:
+		var failed_label: Label = _make_label(_body, &"WarningLabel", 18)
+		failed_label.text = Game.text("progress_not_saved")
 	_show_button(Game.text("continue"), true)
 	_open()
 

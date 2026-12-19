@@ -65,6 +65,9 @@ signal language_changed
 
 ## Current progress. Always set; has_save() tells if it is on disk.
 var save: SaveData
+## Whether the last write_save() really wrote the file (the stage summary says
+## "Progress saved" only then).
+var last_save_written: bool = false
 var language: String = "en"
 ## See default_brightness.
 var brightness: float = 1.0
@@ -207,10 +210,14 @@ func has_save() -> bool:
 	return SaveData.exists(save_path)
 
 
-func write_save() -> void:
+## Writes the progress; returns (and keeps in last_save_written) whether the
+## file on disk now holds it. The progress in memory is kept either way.
+func write_save() -> bool:
 	var error: Error = save.write(save_path)
+	last_save_written = error == OK
 	if error != OK:
 		push_error("Game: could not write the save (%s)" % error_string(error))
+	return last_save_written
 
 
 ## A fresh save, then the intro story, then the first stage.

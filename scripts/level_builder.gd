@@ -298,6 +298,14 @@ func _exit_tree() -> void:
 		_large_map = RID()
 
 
+## The last build's room plans (2D chunks, never in the tree) go with the
+## builder; the built level itself is a child and is freed with it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _layout:
+		_layout.free_chunks()
+		_layout = null
+
+
 ## The navigation map a creature of this body radius (units) paths on.
 func navigation_map_for(body_radius: float) -> RID:
 	if body_radius + navigation_margin > navigation_agent_radius and _large_map.is_valid():
@@ -314,9 +322,11 @@ func next_spawn_seed() -> int:
 
 
 ## Plans the level with a new spawn seed until the plan passes validation,
-## then builds it. Returns false if no seed worked within max_attempts.
+## then builds it. Returns false if no seed worked within max_attempts: the
+## level built before (and its level numbers) then stays as it was.
 func build_level(definition: LevelDefinition, index: int, count: int, global_index: int) -> bool:
 	var started: int = Time.get_ticks_usec()
+	var before: Array = [level_index, level_count, global_level_index, _definition]
 	level_index = index
 	level_count = count
 	global_level_index = global_index
@@ -324,6 +334,10 @@ func build_level(definition: LevelDefinition, index: int, count: int, global_ind
 	var layout: Layout = find_valid_layout(definition, next_spawn_seed())
 	if layout == null:
 		push_error("LevelBuilder: no valid layout for level %d" % (index + 1))
+		level_index = before[0]
+		level_count = before[1]
+		global_level_index = before[2]
+		_definition = before[3]
 		return false
 	_clear()
 	_instantiate(layout)

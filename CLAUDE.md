@@ -134,7 +134,11 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `GameSceneLoader`: start + full HUD, level flow with the fade and the skill choice,
   defeat and retries per mode, lockdown (doorways, wave, oxygen, navigation), collapse
   escape, a boss level (door, vents, the stand-in light ends the stage), the three
-  active skills, pause, started from the menus):
+  active skills, pause, started from the menus; and the QA regressions in
+  `docs/playtest/gpt/verification.md`: the summary says "Progress saved" only when the
+  save was written, both downed while a level fades in still ends in the defeat, the room
+  plans are freed, a restart clears the pulses and cooldowns, a failed build keeps the
+  level):
   `godot --headless --path . --fixed-fps 60 res://tools/test_game.tscn`;
   `tools/game_shots.tscn` (needs a window: pictures of those parts,
   `godot --path . res://tools/game_shots.tscn -- <folder>`);
@@ -152,7 +156,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   leash-aware chase speed, lunge, alerting, search, the unkillable creature giving up,
   navigation round a wall, sword reveal rules + Exposed kill, the hit feel (the hit stop
   is short, capped and never stacks; flash, stagger, knockback), close
-  sense, distress pulse, sonar blocked by rock, revive decay, mending, goal arrow):
+  sense, distress pulse, sonar blocked by rock, the Echo's near light blocked by rock,
+  revive decay, mending, goal arrow):
   `godot --headless --path . --fixed-fps 60 res://tools/test_core.tscn`; `tools/test_save.gd`;
   `tools/check_scripts.tscn`.
 - **Natural look** (Phase C look-dev, reviewed and **on by default in the real game**:
@@ -533,7 +538,12 @@ After the 3rd stage of a world: a story text screen, then the Journey screen.
   refills `refill_per_second` (22 %/s) of their oxygen; rising bubbles + a soft light; the
   `world_vent_breathe` sound while someone breathes there.
 - **Every attempt** (retries included) reshuffles creature, coral, station and shard spawn
-  points with a new seed, so a retry never plays exactly the same.
+  points with a new seed, so a retry never plays exactly the same. Every build ends the
+  pulses still sweeping (`Sonar.clear_pulses`); a retry / Restart level also makes the
+  pulse, the distress pulse and the active skill ready ("restart_listeners" group,
+  `reset_for_restart`; a Lure decoy stops pinging). A build that finds no valid layout
+  changes nothing (`StageManager._start_level` returns false). Both players downed while
+  a level fades in end in the defeat once the fade is done (`_end_if_everyone_down`).
 - **Room grid rules** (`LevelBuilder`, `RoomGrid`): every room is a square of
   `WorldConfig.room_size`; a room declares its doorways (N/E/S/W, `LevelChunk.openings`) and
   can be turned in quarter turns. Two neighbouring rooms connect when both have a doorway on
@@ -606,6 +616,10 @@ After the 3rd stage of a world: a story text screen, then the Journey screen.
   **Challenge** = restart the current stage from level 1.
 - **Save** (`user://save.json`, `SaveData`, version 2): current world, current stage, unlocked
   worlds, mode, the skills (`SkillLoadout` as owned at the end of the last completed stage).
+  `SaveData.write` writes `<path>.tmp`, reads it back and only then moves it over the save
+  (a failed or cut-off write keeps the last good one); `Game.write_save()` returns the result
+  (`Game.last_save_written`): the stage summary says "Progress saved" only then, else
+  "Progress could not be saved" (Continue tries once more). A negative stage reads as 0.
   Settings (`user://settings.json`): language (English/Arabic), mode, brightness, one volume
   per audio bus (Options sliders).
 - **Screens** (see "UI style"): splash (studio logo, placeholder name) → title ("press any
@@ -930,7 +944,8 @@ walls and corridors readable. Everything near is seen through **real lights**, n
    the narrow range keeps far areas unreadable. The pulse and sonar are never affected.
 7. **Creature visibility zones** (all outside them stay invisible, except the close-range
    eyes and pulse reveals):
-   - within the Echo's `light_reveal_radius` (115 px): full body, hittable, can be Exposed;
+   - within the Echo's `light_reveal_radius` (115 px) and not behind rock (3D: the same
+     line-of-sight ray as the silhouette): full body, hittable, can be Exposed;
    - from there to the edge of her light (~280 px): only a dark moving silhouette with faint
      eyes, fading in as it gets closer; no outline, not hittable, not Exposed; hidden when a
      rock blocks her light (`Creature` "Silhouette" group, `CreatureEyes.silhouette_eye_share`).

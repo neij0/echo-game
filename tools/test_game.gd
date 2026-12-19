@@ -7,7 +7,11 @@ extends Node
 ## rules, the navigation rebake, clearing it), the collapse escape (frenzy,
 ## timer, timing out), a boss level (arena door, vents, the stand-in light
 ## ends the stage, the summary), the three active skills (Lure Pulse, Shield,
-## Dash) and the pause menu.
+## Dash) and the pause menu. Regressions from the QA report
+## (docs/playtest/gpt/verification.md): the summary says whether the save was
+## really written, both players downed while a level fades in still ends in
+## the defeat screen, the room plans are freed with the scene, a restart
+## clears the pulses and cooldowns, a failed build keeps the level it had.
 ## godot --headless --path . --fixed-fps 60 res://tools/test_game.tscn
 ## Exits with 1 when a check fails.
 
@@ -36,6 +40,11 @@ func _run() -> void:
 	await _test_active_skills()
 	await _test_pause()
 	await _test_from_menu()
+	await _test_save_result_shown()
+	await _test_defeat_during_fade_in()
+	await _test_plans_freed()
+	await _test_restart_clears_pulses_and_cooldowns()
+	await _test_failed_build_keeps_level()
 	await _close_game()
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -366,6 +375,122 @@ func _test_from_menu() -> void:
 	Game.save.stage_index = stage_before
 
 
+## QA Q01: the stage summary says "Progress saved" only when the save was
+## really written, and warns when it was not (Game.save is put back after).
+func _test_save_result_shown() -> void:
+	print("- the stage summary tells whether the save was written")
+	var backup: SaveData = SaveData.from_dict(Game.save.to_dict())
+	var path_before: String = Game.save_path
+	var step_before: Vector2i = Game.journey_step_from
+	var story_before: String = Game.story_id
+	var finished_before: String = Game.finished_world_id
+	var test_path: String = "user://test_game_save.json"
+	for case: Array in [["user://qa_missing_folder/sub/save.json", false], [test_path, true]]:
+		await _open_game(SaveData.Mode.CALM)
+		Game.save = SaveData.from_dict(backup.to_dict())
+		Game.save_path = str(case[0])
+		Game.started_from_menu = true
+		_stage._complete_stage(true)
+		Game.started_from_menu = false
+		await _frames(3)
+		var texts: PackedStringArray = _label_texts(_game.get_node("EndScreen"))
+		var written: bool = case[1]
+		if written:
+			_check(Game.text("progress_saved") in texts and not Game.text("progress_not_saved") in texts,
+				"a written save: \"Progress saved\"")
+		else:
+			_check(not Game.text("progress_saved") in texts, "a failed write never claims \"Progress saved\"")
+			_check(Game.text("progress_not_saved") in texts, "it warns that the progress could not be saved")
+	if FileAccess.file_exists(test_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+	Game.save = backup
+	Game.save_path = path_before
+	Game.journey_step_from = step_before
+	Game.story_id = story_before
+	Game.finished_world_id = finished_before
+
+
+## QA Q02: both players downed while a level fades in (the game runs again,
+## the level change is not finished yet) still ends in the defeat screen.
+func _test_defeat_during_fade_in() -> void:
+	print("- both downed while a level fades in")
+	await _open_game(SaveData.Mode.CALM)
+	# As from the pause menu: the game is paused while the screen goes black.
+	get_tree().paused = true
+	_stage.restart_level_faded()
+	await _wait_until(func() -> bool: return _stage.is_transitioning() and not get_tree().paused and not _stage.can_pause(), 5.0)
+	_check(_stage.is_transitioning() and not get_tree().paused, "the game runs again while the black lifts")
+	for player: Player in _stage.players:
+		player.health.down(PlayerHealth.Cause.PRESSURE)
+	await _wait_until(func() -> bool: return not _stage.is_transitioning(), 5.0)
+	await _frames(3)
+	var end_screen := _game.get_node("EndScreen") as EndScreen
+	_check(_stage.is_over and end_screen.is_showing(), "once the fade is done: the defeat screen")
+	_check(not _stage.can_pause(), "and the pause menu stays closed")
+
+
+## QA Q03: the room plans (2D chunks never added to the tree) are freed when
+## the level is replaced and when the game scene is freed.
+func _test_plans_freed() -> void:
+	print("- the room plans are freed")
+	await _open_game(SaveData.Mode.CALM)
+	var first: Array[int] = _plan_ids()
+	_check(not first.is_empty(), "the built level keeps its room plans")
+	_stage.restart_level()
+	await _frames(2)
+	_check(_all_freed(first), "a new build frees the old plans")
+	var second: Array[int] = _plan_ids()
+	await _close_game()
+	_check(_all_freed(second), "freeing the game scene frees the last plans")
+
+
+## QA Q05: a restart starts clean: no pulse of the old build still sweeping the
+## new one, the pulse, the distress pulse and the active skill ready.
+func _test_restart_clears_pulses_and_cooldowns() -> void:
+	print("- a restart clears the pulses and cooldowns")
+	await _open_game(SaveData.Mode.CALM)
+	_protect_players()
+	_stage.apply_picks({_guardian: [Game.skill_catalog.find("dash")]})
+	# Owned from the level's start, so the restart keeps it.
+	_stage._start_level(_stage.level_index)
+	await _frames(2)
+	var dash := PlayerSkills.of(_guardian).active as DashSkill
+	var pulse := _echo.get_node("Pulse") as PulseAbility
+	var distress := _echo.get_node("DistressPulse") as DistressPulse
+	var sonar: Sonar = Sonar.find(get_tree())
+	await get_tree().physics_frame
+	pulse.emit_pulse()
+	dash.dash()
+	distress.cooldown_left = distress.get_cooldown()
+	await _frames(2)
+	_check(sonar.is_active() and pulse.cooldown_left > 0.0 and dash.cooldown_left > 0.0, "a pulse is sweeping, the pulse and the Dash are cooling down")
+	_stage.restart_level()
+	await _frames(2)
+	_check(not sonar.is_active(), "after the restart no pulse of the old build is left")
+	_check(pulse.cooldown_left == 0.0 and distress.cooldown_left == 0.0, "the pulse and the distress pulse are ready")
+	_check(is_instance_valid(dash) and PlayerSkills.of(_guardian).active == dash and dash.cooldown_left == 0.0 and not dash.is_in_use(),
+		"the Dash is kept and ready")
+
+
+## QA Q07: when no layout can be built, the stage keeps the level it has
+## (its number, its light) instead of the old level under the new number.
+func _test_failed_build_keeps_level() -> void:
+	print("- a failed build keeps the current level")
+	await _open_game(SaveData.Mode.CALM)
+	var goal: AncientLight = _builder.get_goal()
+	var started: Array[int] = []
+	_stage.level_started.connect(func(index: int) -> void: started.append(index))
+	var attempts: int = _builder.max_attempts
+	_builder.max_attempts = 0
+	var built: bool = _stage._start_level(1)
+	_builder.max_attempts = attempts
+	_check(not built, "the build reports the failure")
+	_check(_stage.level_index == 0 and _builder.level_index == 0, "the level number stays 1")
+	_check(_builder.get_goal() == goal and is_instance_valid(goal), "the level itself is untouched")
+	_check(started.is_empty(), "no level_started for a level that was not built")
+	_check(_stage._start_level(1) and _stage.level_index == 1 and started == [1], "the next build works again")
+
+
 # --- Helpers ----------------------------------------------------------------------
 
 func _open_game(mode: SaveData.Mode) -> void:
@@ -442,6 +567,31 @@ func _place(node: Node3D, at: Vector3) -> void:
 	node.reset_physics_interpolation()
 	if node is CharacterBody3D:
 		(node as CharacterBody3D).velocity = Vector3.ZERO
+
+
+## Instance ids of the current build's room plans and landmarks.
+func _plan_ids() -> Array[int]:
+	var ids: Array[int] = []
+	if _builder._layout:
+		for chunk: LevelChunk in _builder._layout.chunks:
+			ids.append(chunk.get_instance_id())
+		for landmark: Landmark in _builder._layout.landmarks:
+			ids.append(landmark.get_instance_id())
+	return ids
+
+
+func _all_freed(ids: Array[int]) -> bool:
+	for id: int in ids:
+		if instance_from_id(id) != null:
+			return false
+	return true
+
+
+func _label_texts(root: Node) -> PackedStringArray:
+	var texts := PackedStringArray()
+	for node: Node in root.find_children("*", "Label", true, false):
+		texts.append((node as Label).text)
+	return texts
 
 
 func _check(ok: bool, label: String) -> void:

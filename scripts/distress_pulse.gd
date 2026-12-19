@@ -35,6 +35,13 @@ var cooldown_left: float = 0.0
 
 func _ready() -> void:
 	add_to_group("mode_listeners")
+	add_to_group("restart_listeners")
+
+
+## Called (via the "restart_listeners" group) by StageManager on a retry or a
+## restart: ready again.
+func reset_for_restart() -> void:
+	cooldown_left = 0.0
 
 
 ## Called (via the "mode_listeners" group) by StageManager.

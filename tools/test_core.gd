@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_close_sense()
 	await _test_distress_pulse()
 	await _test_sonar_blocked_by_rock()
+	await _test_echo_light_blocked_by_rock()
 	await _test_revive_decay()
 	await _test_mending()
 	await _test_goal_arrow()
@@ -321,6 +322,26 @@ func _test_sonar_blocked_by_rock() -> void:
 	await _seconds(0.8)
 	_check(open.is_exposed(), "a creature in the open is Exposed by the pulse")
 	_check(not behind.is_exposed(), "a creature behind the wall is not")
+
+
+## QA Q09: her near light (full reveal, hittable) casts shadows like the
+## silhouette zone round it: rock between her and a creature hides it.
+func _test_echo_light_blocked_by_rock() -> void:
+	print("- the Echo's near light is blocked by rock")
+	await _build_arena()
+	var echo: Player = _add_player(ECHO_SCENE, Vector3(11.0, 0.0, 6.0))
+	var behind: Creature = _add_creature(Vector3(13.0, 0.0, 6.8))
+	var open: Creature = _add_creature(Vector3(9.4, 0.0, 6.8))
+	for creature: Creature in [behind, open]:
+		creature.set_physics_process(false)
+	await _frames(2)
+	var reach: float = echo.light_reveal_radius + behind.body_radius
+	_check(Creature._flat_distance(echo.global_position, behind.global_position) < reach,
+		"the creature behind the wall is within her near light's reach")
+	_check(open.is_in_echo_light() and open.is_revealed(), "a creature in the open within her near light is revealed")
+	_check(not behind.is_in_echo_light(), "a creature behind the wall is not lit by her")
+	behind._update_reveal(0.016)
+	_check(not behind.is_revealed() and not behind.is_lit_by_echo(), "so it is not revealed (cannot be hit) and its body stays hidden")
 
 
 func _test_revive_decay() -> void:

@@ -172,6 +172,19 @@ func is_expanding() -> bool:
 	return false
 
 
+## Ends every pulse at once (StageManager, when a new level is built: their
+## rays and origin belong to the level before).
+func clear_pulses() -> void:
+	for i: int in SLOTS:
+		_ages[i] = -1.0
+		_reached[i] = {}
+		_hits[i] = PackedFloat32Array()
+		_hits_passed[i] = 0
+	for material: ShaderMaterial in _materials:
+		_push_pulses(material)
+	_ripple.visible = false
+
+
 ## Starts a pulse: its front reaches max_radius after expand_time seconds.
 ## Call from the physics step (it casts rays).
 func add_pulse(origin: Vector3, max_radius: float, expand_time: float) -> void:

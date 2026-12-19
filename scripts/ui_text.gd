@@ -70,6 +70,7 @@ const STRINGS: Dictionary = {
 	"stat_kills": {"en": "Creatures killed", "ar": "المخلوقات المقتولة"},
 	"stat_pressure": {"en": "%s left", "ar": "%s المتبقي"},
 	"progress_saved": {"en": "Progress saved", "ar": "تم حفظ التقدّم"},
+	"progress_not_saved": {"en": "Progress could not be saved", "ar": "تعذّر حفظ التقدّم"},
 	"pressure_Oxygen": {"en": "oxygen", "ar": "الأكسجين"},
 	"shards": {"en": "Echo Shards: %d / %d", "ar": "شظايا الصدى: %d من %d"},
 	"hud_awareness": {"en": "Depth Awareness", "ar": "وعي الأعماق"},

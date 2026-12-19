@@ -9,6 +9,9 @@ enum Mode { CALM, CHALLENGE }
 ## Bump when the format changes, so old files can be upgraded in from_dict.
 ## 2: skills became a SkillLoadout (version 1 only had an empty list).
 const VERSION: int = 2
+## write() writes here first and moves the file over the save only once it
+## reads back, so a failed or cut-off write never replaces the last good save.
+const TEMP_SUFFIX: String = ".tmp"
 
 ## World the players are in (or will start next).
 var world_id: String = "ocean"
@@ -37,7 +40,8 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> SaveData:
 	var save := SaveData.new()
 	save.world_id = str(data.get("world", save.world_id))
-	save.stage_index = int(data.get("stage", 0))
+	# Never below the first stage (a broken or hand-edited file).
+	save.stage_index = maxi(int(data.get("stage", 0)), 0)
 	save.unlocked_worlds = _strings(data.get("unlocked_worlds", []))
 	if not save.world_id in save.unlocked_worlds:
 		save.unlocked_worlds.append(save.world_id)
@@ -50,12 +54,24 @@ static func from_dict(data: Dictionary) -> SaveData:
 	return save
 
 
+## Writes the save; OK only when the file at path now holds it. Written to a
+## temporary file, read back, then moved over the old save.
 func write(path: String) -> Error:
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var temp_path: String = path + TEMP_SUFFIX
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(to_dict(), "\t"))
-	return OK
+	var text: String = JSON.stringify(to_dict(), "\t")
+	file.store_string(text)
+	var error: Error = file.get_error()
+	file.close()
+	if error == OK and FileAccess.get_file_as_string(temp_path) != text:
+		error = ERR_FILE_CORRUPT
+	if error == OK:
+		error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temp_path), ProjectSettings.globalize_path(path))
+	if error != OK and FileAccess.file_exists(temp_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
+	return error
 
 
 ## The save at path, or null if there is none or it cannot be read.

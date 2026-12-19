@@ -213,12 +213,17 @@ func is_boss_level() -> bool:
 
 
 ## Builds the level (new spawn seed every time) and puts the players at its
-## start. The pressure meters are set by the caller before this.
-func _start_level(index: int) -> void:
+## start. The pressure meters are set by the caller before this. Returns false
+## (and changes nothing: the current level, its number and the players stay)
+## when no valid layout could be built.
+func _start_level(index: int) -> bool:
+	if level_builder and not level_builder.build_level(world.get_level(stage_index, index), index, get_level_count(),
+			world.get_global_level_index(stage_index, index)):
+		push_error("StageManager: level %d could not be built; level %d goes on" % [index + 1, level_index + 1])
+		return false
 	level_index = index
-	if level_builder:
-		level_builder.build_level(world.get_level(stage_index, index), index, get_level_count(),
-			world.get_global_level_index(stage_index, index))
+	# Pulses of the last build would sweep this one from their old origin.
+	get_tree().call_group("sonar", "clear_pulses")
 	for player: Player in players:
 		player.global_position = level_builder.get_spawn_position(player.player_number) if level_builder else player.global_position
 		player.velocity = Vector3.ZERO
@@ -238,6 +243,7 @@ func _start_level(index: int) -> void:
 	if camera:
 		camera.snap_to_players()
 	level_started.emit(index)
+	return true
 
 
 ## F6 playtests of a boss: every shard counted, the arena door open and the
@@ -345,6 +351,15 @@ func _on_creature_killed() -> void:
 func _on_player_downed(_cause: PlayerHealth.Cause) -> void:
 	if is_over or _is_changing_level:
 		return
+	_end_if_everyone_down()
+
+
+## The defeat when every player is down at the same time. Also called when a
+## level change ends: a player downed while the level faded in (the game runs
+## then, but downed signals are ignored) is counted now.
+func _end_if_everyone_down() -> void:
+	if is_over or _is_changing_level or players.is_empty():
+		return
 	for player: Player in players:
 		if not player.health.is_downed:
 			return
@@ -360,6 +375,8 @@ func _retry() -> void:
 	is_over = false
 	# In case a hit-stop (SwordAbility) was still running.
 	Engine.time_scale = 1.0
+	# The pulse, the distress pulse and the active skill start ready.
+	get_tree().call_group("restart_listeners", "reset_for_restart")
 	if mode == SaveData.Mode.CALM:
 		for player: Player in players:
 			var start_ratio: float = float(_level_start_pressure.get(player, 1.0))
@@ -393,6 +410,7 @@ func _retry_faded() -> void:
 	_retry()
 	await _settle_and_fade_in()
 	_is_changing_level = false
+	_end_if_everyone_down()
 
 
 ## Rolls the summary counts back (retries: failed attempts do not count).
@@ -413,6 +431,7 @@ func restart_level() -> void:
 	if mode == SaveData.Mode.CHALLENGE:
 		_retry()
 		return
+	get_tree().call_group("restart_listeners", "reset_for_restart")
 	for player: Player in players:
 		player.pressure.value = player.pressure.max_value * float(_level_start_pressure.get(player, 1.0))
 		player.pressure.ensure_ratio(0.0)
@@ -436,6 +455,7 @@ func restart_level_faded(when_covered: Callable = Callable()) -> void:
 	_is_changing_level = true
 	await _settle_and_fade_in()
 	_is_changing_level = false
+	_end_if_everyone_down()
 
 
 ## True while a level is being played (no defeat / summary / level change).
@@ -514,6 +534,7 @@ func _on_ancient_light_activated() -> void:
 	_start_level(level_index + 1)
 	await _settle_and_fade_in()
 	_is_changing_level = false
+	_end_if_everyone_down()
 
 
 func _on_boss_killed() -> void:
@@ -531,16 +552,22 @@ func _complete_stage(beat_boss: bool) -> void:
 	is_over = true
 	get_tree().paused = true
 	var saved: bool = false
+	var save_failed: bool = false
 	if Game.started_from_menu:
 		Game.complete_stage(loadout)
-		saved = true
+		saved = Game.last_save_written
+		save_failed = not saved
 	stage_completed.emit(stage_index)
 	if end_screen:
-		end_screen.show_stage_cleared(stage_index + 1, beat_boss, saved, stage_time, pulses_used, hits_taken, creatures_killed, players)
+		end_screen.show_stage_cleared(stage_index + 1, beat_boss, saved, stage_time, pulses_used, hits_taken, creatures_killed, players, save_failed)
 
 
 ## The stage summary's Continue button.
 func _on_continue_pressed() -> void:
+	if Game.started_from_menu and not Game.last_save_written:
+		# The summary warned that the progress could not be written: try
+		# once more (it is kept in memory and written again after every stage).
+		Game.write_save()
 	if not Game.started_from_menu:
 		# Started on its own (F6): just play the stage again.
 		get_tree().paused = false

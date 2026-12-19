@@ -28,6 +28,7 @@ func setup(target_player: Player, skill: SkillDefinition, skill_rank: int) -> vo
 
 
 func _ready() -> void:
+	add_to_group("restart_listeners")
 	top_level = true
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	ready_cue = ReadyCue.new()
@@ -79,6 +80,19 @@ func _process(delta: float) -> void:
 
 ## Override: called every frame (input, effect, timers).
 func _update(_delta: float) -> void:
+	pass
+
+
+## Called (via the "restart_listeners" group) by StageManager on a retry or a
+## restart: ready again (no ready cue), nothing of the old attempt still
+## running (_reset_effects).
+func reset_for_restart() -> void:
+	cooldown_left = 0.0
+	_reset_effects()
+
+
+## Override: stop what the skill still has going in the world (a decoy...).
+func _reset_effects() -> void:
 	pass
 
 

@@ -23,6 +23,13 @@ var pulse_expand_time: float = 0.8
 
 func _ready() -> void:
 	add_to_group("world_listeners")
+	add_to_group("restart_listeners")
+
+
+## Called (via the "restart_listeners" group) by StageManager on a retry or a
+## restart: the level starts again with the pulse ready (no ready cue).
+func reset_for_restart() -> void:
+	cooldown_left = 0.0
 
 
 ## Called (via the "world_listeners" group) by StageManager.

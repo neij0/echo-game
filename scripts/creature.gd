@@ -387,11 +387,14 @@ func get_body_visibility() -> float:
 	return maxf(silhouette_ratio, sense_ratio)
 
 
+## Within an Echo's light_reveal_radius and not behind rock (her light casts
+## shadows, the same rule as the silhouette zone round it).
 func is_in_echo_light() -> bool:
 	for player: Player in Players.all(get_tree()):
 		if player.light_reveal_radius <= 0.0 or player.health.is_downed:
 			continue
-		if _flat_distance(player.global_position, global_position) <= player.light_reveal_radius + body_radius:
+		if _flat_distance(player.global_position, global_position) <= player.light_reveal_radius + body_radius \
+				and _has_line_of_sight(player.global_position, global_position):
 			return true
 	return false
 

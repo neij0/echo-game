@@ -41,6 +41,12 @@ func _update(delta: float) -> void:
 	_draw_marks()
 
 
+func _reset_effects() -> void:
+	_dash_left = 0.0
+	_trail_age = trail_time
+	_lines.clear()
+
+
 func dash() -> void:
 	_mark_used()
 	dashes += 1

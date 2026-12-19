@@ -123,6 +123,16 @@ func _update_key_aim() -> void:
 		throw_decoy(direction)
 
 
+## A decoy of the old attempt never pings in the new one.
+func _reset_effects() -> void:
+	_cancel_key_aim()
+	_flight_left = 0.0
+	_pings_left = 0
+	_next_ping_left = 0.0
+	_ring_ages.clear()
+	_lines.clear()
+
+
 func _cancel_key_aim() -> void:
 	if is_key_aiming:
 		is_key_aiming = false
