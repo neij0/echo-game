@@ -444,4 +444,7 @@ def main():
     print("SWIM: %d clipping problem(s) (nothing saved)" % total)
 
 
-main()
+# Run by Blender (--python) the script is "__main__"; make_echo_swim.py imports
+# it for the poses A / C and their helpers without rendering anything.
+if __name__ == "__main__":
+    main()

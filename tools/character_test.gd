@@ -19,6 +19,8 @@ extends CoreTest
 ## "-- pictures <folder>" saves pictures of every variant (CharacterTestShots);
 ## "-- pictures <folder> final" only those of the hand-made final Echo;
 ## "-- pictures <folder> refine" only her darkness pictures, still and moving.
+## "-- pictures <folder> swim" only her swim strips (start, cruise, dash, the
+## Stop, a reversal, the Stop again: game camera and side camera).
 
 const ECHO_BLOCKOUT: PackedScene = preload("res://scenes/characters/echo_blockout.tscn")
 const GUARDIAN_BLOCKOUT: PackedScene = preload("res://scenes/characters/guardian_blockout.tscn")
@@ -82,6 +84,7 @@ func _ready() -> void:
 		shots.with_variants = arguments.has("variants")
 		shots.final_only = arguments.has("final")
 		shots.refine_only = arguments.has("refine")
+		shots.swim_only = arguments.has("swim")
 		add_child(shots)
 
 

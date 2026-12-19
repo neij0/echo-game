@@ -8,7 +8,10 @@ Run headless (from the project folder):
 Default out: assets/models/characters/final/echo.glb. Exported: every object
 in the collection (meshes, an armature, its actions if there are any), with
 modifiers applied, materials, normals and UVs; glTF turns Blender's Z-up into
-Godot's Y-up, and 1 Blender metre is 1 Godot unit. The reference pictures
+Godot's Y-up, and 1 Blender metre is 1 Godot unit. Every action is exported
+(Idle, Swim, Dart, Stop...), each slid to start at 0 s: its frame 1 is the
+animation's time 0, so a loop whose last frame repeats its first has no
+held frame at the seam. The reference pictures
 and the blockout guide (collection "Reference") are never exported.
 Run check_model.py first. Godot imports the file the next time the editor
 opens (or: godot --headless --path . --import).
@@ -50,7 +53,7 @@ def main():
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_active_collection=True,
         use_active_collection_with_nested=True, export_yup=True, export_apply=True,
         export_texcoords=True, export_normals=True, export_materials="EXPORT", export_skins=True,
-        export_animations=has_actions)
+        export_animations=has_actions, export_anim_slide_to_zero=True)
     triangles = 0
     depsgraph = bpy.context.evaluated_depsgraph_get()
     for item in objects:

@@ -17,6 +17,14 @@ extends Node
 ## - "refine": only the hand-made final Echo at her chosen size in the game's
 ##   darkness (refine_...): close and at the game distance, standing still,
 ##   swimming towards the camera and swimming sideways.
+## - "swim": only the hand-made final Echo's swim animations, a scripted run on
+##   open floor (lights up, the camera on her alone): from idle she swims
+##   right, cruises, dashes (the Guardian's DashSkill, lent to her), lets go
+##   (the Stop), swims right again, reverses to the left (180 degrees) and
+##   lets go again. Frame strips (every swim_every frames, left to right, top
+##   to bottom) from the game camera (close) and from a level side camera:
+##   swim_1_start, swim_2_cruise, swim_3_dash, swim_4_stop, swim_5_turn,
+##   swim_6_stop_again (_game / _side).
 
 @export var test: CharacterTest
 @export var folder: String = ""
@@ -62,6 +70,34 @@ extends Node
 @export var moves_spacing: float = 2.0
 @export var moves_view: float = 7.0
 @export_range(0.1, 1.0) var jpg_quality: float = 0.92
+## Only the swim strips of the hand-made final Echo.
+@export var swim_only: bool = false
+@export_group("Swim strips")
+## A tile every this many frames (run with --fixed-fps 60), tiles per row,
+## the tile size in pixels, the game camera's view height (units), the side
+## camera's view height (metres) and its distance.
+@export var swim_every: int = 3
+@export var swim_columns: int = 12
+@export var swim_tile: Vector2i = Vector2i(320, 320)
+@export var swim_view: float = 7.5
+@export var swim_side_view: float = 2.6
+## Height (units) the side camera looks at, above her floor point.
+@export var swim_side_height: float = 0.85
+@export var swim_side_distance: float = 8.0
+## Frames recorded before each change of input, and after it per strip.
+@export var swim_lead: int = 6
+@export var swim_frames: Dictionary[String, int] = {
+	"swim_1_start": 45, "swim_2_cruise": 102, "swim_3_dash": 66, "swim_4_stop": 84,
+	"swim_5_turn": 60, "swim_6_stop_again": 84,
+}
+
+var _side_view: SubViewport
+var _side_camera: Camera3D
+var _swim_heading: Vector3 = Vector3.RIGHT
+var _swim_away: Vector3 = Vector3.FORWARD
+var _game_tiles: Array[Image] = []
+var _side_tiles: Array[Image] = []
+var _swim_tick: int = 0
 
 
 func _ready() -> void:
@@ -74,6 +110,10 @@ func _run() -> void:
 	test._info.visible = false
 	test.set_creatures_frozen(true)
 	await _wait(0.5)
+	if swim_only:
+		await _swim_pictures()
+		get_tree().quit()
+		return
 	if refine_only:
 		await _refine_pictures()
 		get_tree().quit()
@@ -287,6 +327,135 @@ func _game_pictures() -> void:
 	for action: String in ["p1_move_right", "p2_move_right"]:
 		Input.action_release(action)
 	await _wait(0.6)
+
+
+## The swim run (see the top of the file).
+func _swim_pictures() -> void:
+	var right: Vector3 = _flat(test.camera.global_basis.x)
+	_swim_away = _flat(-test.camera.global_basis.z)
+	_swim_heading = right
+	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
+	test.set_final_scale(test.final_scale_index)
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(sheet_floor * 2.0, sheet_floor * 2.0)
+	ground.mesh = plane
+	ground.material_override = test._surface_material(test.floor_color)
+	ground.position = sheet_spot
+	test.add_child(ground)
+	# The Echo alone: the camera follows only her and nothing leashes her.
+	test.guardian.remove_from_group("players")
+	test.guardian.visible = false
+	test.guardian.global_position = sheet_spot - right * sheet_floor * 0.8 + _swim_away * sheet_floor * 0.8
+	test.guardian.reset_physics_interpolation()
+	test.echo.global_position = sheet_spot - right * sheet_floor * 0.45
+	test.echo.facing = (-_swim_away + right * 0.45).normalized()
+	test.echo.velocity = Vector3.ZERO
+	test.echo.reset_physics_interpolation()
+	var dash := (load("res://scenes/skills/dash.tscn") as PackedScene).instantiate() as DashSkill
+	dash.setup(test.echo, load("res://skills/guardian/dash.tres") as SkillDefinition, 1)
+	test.echo.add_child(dash)
+	PlayerSkills.of(test.echo).active = dash
+	test.set_studio_light(true)
+	# Her FaceLight is made for the darkness: in the studio light it blows her
+	# out when she faces the camera (pictures only).
+	var face_light := test.echo.find_child("FaceLight", true, false) as Light3D
+	if face_light:
+		face_light.visible = false
+	test.set_close_view(true, swim_view)
+	test.camera.snap_to_players()
+	_side_view = SubViewport.new()
+	_side_view.size = swim_tile
+	_side_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_side_camera = Camera3D.new()
+	_side_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_side_camera.size = swim_side_view
+	# Moved every frame from the Echo's drawn position: not interpolated.
+	_side_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_side_view.add_child(_side_camera)
+	add_child(_side_view)
+	_side_camera.current = true
+	await _wait(settle_time)
+	await _swim_strip("swim_1_start", "p1_move_right", true)
+	await _swim_strip("swim_2_cruise", "", false)
+	await _swim_strip("swim_3_dash", "dash", false, dash)
+	# Back to the cruise before letting go.
+	await _wait(0.6)
+	await _swim_strip("swim_4_stop", "p1_move_right", false)
+	await _wait(0.6)
+	Input.action_press("p1_move_right")
+	await _wait(1.4)
+	await _swim_strip("swim_5_turn", "p1_move_left", true, null, "p1_move_right")
+	await _wait(0.9)
+	await _swim_strip("swim_6_stop_again", "p1_move_left", false)
+	Input.action_release("p1_move_left")
+	test.set_studio_light(false)
+
+
+## One strip: swim_lead frames, then the change (an action pressed or
+## released, or the dash), then the strip's frames. release_first: an action
+## released at the change (the reversal).
+func _swim_strip(file_name: String, change: String, press: bool, dash: DashSkill = null, release_first: String = "") -> void:
+	_game_tiles.clear()
+	_side_tiles.clear()
+	await _swim_record(swim_lead)
+	if release_first != "":
+		Input.action_release(release_first)
+	if change == "dash":
+		dash.dash()
+	elif change != "":
+		if press:
+			Input.action_press(change)
+		else:
+			Input.action_release(change)
+	await _swim_record(swim_frames[file_name])
+	_save_strip(file_name + "_game", _game_tiles)
+	_save_strip(file_name + "_side", _side_tiles)
+
+
+func _process(_delta: float) -> void:
+	if _side_camera:
+		var at: Vector3 = test.echo.get_global_transform_interpolated().origin + Vector3(0.0, swim_side_height, 0.0)
+		_side_camera.global_transform = Transform3D(Basis.looking_at(_swim_away), at - _swim_away * swim_side_distance)
+
+
+func _swim_record(frames: int) -> void:
+	for frame: int in frames:
+		var at: Vector3 = test.echo.get_global_transform_interpolated().origin + Vector3(0.0, 0.6, 0.0)
+		await RenderingServer.frame_post_draw
+		if _swim_tick % swim_every == 0:
+			var image: Image = get_viewport().get_texture().get_image()
+			var scale: Vector2 = Vector2(image.get_size()) / get_viewport().get_visible_rect().size
+			var corner: Vector2i = Vector2i(test.camera.unproject_position(at) * scale) - swim_tile / 2
+			corner = corner.clamp(Vector2i.ZERO, image.get_size() - swim_tile)
+			_game_tiles.append(_to_srgb(image.get_region(Rect2i(corner, swim_tile))))
+			_side_tiles.append(_to_srgb(_side_view.get_texture().get_image()))
+		_swim_tick += 1
+
+
+func _save_strip(file_name: String, tiles: Array[Image]) -> void:
+	if tiles.is_empty():
+		return
+	var rows: int = ceili(float(tiles.size()) / float(swim_columns))
+	var columns: int = mini(tiles.size(), swim_columns)
+	var strip: Image = Image.create(columns * swim_tile.x, rows * swim_tile.y, false, Image.FORMAT_RGB8)
+	strip.fill(Color(0.05, 0.05, 0.06))
+	for index: int in tiles.size():
+		var tile: Image = tiles[index]
+		strip.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()),
+				Vector2i(index % swim_columns * swim_tile.x, index / swim_columns * swim_tile.y))
+	strip.save_jpg(folder.path_join(file_name + ".jpg"), jpg_quality)
+	print("saved ", file_name, " (", tiles.size(), " tiles)")
+
+
+## A viewport picture as 8-bit sRGB (an HDR one is linear float data).
+func _to_srgb(image: Image) -> Image:
+	if image.get_format() != Image.FORMAT_RGBA8 and image.get_format() != Image.FORMAT_RGB8:
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				image.set_pixel(x, y, image.get_pixel(x, y).linear_to_srgb())
+	image.convert(Image.FORMAT_RGB8)
+	return image
 
 
 func _place_pair(start: Vector3, right: Vector3, away: Vector3, distance: float = 0.0) -> void:

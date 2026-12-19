@@ -240,6 +240,15 @@ func is_reviving() -> bool:
 	return helper != null and helper.has_target()
 
 
+## The fastest normal swimming / walking speed along a direction: max_speed,
+## grown where the tilted camera squashes the view (as the speed limit in
+## _physics_process). Faster than this only during a burst (Dash, knockback).
+func get_top_speed(direction: Vector3) -> float:
+	if direction.length_squared() < 1e-6:
+		return max_speed * speed_scale
+	return max_speed * speed_scale * _view_scale(direction)
+
+
 func knock_back(impulse: Vector3) -> void:
 	burst(impulse, knockback_time)
 

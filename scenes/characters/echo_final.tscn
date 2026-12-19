@@ -18,6 +18,10 @@ glow_meshes = Dictionary[String, float]({
 "Eye": 4.0
 })
 idle_animation = &"Idle"
+swim_animation = &"Swim"
+dart_animation = &"Dart"
+stop_animation = &"Stop"
+smooth_turning = true
 model_scale = 1.3
 hover_height = 0.2
 bob_height = 0.0

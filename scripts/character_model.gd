@@ -17,6 +17,14 @@ extends Node3D
 ## the slash of the SwordAbility): every frame the bones are aimed again.
 ## Without a player it just stands where it is put (tools; preview_speed and
 ## preview_swing play its moves there).
+## A model with its own swim animations (the hand-made Echo: Idle, Swim,
+## Dart, Stop from make_echo_swim.py) gets an AnimationTree instead of the
+## looping idle: a smoothed blend line idle -> swim -> dart by speed (dart
+## also during the Dash and dart_hold_time after it), the Stop when she lets
+## go while swimming (it ends on the idle's first frame and hands over to it
+## on that exact moment), the code lean replaced by swim_lean_degrees (the
+## poses lean already), and with smooth_turning a critically damped turn that
+## swings round one side on a reversal and banks into turns.
 
 const BODY_SHADER: Shader = preload("res://shaders/character.gdshader")
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
@@ -76,6 +84,63 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## Speed that counts as full speed when there is no player (tools).
 @export var preview_max_speed: float = 5.0
 
+@export_group("Swimming")
+## The model's own swim animations (the hand-made Echo: make_echo_swim.py).
+## With swim_animation set, an AnimationTree blends idle_animation ->
+## swim_animation -> dart_animation by a smoothed speed, and plays
+## stop_animation when she lets go while swimming, handing over to the idle
+## on its first frame (the Stop ends on it). Empty = idle_animation alone.
+@export var swim_animation: StringName = &""
+@export var dart_animation: StringName = &""
+@export var stop_animation: StringName = &""
+## Where Dart sits on the blend line (idle 0, swim 1 = the full cruise speed).
+@export var dart_blend_at: float = 1.6
+## Speed (share of the cruise speed) at which a burst along her facing is all
+## Dart; bursts against the facing (knockback) never dart.
+@export var dart_full_speed_share: float = 1.6
+## Seconds Dart is held after a dash (the Dash itself lasts 0.16 s: too short
+## for the pose to read).
+@export var dart_hold_time: float = 0.35
+## While the move input is held, the blend is at least this share of its
+## strength, so she keeps swimming through a turn that passes a standstill.
+@export_range(0.0, 1.0) var input_swim_share: float = 0.6
+## Move input (0-1) below which she counts as letting go.
+@export_range(0.0, 1.0) var input_deadzone: float = 0.15
+## Seconds the blend takes to follow the speed (critically damped, so it
+## never jumps): idle <-> swim (starting: the body tips forward), and towards
+## or away from Dart.
+@export var blend_smooth_time: float = 0.25
+@export var dart_smooth_time: float = 0.14
+## Letting go with the blend at least this far towards Swim plays the Stop;
+## below it she only eases back into the idle.
+@export_range(0.0, 1.0) var stop_min_blend: float = 0.45
+## Seconds of the cross-fade into the Stop, and out of it when she swims
+## again before it has finished.
+@export var stop_blend_in: float = 0.18
+@export var stop_interrupt_blend: float = 0.25
+## Forward lean (degrees) added by the code at full speed while the swim
+## animations play (their poses lean already; lean_degrees is for models
+## without them).
+@export var swim_lean_degrees: float = 0.0
+
+@export_group("Turning")
+## Turn with a smooth, speed-limited swing and bank into turns (else: follow
+## the facing at turn_speed, the blockouts).
+@export var smooth_turning: bool = false
+## Seconds a turn takes to settle (critically damped), and its top speed.
+@export var turn_smooth_time: float = 0.16
+@export var max_turn_speed_degrees: float = 480.0
+## A turn sharper than this is a reversal: she swings round on one side
+## (the side she is already turning to, else the one that shows her front to
+## the camera) and keeps to it, instead of flipping.
+@export var reverse_degrees: float = 150.0
+## Bank (roll into the turn): degrees per degree / s of turning, at full
+## swim; its limit, how fast it follows, and the height it turns about.
+@export var bank_per_turn_speed: float = 0.04
+@export var bank_degrees: float = 12.0
+@export var bank_smooth_time: float = 0.12
+@export var bank_pivot_height: float = 0.55
+
 @export_group("Motion")
 ## How fast it turns to the player's facing.
 @export var turn_speed: float = 12.0
@@ -122,10 +187,31 @@ var _stride: float = 0.0
 var _pulse_pose: float = 0.0
 var _swing: float = 0.0
 var _swing_direction: Vector3 = Vector3.BACK
+## The swim AnimationTree (null = none) and its parts.
+var _tree: AnimationTree
+var _stop_length: float = 0.0
+var _stopping: bool = false
+var _stop_time: float = 0.0
+## The blend line's value (0 idle, 1 swim, dart_blend_at dart), its speed,
+## the Dart hold left after a dash.
+var _blend: float = 0.0
+var _blend_velocity: float = 0.0
+## The first smoothing stage of the blend.
+var _blend_goal: float = 0.0
+var _blend_goal_velocity: float = 0.0
+var _dart_left: float = 0.0
+var _yaw_velocity: float = 0.0
+## +1 / -1 while a reversal swings round on that side, 0 otherwise.
+var _turn_side: float = 0.0
+var _bank: float = 0.0
+var _bank_velocity: float = 0.0
 ## Tools (no player): the speed it moves at (units / s), and the direction of
 ## a sword swing in the model space (zero = no swing).
 var preview_speed: float = 0.0
 var preview_swing: Vector3 = Vector3.ZERO
+## Tools: the direction it faces (zero = it keeps its turn), and a dash.
+var preview_facing: Vector3 = Vector3.ZERO
+var preview_dash: bool = false
 
 
 func _ready() -> void:
@@ -190,25 +276,54 @@ func _process(delta: float) -> void:
 	var swinging: bool = preview_swing != Vector3.ZERO
 	if swinging:
 		_swing_direction = preview_swing
+	# Swim inputs: the speed as a share of the cruise speed (above 1 in a
+	# burst), how hard the move input is pushed, a burst along the facing.
+	var speed_raw: float = speed_share
+	var input_strength: float = 1.0 if preview_speed > 0.0 else 0.0
+	var along_facing: bool = true
+	var dashing: bool = preview_dash
+	var facing: Vector3 = preview_facing
 	if player:
-		var facing: Vector3 = player.facing
-		_yaw = lerp_angle(_yaw, atan2(facing.x, facing.z), 1.0 - exp(-turn_speed * delta))
+		facing = player.facing
 		var sword := player.get_node_or_null("Sword") as SwordAbility
 		var lunge: Vector3 = sword.get_lunge_offset() if sword else Vector3.ZERO
-		global_transform = Transform3D(Basis(Vector3.UP, _yaw), player.get_global_transform_interpolated().origin + lunge)
-		speed = Vector2(player.velocity.x, player.velocity.z).length()
+		var flat_velocity := Vector3(player.velocity.x, 0.0, player.velocity.z)
+		speed = flat_velocity.length()
 		speed_share = clampf(speed / maxf(player.max_speed, 0.01), 0.0, 1.0)
+		speed_raw = speed / maxf(player.get_top_speed(flat_velocity), 0.01)
 		downed = player.health != null and player.health.is_downed
+		input_strength = 0.0 if (downed or player.move_locked) else minf(player.get_move_direction().length(), 1.0)
+		along_facing = speed < 0.01 or flat_velocity.normalized().dot(player.facing) > 0.7
+		dashing = _is_dashing()
 		swinging = sword != null and sword.is_attacking() and not downed
+		_turn_towards(facing, delta)
+		global_transform = Transform3D(Basis(Vector3.UP, _yaw), player.get_global_transform_interpolated().origin + lunge)
 		if swinging:
 			# The direction of the blade in the slash, in the model space.
 			_swing_direction = global_transform.basis.inverse() * sword.get_blade_direction()
+	elif facing != Vector3.ZERO:
+		_turn_towards(facing, delta)
+		rotation.y = _yaw
 	_downed = move_toward(_downed, 1.0 if downed else 0.0, change_speed * delta)
 	_lean = lerpf(_lean, speed_share, 1.0 - exp(-lean_speed * delta))
 	_flare = maxf(_flare - delta / maxf(pulse_flare_time, 0.01), 0.0)
+	if _tree:
+		_update_swim(delta, speed_raw, input_strength, along_facing, dashing, downed)
 	var height: float = lerpf(hover_height + sin(_time * bob_speed) * bob_height, downed_height, _downed)
-	var tilt: float = deg_to_rad(lerpf(lean_degrees * _lean, downed_tilt_degrees, _downed))
-	_holder.transform = Transform3D(Basis(Vector3.RIGHT, tilt).scaled(Vector3.ONE * model_scale), Vector3(0.0, height, 0.0))
+	var lean: float = swim_lean_degrees if _tree else lean_degrees
+	var tilt: float = deg_to_rad(lerpf(lean * _lean, downed_tilt_degrees, _downed))
+	var bank := Transform3D.IDENTITY
+	if smooth_turning:
+		var swim_share: float = clampf(_blend, 0.0, 1.0) * (1.0 - _downed)
+		var bank_target: float = clampf(-rad_to_deg(_yaw_velocity) * bank_per_turn_speed * swim_share, -bank_degrees, bank_degrees)
+		var smoothed: Vector2 = _smooth_damp(_bank, bank_target, _bank_velocity, bank_smooth_time, delta)
+		_bank = smoothed.x
+		_bank_velocity = smoothed.y
+		# A roll about her forward axis (+z), at bank_pivot_height.
+		var pivot := Vector3(0.0, bank_pivot_height, 0.0)
+		bank = Transform3D(Basis(Vector3.BACK, deg_to_rad(_bank)), Vector3.ZERO).translated_local(-pivot).translated(pivot)
+	_holder.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, height, 0.0)) * bank \
+			* Transform3D(Basis(Vector3.RIGHT, tilt).scaled(Vector3.ONE * model_scale), Vector3.ZERO)
 	if moves and _skeleton:
 		_stride += speed * delta / maxf(moves.stride_length, 0.01) * TAU
 		_pulse_pose = maxf(_pulse_pose - delta / maxf(pulse_pose_time, 0.01), 0.0)
@@ -225,6 +340,161 @@ func _process(delta: float) -> void:
 
 func _on_pulse_emitted(_origin: Vector3) -> void:
 	flare()
+
+
+## The AnimationTree of the swim animations (null = none).
+func get_animation_tree() -> AnimationTree:
+	return _tree
+
+
+## The blend line's value: 0 idle, 1 swim, dart_blend_at dart.
+func get_swim_blend() -> float:
+	return _blend
+
+
+## True while the Stop plays.
+func is_stopping() -> bool:
+	return _stopping
+
+
+## Its yaw (radians about the vertical) and how fast it turns (radians / s).
+func get_yaw() -> float:
+	return _yaw
+
+
+func get_yaw_velocity() -> float:
+	return _yaw_velocity
+
+
+## Its bank into the turn (degrees).
+func get_bank() -> float:
+	return _bank
+
+
+## Turns towards a facing: at turn_speed, or (smooth_turning) with a
+## critically damped, speed-limited swing that keeps to one side through a
+## reversal.
+func _turn_towards(facing: Vector3, delta: float) -> void:
+	var target: float = atan2(facing.x, facing.z)
+	if not smooth_turning:
+		_yaw = lerp_angle(_yaw, target, 1.0 - exp(-turn_speed * delta))
+		return
+	var difference: float = wrapf(target - _yaw, -PI, PI)
+	if absf(difference) > deg_to_rad(reverse_degrees):
+		if _turn_side == 0.0:
+			_turn_side = signf(_yaw_velocity) if absf(_yaw_velocity) > 0.5 else _front_side()
+		if signf(difference) != _turn_side:
+			difference += TAU * _turn_side
+	else:
+		_turn_side = 0.0
+	var smoothed: Vector2 = _smooth_damp(_yaw, _yaw + difference, _yaw_velocity, turn_smooth_time, delta,
+			deg_to_rad(max_turn_speed_degrees))
+	_yaw = wrapf(smoothed.x, -PI, PI)
+	_yaw_velocity = smoothed.y
+
+
+## The side (+1 / -1) on which a reversal shows her front to the camera.
+func _front_side() -> float:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return 1.0
+	var toward_camera := Vector3(camera.global_basis.z.x, 0.0, camera.global_basis.z.z)
+	var halfway: float = _yaw + PI * 0.5
+	return 1.0 if Vector3(sin(halfway), 0.0, cos(halfway)).dot(toward_camera) >= 0.0 else -1.0
+
+
+func _is_dashing() -> bool:
+	var skills: PlayerSkills = PlayerSkills.of(player)
+	var dash := skills.active as DashSkill if skills else null
+	return dash != null and is_instance_valid(dash) and dash.is_in_use()
+
+
+## The swim blend and the Stop, then the tree is advanced by hand (so the
+## Stop hands over to the idle on the exact moment it ends).
+func _update_swim(delta: float, speed_raw: float, input_strength: float, along_facing: bool, dashing: bool,
+		downed: bool) -> void:
+	var driving: bool = input_strength > input_deadzone and not downed
+	_dart_left = dart_hold_time if dashing else maxf(_dart_left - delta, 0.0)
+	var target: float = 0.0
+	if driving:
+		target = maxf(minf(speed_raw, 1.0), input_strength * input_swim_share)
+		if speed_raw > 1.0 and along_facing and dart_animation != &"":
+			target = remap(minf(speed_raw, dart_full_speed_share), 1.0, maxf(dart_full_speed_share, 1.001), 1.0, dart_blend_at)
+	if _dart_left > 0.0 and dart_animation != &"" and not downed:
+		target = dart_blend_at
+	if _stopping:
+		# _stop_time = where the Stop is now; after = where this frame takes it.
+		var after: float = _stop_time + delta
+		if driving or dashing or downed:
+			# Swimming again before the Stop has finished: cross-fade back.
+			_stopping = false
+			_request_state("move", stop_interrupt_blend)
+		elif after >= _stop_length:
+			# The Stop ends on the idle's first frame: play it to its very end,
+			# then the idle from its start (no fade: the poses are the same).
+			_tree.advance(maxf(_stop_length - _stop_time, 0.0))
+			_stopping = false
+			_blend = 0.0
+			_blend_velocity = 0.0
+			_blend_goal = 0.0
+			_blend_goal_velocity = 0.0
+			_tree.set("parameters/move/blend_position", 0.0)
+			_request_state("move", 0.0)
+			# The switch restarts the idle in a step of its own (a restart in a
+			# step with time would swallow that time and start the idle late).
+			_tree.advance(0.0)
+			_tree.advance(after - _stop_length)
+			return
+		else:
+			_stop_time = after
+	elif not driving and _dart_left <= 0.0 and _blend >= stop_min_blend and stop_animation != &"" and not downed:
+		# Never during a dash or its Dart hold (it would start and stop again).
+		_stopping = true
+		# The switch restarts the Stop at 0 in the advance below (its time is
+		# swallowed by the restart): it starts moving on the next frame.
+		_stop_time = 0.0
+		_request_state("stop", stop_blend_in)
+	# Two smoothing stages, half the time each: the blend starts and ends
+	# moving with no jump in speed or in acceleration. During the Stop the
+	# line eases towards the idle where it is not seen (or barely, in the
+	# cross-fade), ready for the idle afterwards.
+	var time: float = dart_smooth_time if (target > 1.0 or _blend > 1.0) else blend_smooth_time
+	var first: Vector2 = _smooth_damp(_blend_goal, target, _blend_goal_velocity, time * 0.5, delta)
+	_blend_goal = first.x
+	_blend_goal_velocity = first.y
+	var second: Vector2 = _smooth_damp(_blend, _blend_goal, _blend_velocity, time * 0.5, delta)
+	_blend = second.x
+	_blend_velocity = second.y
+	_tree.set("parameters/move/blend_position", _blend)
+	_tree.advance(delta)
+
+
+func _request_state(state: String, fade: float) -> void:
+	var transition := (_tree.tree_root as AnimationNodeBlendTree).get_node(&"state") as AnimationNodeTransition
+	transition.xfade_time = fade
+	_tree.set("parameters/state/transition_request", state)
+
+
+## Moves value towards target like a critically damped spring that takes
+## about smooth_time to arrive, never overshooting (SmoothDamp). Returns the
+## new value and its speed.
+static func _smooth_damp(value: float, target: float, velocity: float, smooth_time: float, delta: float,
+		max_speed: float = INF) -> Vector2:
+	var time: float = maxf(smooth_time, 0.0001)
+	var omega: float = 2.0 / time
+	var x: float = omega * delta
+	var decay: float = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var change: float = value - target
+	if max_speed < INF:
+		change = clampf(change, -max_speed * time, max_speed * time)
+	var goal: float = value - change
+	var temp: float = (velocity + omega * change) * delta
+	var new_velocity: float = (velocity - omega * temp) * decay
+	var new_value: float = goal + (change + temp) * decay
+	if (target - value > 0.0) == (new_value > target):
+		new_value = target
+		new_velocity = 0.0
+	return Vector2(new_value, new_velocity)
 
 
 func _build() -> void:
@@ -262,9 +532,16 @@ func _build() -> void:
 	_play_idle(instance)
 
 
-## Starts the model's own looping animation, when it has one.
+## Starts the model's own looping animation, when it has one; with the swim
+## animations, the AnimationTree that blends them instead.
 func _play_idle(instance: Node) -> void:
 	_animation = null
+	_tree = null
+	_stopping = false
+	_blend = 0.0
+	_blend_velocity = 0.0
+	_blend_goal = 0.0
+	_blend_goal_velocity = 0.0
 	if idle_animation == &"":
 		return
 	for node: Node in instance.find_children("*", "AnimationPlayer", true, false):
@@ -272,9 +549,67 @@ func _play_idle(instance: Node) -> void:
 		if not player.has_animation(idle_animation):
 			continue
 		_animation = player
-		player.play(idle_animation)
+		if swim_animation != &"" and player.has_animation(swim_animation):
+			_build_swim_tree(player)
+		else:
+			player.play(idle_animation)
 		return
 	push_warning("CharacterModel: the model has no animation \"%s\"" % idle_animation)
+
+
+## state (Transition): "move" = the blend line idle (0) -> swim (1) -> dart
+## (dart_blend_at), "stop" = the Stop. Both restart when switched to, so the
+## idle starts on its first frame when the Stop ends. Advanced by hand.
+func _build_swim_tree(player: AnimationPlayer) -> void:
+	var line := AnimationNodeBlendSpace1D.new()
+	line.min_space = 0.0
+	line.max_space = maxf(dart_blend_at, 1.0)
+	line.sync = false
+	line.add_blend_point(_animation_node(idle_animation), 0.0)
+	line.add_blend_point(_animation_node(swim_animation), 1.0)
+	if dart_animation != &"" and player.has_animation(dart_animation):
+		line.add_blend_point(_animation_node(dart_animation), dart_blend_at)
+	else:
+		dart_animation = &""
+	var root := AnimationNodeBlendTree.new()
+	root.add_node(&"move", line)
+	var transition := AnimationNodeTransition.new()
+	transition.input_count = 2
+	transition.set_input_name(0, "move")
+	transition.set_input_name(1, "stop")
+	transition.set_input_reset(0, true)
+	transition.set_input_reset(1, true)
+	# Cross-fades ease in and out (no sudden change of speed at either end).
+	var ease := Curve.new()
+	ease.add_point(Vector2(0.0, 0.0), 0.0, 0.0)
+	ease.add_point(Vector2(1.0, 1.0), 0.0, 0.0)
+	transition.xfade_curve = ease
+	root.add_node(&"state", transition)
+	root.connect_node(&"state", 0, &"move")
+	if stop_animation != &"" and player.has_animation(stop_animation):
+		root.add_node(&"stop", _animation_node(stop_animation))
+		root.connect_node(&"state", 1, &"stop")
+		_stop_length = player.get_animation(stop_animation).length
+	else:
+		stop_animation = &""
+		root.add_node(&"stop", _animation_node(idle_animation))
+		root.connect_node(&"state", 1, &"stop")
+	root.connect_node(&"output", 0, &"state")
+	_tree = AnimationTree.new()
+	_tree.name = "SwimTree"
+	_tree.tree_root = root
+	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	player.stop()
+	player.get_parent().add_child(_tree)
+	_tree.anim_player = _tree.get_path_to(player)
+	_tree.active = true
+	_tree.advance(0.0)
+
+
+func _animation_node(animation_name: StringName) -> AnimationNodeAnimation:
+	var node := AnimationNodeAnimation.new()
+	node.animation = animation_name
+	return node
 
 
 ## The shared character material for one surface: the model's material gives

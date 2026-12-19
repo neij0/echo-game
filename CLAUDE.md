@@ -265,7 +265,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   pictures are in `docs/character_blockouts/`). `tools/test_characters.tscn` (headless:
   rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
   hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
-  the soft parts follow through):
+  the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
@@ -347,14 +347,56 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
-  **Swim pose options** (pictures only, waiting for the user's pick: A Glide, B Dancer,
-  C Dart, or a mix; she never walks, she swims / glides): `tools/blender/make_echo_swim_options.py`
-  poses the rig in memory and never saves (body lean on the Hips, per-bone turns as in the
-  Idle, "aims" that point a bone or a whole chain along a direction in the heading or body
-  frame, chains easing in from their root), runs the Idle's clipping check against the
-  rest pose (0 on all three) and renders side / front / three-quarter / game camera
-  (facing it, and swimming across the screen) + `swim_options_sheet.jpg` to
-  `docs/anim/swim_options/`. It imports `make_echo_idle.py` (guarded by `__main__`).
+  **Swim pose options** (pictures only; the user picked **A Glide** for swimming and
+  **C Dart** for top speed / the dash; she never walks, she swims / glides):
+  `tools/blender/make_echo_swim_options.py` poses the rig in memory and never saves (body
+  lean on the Hips, per-bone turns as in the Idle, "aims" that point a bone or a whole
+  chain along a direction in the heading or body frame, chains easing in from their root),
+  runs the Idle's clipping check against the rest pose and renders the options +
+  `swim_options_sheet.jpg` to `docs/anim/swim_options/`. Both scripts are importable
+  (guarded by `__main__`).
+  **Swim animations** (`tools/blender/make_echo_swim.py`, re-runnable, values at the top,
+  technical work only): rebuilds poses A / C from the options script's own numbers and
+  bakes, on `EchoRig`, every bone on every frame at 24 fps: **"Swim"** (loop, A, 40
+  frames: a soft body wave chest -> hips, both legs kicking together from the hips down to
+  the feet, arms drifting along the body, every soft chain streaming with a wave root ->
+  tip; the tail wave grows in over its first joints, `ramp`, so the roots stay inside the
+  body), **"Dart"** (loop, C, 20 frames, the same tighter and smaller) and **"Stop"**
+  (one shot, 18 frames = 0.75 s, from Swim frame 1): each bone springs from the swim into
+  the Idle **while the Idle plays** (the Idle frames leading up to its frame 1), so its
+  last frame is Idle frame 1 exactly and the speed there is the Idle's own; body first
+  with a soft overshoot (`STOP_SPRINGS`), the soft parts later joint by joint with more
+  overshoot plus a forward momentum swing (`STOP_SWING`); the side tails fan out
+  (`STOP_SPREAD`) and backward-hanging skirt leaves swing less and fan out
+  (`STOP_SKIRT_*`) so nothing swings into the legs or hips. The Idle is never touched.
+  Checks: clipping against the rest pose on every Stop frame (0 in all three), loop seams
+  and the Stop's ends (exact). `-- --pictures docs/anim/swim/blender` renders strips.
+  `export_to_godot.py` exports every action slid to start at 0 s (no held frame at a loop
+  seam); `echo.glb.import` imports at **`animation/fps=24`** (at 30 Godot resampled and
+  thinned the keys: small kinks) with Swim / Dart looping.
+  **In Godot** (`CharacterModel`, set in `echo_final.tscn`: `swim_animation` /
+  `dart_animation` / `stop_animation`, `smooth_turning`): an `AnimationTree` built in
+  code and **advanced by hand**: a Transition (`move` / `stop`, both restart when entered,
+  smoothstep cross-fades) over a BlendSpace1D idle 0 -> swim 1 -> dart `dart_blend_at`
+  (1.6). The blend follows a two-stage critically damped smoothing (no jump in speed or
+  acceleration) of: the speed as a share of the cruise speed (`Player.get_top_speed`: the
+  camera-compensated limit), at least `input_swim_share` of the input while it is held (she
+  keeps swimming through a reversal), Dart above the cruise speed along her facing, during
+  the Dash and `dart_hold_time` after it (`PlayerSkills.active` is a `DashSkill`).
+  Letting go with the blend >= `stop_min_blend` plays the Stop (never during a dash);
+  swimming again cross-fades back (`stop_interrupt_blend`); at its end the tree is
+  advanced exactly to it, switched in a zero-length step (a restart swallows the time of
+  its step) and the Idle restarts on frame 1. The code lean is `swim_lean_degrees` (0)
+  while the tree plays. Turning (`smooth_turning`): critically damped and speed-limited
+  (`turn_smooth_time`, `max_turn_speed_degrees`); a reversal (> `reverse_degrees`) keeps
+  to one side (the one she already turns to, else the one that shows her front to the
+  camera); a bank into turns (`bank_*`) about `bank_pivot_height`. Test:
+  `test_characters` drives the swim run with the preview inputs (`preview_speed`,
+  `preview_facing`, `preview_dash`) and fails on any pop (a frame whose acceleration
+  spikes against the frames 2-4 away). Strips: `tools/character_test.tscn -- pictures
+  <folder> swim` (open floor, lights up, her FaceLight off, the camera on her alone):
+  start, cruise, dash, Stop, reversal, Stop again from the game camera and a side camera,
+  every 3 frames (`docs/anim/swim/`).
   The Echo's own light is cool white-blue (`echo.tscn`
   `PlayerLight.light_color_tint`), so her white body does not turn cream. It leaves
   render layer 11 out (`light_cull_mask`): at the top of her head it blew the head out

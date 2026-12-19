@@ -10,8 +10,14 @@ extends Node3D
 ## the character moves (without streaming out flat) and settle again; the
 ## basic animations (legs moving, the pulse pose, the sword hold and swing).
 ## Then the hand-made final Echo: her "Idle" plays by itself, loops without a
-## seam, floats her up and down and lets the soft parts follow through.
-## "-- log" prints how far every chain's end moves.
+## seam, floats her up and down and lets the soft parts follow through; her
+## swim animations: the tree blends idle -> swim -> dart, starts smoothly,
+## darts with a dash, plays the Stop when she lets go and hands over to the
+## idle on its end, swings round one side on a reversal and banks, and no
+## watched bone ever pops (a frame whose acceleration spikes against the
+## frames around it) through the whole run.
+## "-- log" prints how far every chain's end moves (and the swim run's
+## largest acceleration per phase).
 
 const HUMANOID: Array[String] = ["Hips", "Spine", "Chest", "Neck", "Head",
 	"LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand",
@@ -33,6 +39,14 @@ const HUMANOID: Array[String] = ["Hips", "Spine", "Chest", "Neck", "Head",
 @export var idle_steps: int = 40
 @export var idle_min_bob: float = 0.02
 @export var idle_max_seam: float = 0.0005
+## The swim run: bones watched for pops (a spike = a frame's acceleration
+## above pop_ratio x the largest of the frames 2-4 away, plus pop_floor metres
+## per frame squared), and how soon the start reaches full swim (s).
+@export var swim_watched: Array[String] = ["Root", "Head", "LeftHand", "LeftFoot", "TailMid_6", "TailRight_6",
+	"Lantern.L", "Ear_end.L", "Skirt3_end.L"]
+@export var pop_ratio: float = 3.0
+@export var pop_floor: float = 0.0006
+@export var swim_start_max_time: float = 0.8
 @export var max_cloak_trail: float = 40.0
 @export var max_chain_trail: float = 120.0
 
@@ -43,6 +57,14 @@ var _log: bool = false
 ## skeleton's modifiers ran.
 var _ends: Dictionary[String, Vector3] = {}
 var _watched: CharacterModel
+## The swim run, one entry per frame.
+var _swim_bones: Array[int] = []
+var _swim_track: Array[PackedVector3Array] = []
+var _swim_yaw: PackedFloat32Array = []
+var _swim_blend: PackedFloat32Array = []
+var _swim_bank: PackedFloat32Array = []
+var _swim_stopping: Array[bool] = []
+var _swim_phases: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -58,6 +80,7 @@ func _run() -> void:
 	_check(heads["guardian"] > heads["echo"] * 1.5, "the Guardian stands at least 1.5x as tall as the Echo (%.2f vs %.2f)" % [
 		heads["guardian"], heads["echo"]])
 	await _check_final_echo_idle()
+	await _check_final_echo_swim()
 	print("CHARACTER TEST: %d checks, %d failed" % [_checks, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -67,6 +90,8 @@ func _run() -> void:
 ## parts follow through further than the body itself.
 func _check_final_echo_idle() -> void:
 	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
+	# The Idle alone (no swim tree), so its AnimationPlayer can be sought.
+	model.swim_animation = &""
 	add_child(model)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -119,6 +144,181 @@ func _check_final_echo_idle() -> void:
 	_check(seam < idle_max_seam, "final Echo: the loop closes (%.3f mm between its ends)" % (seam * 1000.0))
 	model.queue_free()
 	await get_tree().process_frame
+
+
+## The hand-made final Echo's swim animations (make_echo_swim.py), played by
+## her tree with the preview inputs (no player): idle, start, swim, a dash,
+## the Stop, swim again, a reversal, the Stop again. The watched bones are
+## followed in the world (her turn and bank included) on every frame, and no
+## frame may pop.
+func _check_final_echo_swim() -> void:
+	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
+	model.preview_facing = Vector3.BACK
+	add_child(model)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var tree: AnimationTree = model.get_animation_tree()
+	var animations: AnimationPlayer = model.get_animation_player()
+	_check(tree != null and animations != null, "final Echo swim: the model has its swim AnimationTree")
+	if tree == null or animations == null:
+		model.free()
+		return
+	var names_found: bool = animations.has_animation("Swim") and animations.has_animation("Dart") and animations.has_animation("Stop")
+	_check(names_found, "final Echo swim: the model has \"Swim\", \"Dart\" and \"Stop\"")
+	if not names_found:
+		model.free()
+		return
+	_check(animations.get_animation("Swim").loop_mode == Animation.LOOP_LINEAR
+		and animations.get_animation("Dart").loop_mode == Animation.LOOP_LINEAR
+		and animations.get_animation("Stop").loop_mode == Animation.LOOP_NONE,
+		"final Echo swim: Swim and Dart loop, Stop plays once")
+	var stop_length: float = animations.get_animation("Stop").length
+	var skeleton: Skeleton3D = model.get_skeleton()
+	_swim_bones.clear()
+	_swim_track.clear()
+	for bone_name: String in swim_watched:
+		_swim_bones.append(skeleton.find_bone(bone_name))
+		_swim_track.append(PackedVector3Array())
+	_check(not _swim_bones.has(-1), "final Echo swim: every watched bone exists (%s)" % ", ".join(swim_watched))
+	if _swim_bones.has(-1):
+		model.free()
+		return
+	_swim_yaw.clear()
+	_swim_blend.clear()
+	_swim_stopping.clear()
+	_swim_bank.clear()
+	_swim_phases.clear()
+	var frame_time: float = 1.0 / float(Engine.physics_ticks_per_second)
+	await _swim_record(model, "idle", 0.5)
+	# Start: the blend rises without a jump and reaches the swim soon.
+	model.preview_speed = model.preview_max_speed
+	var start: int = _swim_blend.size()
+	await _swim_record(model, "start", 1.5)
+	var full_at: int = -1
+	for i: int in range(start, _swim_blend.size()):
+		if _swim_blend[i] >= 0.95:
+			full_at = i
+			break
+	_check(_swim_blend[start] < 0.15, "final Echo swim: starting does not jump (blend %.3f on the first frame)" % _swim_blend[start])
+	_check(full_at >= 0 and (full_at - start) * frame_time <= swim_start_max_time,
+		"final Echo swim: full swim %.2f s after starting" % ((full_at - start) * frame_time if full_at >= 0 else INF))
+	# The dash: Dart, held a little after it, never the Stop.
+	model.preview_dash = true
+	start = _swim_blend.size()
+	await _swim_record(model, "dash", 0.16)
+	model.preview_dash = false
+	await _swim_record(model, "dart hold", 1.0)
+	var top: float = 0.0
+	var stopped_in_dash: bool = false
+	for i: int in range(start, _swim_blend.size()):
+		top = maxf(top, _swim_blend[i])
+		stopped_in_dash = stopped_in_dash or _swim_stopping[i]
+	_check(top >= model.dart_blend_at * 0.9, "final Echo swim: the dash darts (blend up to %.2f of %.2f)" % [top, model.dart_blend_at])
+	_check(not stopped_in_dash, "final Echo swim: no Stop during the dash")
+	_check(absf(_swim_blend[_swim_blend.size() - 1] - 1.0) < 0.05, "final Echo swim: back to the swim after the dash (%.2f)" % _swim_blend[_swim_blend.size() - 1])
+	# Letting go: the Stop, as long as the animation, then the idle.
+	model.preview_speed = 0.0
+	start = _swim_blend.size()
+	await _swim_record(model, "stop", stop_length + 0.6)
+	_check_stop(start, stop_length, frame_time, "")
+	# Swimming again, then a reversal: one side, speed-limited, with a bank.
+	model.preview_speed = model.preview_max_speed
+	await _swim_record(model, "swim again", 1.2)
+	model.preview_facing = Vector3.FORWARD
+	start = _swim_yaw.size()
+	await _swim_record(model, "reverse", 0.9)
+	var side: float = 0.0
+	var flips: int = 0
+	var largest_step: float = 0.0
+	var largest_bank: float = 0.0
+	for i: int in range(start, _swim_yaw.size()):
+		var step: float = wrapf(_swim_yaw[i] - _swim_yaw[i - 1], -PI, PI)
+		largest_step = maxf(largest_step, absf(step))
+		largest_bank = maxf(largest_bank, absf(_swim_bank[i]))
+		if absf(step) > 1e-4:
+			if side != 0.0 and signf(step) != side:
+				flips += 1
+			side = signf(step)
+	var end_error: float = absf(wrapf(_swim_yaw[_swim_yaw.size() - 1] - PI, -PI, PI))
+	_check(flips == 0, "final Echo swim: the reversal swings round one side (%d change(s) of side)" % flips)
+	_check(largest_step <= deg_to_rad(model.max_turn_speed_degrees) * frame_time * 1.05,
+		"final Echo swim: no snap in the reversal (largest step %.1f deg a frame)" % rad_to_deg(largest_step))
+	_check(end_error < deg_to_rad(2.0), "final Echo swim: the reversal ends facing the new way (%.2f deg off)" % rad_to_deg(end_error))
+	_check(largest_bank > 1.0 and largest_bank <= model.bank_degrees + 0.01,
+		"final Echo swim: she banks into the turn (%.1f deg, at most %.1f)" % [largest_bank, model.bank_degrees])
+	model.preview_speed = 0.0
+	start = _swim_blend.size()
+	await _swim_record(model, "stop again", stop_length + 0.6)
+	_check_stop(start, stop_length, frame_time, " again")
+	# Pops: a frame whose acceleration spikes against the frames around it.
+	var pops: PackedStringArray = []
+	for b: int in _swim_bones.size():
+		var points: PackedVector3Array = _swim_track[b]
+		var accel: PackedFloat32Array = []
+		accel.resize(points.size())
+		for i: int in range(1, points.size() - 1):
+			accel[i] = (points[i + 1] - 2.0 * points[i] + points[i - 1]).length()
+		for i: int in range(5, points.size() - 5):
+			var around: float = 0.0
+			for offset: int in [-4, -3, -2, 2, 3, 4]:
+				around = maxf(around, accel[i + offset])
+			if accel[i] > around * pop_ratio + pop_floor:
+				pops.append("%s at frame %d (%s): %.2f mm/frame2 against %.2f" % [
+					swim_watched[b], i, _phase_at(i), accel[i] * 1000.0, around * 1000.0])
+		if _log:
+			var by_phase: PackedStringArray = []
+			for p: int in _swim_phases.size():
+				var first: int = maxi(int(_swim_phases[p]["start"]), 1)
+				var last: int = int(_swim_phases[p + 1]["start"]) if p + 1 < _swim_phases.size() else points.size() - 1
+				var largest: float = 0.0
+				for i: int in range(first, mini(last, points.size() - 1)):
+					largest = maxf(largest, accel[i])
+				by_phase.append("%s %.2f" % [_swim_phases[p]["name"], largest * 1000.0])
+			print("   accel (mm/frame2) %s: %s" % [swim_watched[b], ", ".join(by_phase)])
+	for pop: String in pops:
+		print("   POP ", pop)
+	_check(pops.is_empty(), "final Echo swim: no bone pops in %d frames (start, swim, dash, stop, reversal, stop)" % _swim_blend.size())
+	model.queue_free()
+	await get_tree().process_frame
+
+
+func _check_stop(start: int, stop_length: float, frame_time: float, label: String) -> void:
+	var began: int = -1
+	var ended: int = -1
+	for i: int in range(start, _swim_stopping.size()):
+		if _swim_stopping[i] and began < 0:
+			began = i
+		elif began >= 0 and not _swim_stopping[i] and ended < 0:
+			ended = i
+	_check(began >= 0 and began - start <= 1, "final Echo swim: letting go plays the Stop%s (frame %d after)" % [label, began - start])
+	var frames: int = ended - began
+	_check(ended > 0 and absf(frames * frame_time - stop_length) <= frame_time * 1.5,
+		"final Echo swim: the Stop%s plays to its end (%.3f s of %.3f s)" % [label, frames * frame_time, stop_length])
+	_check(_swim_blend[_swim_blend.size() - 1] == 0.0, "final Echo swim: the idle after the Stop%s" % label)
+
+
+## Follows the model for seconds, every frame (the watched bones in the world,
+## its yaw, blend, Stop and bank).
+func _swim_record(model: CharacterModel, phase: String, seconds: float) -> void:
+	_swim_phases.append({"name": phase, "start": _swim_blend.size()})
+	var frames: int = maxi(1, roundi(seconds * Engine.physics_ticks_per_second))
+	var skeleton: Skeleton3D = model.get_skeleton()
+	for frame: int in frames:
+		await get_tree().process_frame
+		for b: int in _swim_bones.size():
+			_swim_track[b].append(skeleton.global_transform * skeleton.get_bone_global_pose(_swim_bones[b]).origin)
+		_swim_yaw.append(model.get_yaw())
+		_swim_blend.append(model.get_swim_blend())
+		_swim_stopping.append(model.is_stopping())
+		_swim_bank.append(model.get_bank())
+
+
+func _phase_at(frame: int) -> String:
+	var found: String = ""
+	for phase: Dictionary in _swim_phases:
+		if int(phase["start"]) <= frame:
+			found = phase["name"]
+	return found
 
 
 ## Returns the height of the top of the head (the rig's Head bone, at rest).
