@@ -164,6 +164,42 @@ Seen from the game camera (45 degrees from above) the mouth is hidden by the rou
 head, and at the real game size an eye is 2-3 pixels: the mouth is for close-ups and
 cutscenes; in play the eyes carry the face.
 
+### Eye variants on B (pictures for the pick, 2026-12-20)
+You picked **B Soft** (its mouth, all four shape keys, neutral = the gentle smile). Two eye
+variants on it:
+```
+blender --background art/echo/echo_model.blend --python tools/blender/make_echo_eye_variants.py
+... -- [--out docs/echo_face/eyes] [--only Bplus,Banime] [--save-blend art/echo/echo_eye_variants.blend]
+       [--reference <picture>] [--measure <folder>]
+```
+- **B+**: your eye shape, no white: the whole eye is the painted iris (deep blue at the top
+  to glowing cyan at the bottom, thin radial streaks out of a dark pupil, a soft inner glow,
+  one big and one small highlight on the same side of both eyes) under a bold dark upper
+  outline that runs out into the soft flick.
+- **B-anime**: a white sclera round a taller iris (the same paint, a dark ring, cut by the
+  upper lid), the bold upper outline with a small outer lash flick, a faint lower line.
+Pictures: `docs/echo_face/eyes/` (face front and 3/4, the four expressions, body, a big
+close-up, the eye paint, both temples) and `echo_eye_variants_sheet.jpg` (rows B+ /
+B-anime). The close-ups beside the reference study are in `docs/ref/echo_eyes_vs_reference.jpg`
+(docs/ref is the only place an AI picture may be kept; the reference was only read).
+
+**Why the eyes are a decal now.** Your Eye mesh is a thin sheet under the skin; the eye you
+see is where it comes out of the face. That made the jagged top edge and the small blue
+triangles near the temples, and it changes with the pose (the skin and the eye move a little
+apart: the outline at rest is not the outline on Idle frame 1). So the variants hide the Eye
+and draw each eye on a **decal**: the skin's own faces round the eye (from the body cage, with
+its bone weights, subdivided like the skin and trimmed to the eye), lifted 0.25 mm off the
+skin and bound to the rig like the skin, so it follows the face in every pose and expression.
+The outline is the texture's alpha: a smooth curve (`EYE_OUTLINE`, millimetres in the eye's
+own frame) fitted to B's visible eye (`--measure` draws it over your eye), without the notch
+and the second prong, with the flick kept. Nothing of the Eye mesh can show anywhere.
+Triangles in the game: the decal 56 (your Eye had 64), the model 15,736 (budget 16,000).
+Also fixed: the body is mirrored about the skin object's own x = 0, which is world x = 0.0055
+(the rig's origin); the face options put the mouth at world x = 0, about 5 mm to her right.
+The variants centre it.
+Nothing is applied to `echo_model.blend` yet: after the pick, the chosen decal replaces the
+Eye in the model and its texture goes into the game's character shader.
+
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the
 quality of the parts you listed and keeps the design (silhouette, colours, materials,

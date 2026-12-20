@@ -354,7 +354,15 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
-  **Face options** (pictures only, the pick between A / B / C is pending):
+  **Eye variants** (pictures only, the pick between B+ / B-anime is pending; the user picked
+  face option **B** and its mouth): `tools/blender/make_echo_eye_variants.py` never saves the
+  model; each eye is a decal (the skin's own cage faces round the eye, subdivided, trimmed, its
+  bone weights, 0.25 mm off the skin; the outline = the texture's alpha, `EYE_OUTLINE` fitted to
+  B's eye), so the jagged edge, the temple specks and the pose-dependent outline of the Eye
+  sheet are gone; mouth centred on the mirror plane (world x = 0.0055). Pictures
+  `docs/echo_face/eyes/`, guide in `art/echo/README.md`. After the pick: apply it to the model
+  and wire the eye texture into the character shader.
+  **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of
   the eye that shows: the Eye mesh goes on under the skin; a small mouth strip with shape
