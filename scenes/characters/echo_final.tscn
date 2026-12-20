@@ -17,7 +17,7 @@ model_layers = 1024
 glow_meshes = Dictionary[String, float]({
 "Eyes": 1.5
 })
-face_meshes = PackedStringArray("Eyes", "Mouth")
+face_meshes = PackedStringArray("Eyes", "Mouth", "Brows")
 idle_animation = &"Idle"
 swim_animation = &"Swim"
 dart_animation = &"Dart"

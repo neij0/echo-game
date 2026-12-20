@@ -270,7 +270,8 @@ builds both from the backup in memory and saves nothing: `docs/echo_face/referen
 (per version front, 3/4, close-up, the four expressions, body, both temples;
 `versions_sheet.jpg`), and the comparisons beside the reference in `docs/ref/` only
 (`echo_eyes_vs_reference.jpg`, `echo_face_vs_reference.jpg`). Once you pick: apply
-(`-- --brows` for Eyes+Brows), export, and the brows and blush go into `face_meshes`.
+(`-- --brows` for Eyes+Brows), export, and the brows and blush go into `face_meshes`
+(done: see the next section).
 
 **Overwrite guard.** Applying saves over `echo_model.blend`, so it first compares that file
 with the backup: its body (objects, meshes and weights, the rig, actions, materials,
@@ -278,6 +279,32 @@ collections; everything but the face parts) and, after the first apply with the 
 whole file with the fingerprint stored then (so hand edits to the eyes or the mouth count
 too). If anything differs it prints what and refuses; `-- --force` overwrites anyway after
 the warning; `-- --check` only reports; `-- --output <blend>` saves somewhere else.
+
+### The lower-face sculpt and Eyes+Brows, applied (2026-12-21)
+You picked **Eyes+Brows** and asked for a sculpt of the lower face first. Run order (all
+headless, from the project folder):
+```
+blender --background --python tools/blender/sculpt_echo_face.py
+blender --background --python tools/blender/apply_echo_face.py -- --brows --force
+blender --background art/echo/echo_model.blend --python tools/blender/export_to_godot.py
+```
+- `sculpt_echo_face.py` always starts from `backup/echo_model_before_face_sculpt.blend` (your
+  model before it; never written again) and saves `backup/echo_model_before_eyes.blend`, the
+  file the face is built on. Every number is at the top of the script (`BRUSHES`, `RELAX`):
+  a tiny soft nose bump, a gentle dip for the mouth, a small round chin, soft cheeks, the
+  jaw's underside sloping into the neck, and the neck rising into the head in one soft
+  fillet all the way round to the nape. Only the lower head's cage moves; above the jaw the
+  skin stays within ~1.4 mm of yours, and the parts sitting on the head (antennae, crown,
+  cheek tufts) stay seated. `-- --output <blend>` tries a change somewhere else.
+- `apply_echo_face.py -- --brows` then builds the face on it (`--force` once after a sculpt:
+  its guard sees the new skin). The blush is painted into the eye texture on the cheek under
+  each eye's outer corner, measured over the skin so it stays round on the turned cheek.
+- The skin renders at subdivision level 3 for close-ups. The game mesh stays level 1 (the
+  triangle budget), and `export_to_godot.py` gives it the normals of the level-3 surface
+  (`SMOOTH_NORMALS`), so the head shades smoothly in Godot. The outline is still level 1.
+- Pictures: `docs/echo_face/final/` (+ both profiles and the chin / neck in the Idle and the
+  Swim from the side and from below), `docs/echo_face/final/godot/` (+ soft-light
+  close-ups), and beside your profile reference in `docs/ref/` only.
 
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the

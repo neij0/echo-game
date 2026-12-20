@@ -1,5 +1,5 @@
 """Echo's face on the hand-made model: the eyes, option B's mouth and, in one
-version, soft brows and a light blush.
+version, soft brows and a light blush (the applied version: "Eyes+Brows").
 
 History. The user picked face option B "Soft" (2026-12-17), then its eye
 variant B+ (2026-12-20). On the model the B+ eyes read tall, narrow and
@@ -29,10 +29,23 @@ traced or sampled; it stays read only):
   the liner's own edges along their tangent, flick_polygon).
 Two versions are rendered for the pick (copies: --versions never saves):
 "Eyes" (the eyes, B's mouth) and "Eyes+Brows" (the same plus soft thin brows
-and a light blush on the cheeks). Still no nose.
+and a light blush on the cheeks).
+The user picked "Eyes+Brows" (2026-12-21), after a sculpt pass on the lower
+face (tools/blender/sculpt_echo_face.py: a tiny nose bump, soft cheeks, a
+small chin, a smooth chin-to-neck line; it writes BACKUP, the base this
+script starts from), with: the blush one soft round patch from every side
+(it is painted into the eye texture now, under each eye: the separate blush
+decal's flat faces left sharp wedges in it), a bright glowing cyan lower iris
+(LOW_GLOW*, a weaker iris edge at the bottom; the glow mask keeps its hue:
+a pixel over 1 is scaled by its brightest channel, it clipped to white and
+bloomed white before), the brows at 512 x 256, the mouth at MOUTH_Z (the
+smooth chin left no crease to find it by) with every shape key but the
+first at 0 (Blender adds a key at 1, and the glTF carries the values as the
+default weights: the mouth showed all three at once), and DECAL_RINGS rings
+of skin round each decal (fewer let its border float off the skin).
 
-What it builds (from BACKUP, the model before any face, which it never writes
-once it exists):
+What it builds (from BACKUP, the model with the sculpted lower face and no
+face parts, written only by sculpt_echo_face.py, never by this script):
 - "Eyes": both eyes' decal, one object, one material ("Eyes"), two packed
   textures: "EchoEyes" (TEXTURE, 1024 x 512, her right eye in its left half:
   the colour, lit share baked in, alpha = the outline) and "EchoEyesGlow"
@@ -44,8 +57,11 @@ once it exists):
   "RenderOnSkin", render only).
 - "Mouth": option B's mouth strip, centred on the body's mirror plane, shape
   keys neutral (a gentle smile) / smile / open / sad; material "Mouth".
-- with --brows: "Brows" and "Blush", two more decals of the same kind, one
-  material and one packed texture each (no glow).
+- with --brows: "Brows", one more decal of the same kind, its own material and
+  packed texture (BROW_TEXTURE, no glow), and the blush painted into
+  "EchoEyes" under each eye (BLUSH_*). Every decal renders on a finer
+  subdivision (RENDER_DECAL_LEVELS) projected onto the skin within
+  RENDER_PROJECT_LIMIT (long flat render faces sagged under the curved skin).
 - the old "Eye" moves to the excluded collection "Echo sources (not
   exported)" (kept, never exported).
 
@@ -84,6 +100,7 @@ import sys
 
 import bpy
 import numpy
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_echo_eye_variants as eyes  # noqa: E402  (helpers; nothing runs)
@@ -101,13 +118,32 @@ MOUTH_NAME = "Mouth"
 BROWS_NAME = "Brows"
 BROWS_IMAGE = "EchoBrows"
 BLUSH_NAME = "Blush"
-BLUSH_IMAGE = "EchoBlush"
+# The mouth's height (m, rest pose): in the gentle dip of the sculpted profile
+# between the nose and the chin (sculpt_echo_face.py), where B's mouth was
+# before the sculpt (it was found from the chin then; the sculpted chin is a
+# smooth curve).
+MOUTH_Z = 0.8040
+BLUSH_IMAGE = "EchoBlush"  # (the blush's own decal before it moved into EchoEyes)
 FACE_PARTS = (EYES_NAME, MOUTH_NAME, BROWS_NAME, BLUSH_NAME)
 FACE_IMAGES = (EYES_IMAGE, GLOW_IMAGE, BROWS_IMAGE, BLUSH_IMAGE)
 COLLECTION = "Echo"
 SOURCES = "Echo sources (not exported)"
 REFERENCE_COMPARE = os.path.join("docs", "ref", "echo_eyes_vs_reference.jpg")
 REFERENCE_FACE_COMPARE = os.path.join("docs", "ref", "echo_face_vs_reference.jpg")
+# The profile reference (proportions only, read only) and the comparison.
+PROFILE_REFERENCE = os.path.join("docs", "ref", "echo_profile_ref.png")
+REFERENCE_PROFILE_COMPARE = os.path.join("docs", "ref", "echo_profile_vs_reference.jpg")
+# Pictures of the chin and the neck while the head moves (action, frame) and
+# both profiles: rest-pose aim point (x from the mirror plane, y, z), views
+# (directions in the head's frame), size, scale (m).
+NECK_POSES = (("Idle", 1), ("Idle", 40), ("Swim", 10), ("Swim", 30))
+NECK_TARGET = (0.0, -0.072, 0.792)
+NECK_VIEWS = {"side": (1.0, 0.0, 0.0), "below": (-0.55, -1.0, -0.55)}
+NECK_SIZE = (640, 640)
+NECK_SCALE = 0.13
+PROFILE_TARGET = (0.0, -0.060, 0.830)
+PROFILE_SIZE = (900, 900)
+PROFILE_SCALE = 0.19
 VERSIONS = (("eyes", "Eyes", False), ("eyes_brows", "Eyes+Brows", True))
 GAP = 12
 
@@ -195,10 +231,10 @@ FLICK_SAMPLES = 40
 IRIS_RADII = (13.4, 18.8)
 IRIS_B = -0.6
 IRIS_TOP = (0.020, 0.170, 0.360)     # deep blue-teal
-IRIS_MID = (0.040, 0.520, 0.800)
-IRIS_BOTTOM = (0.480, 0.960, 1.000)  # bright cyan
+IRIS_MID = (0.050, 0.600, 0.860)
+IRIS_BOTTOM = (0.250, 0.850, 0.980)  # bright glowing cyan
 # Where (iris share up, + = up) the colour is all top / middle / all bottom.
-IRIS_GRADIENT = (0.62, 0.0, -0.70)
+IRIS_GRADIENT = (0.62, 0.05, -0.45)
 # A darker cap at the top, the lid's shadow on the iris: from / to (share up),
 # its colour and strength.
 IRIS_CAP = (0.30, 0.85)
@@ -213,15 +249,19 @@ STREAK_DARK = (0.000, 0.090, 0.200)
 STREAK_DARK_SHARE = 0.24
 # The soft cyan glow in the lower iris: centre (share up), size (share of the
 # radii), colour, strength.
-LOW_GLOW_AT = -0.62
-LOW_GLOW_SIZE = (0.80, 0.48)
-LOW_GLOW = (0.620, 1.000, 1.000)
-LOW_GLOW_SHARE = 0.65
+LOW_GLOW_AT = -0.55
+LOW_GLOW_SIZE = (0.92, 0.62)
+LOW_GLOW = (0.380, 0.930, 1.000)
+LOW_GLOW_SHARE = 0.80
 # ... and this much more glow there (the emission texture).
-LOW_GLOW_EMISSION = 0.6
+LOW_GLOW_EMISSION = 1.8
 # A soft darker band inside the iris edge (a shade, not a line).
 IRIS_EDGE = (0.82, 0.55)
 IRIS_EDGE_COLOR = (0.005, 0.080, 0.210)
+# ... only this share of it at the bottom (from / to share up), so the lower
+# iris glows right down to the edge.
+IRIS_EDGE_LOW = 0.30
+IRIS_EDGE_LOW_SPAN = (-0.65, 0.15)
 # The pupil from the iris centre (a, b) mm, its radii, colour.
 PUPIL_OFFSET = (0.0, 2.4)
 PUPIL_RADII = (4.6, 7.0)
@@ -248,12 +288,15 @@ LID_SHADE_ON_IRIS = 0.40
 # Inside the lower edge: a soft shade, never a line: width (mm), strength.
 LOWER_SHADE_COLOR = (0.560, 0.660, 0.820)
 LOWER_SHADE = (1.6, 0.50)
-LOWER_SHADE_ON_IRIS = 0.25
+LOWER_SHADE_ON_IRIS = 0.08
 
 # ------------------------------------------------------------- light and glow
 # Lit share (the base colour = the paint x this): the white, the liner and the
 # highlights are lit like the skin; the iris less, it glows instead.
 IRIS_LIT = 0.35
+# ... except in the lower glow, which is this much more lit (bright cyan in
+# any light, not only where it blooms).
+LOW_GLOW_LIT = 0.6
 # The glow (the emission texture): the iris paint, the pupil left out; the
 # highlights get this share of white (bright in the dark, no bloom).
 HIGHLIGHT_GLOW = 0.35
@@ -273,7 +316,7 @@ EYE_SPECULAR = 0.04
 # blue-grey, a little lighter at the edges.
 BROW_OFFSET = (-4.6, 26.0)
 BROW_EXTENT = DECAL_EXTENT
-BROW_TEXTURE = TEXTURE
+BROW_TEXTURE = (512, 256)
 # Upper and lower edge: quadratic (inner end, bend, outer tip), mm.
 BROW_UPPER = ((-10.0, -1.2), (-1.8, 7.4), (9.8, -0.3))
 BROW_LOWER = ((-9.7, -3.2), (-0.8, 4.6), (9.8, -0.3))
@@ -281,17 +324,58 @@ BROW_COLOR = (0.470, 0.540, 0.680)
 BROW_EDGE_COLOR = (0.640, 0.700, 0.820)
 BROW_ALPHA = 0.92
 BROW_BOX = (-11.5, -5.5, 11.5, 9.0)
-BROW_SOFT = 0.22
-# Blush: a soft pink oval on each cheek, below the outer half of the eye.
-BLUSH_OFFSET = (9.0, -24.0)
-BLUSH_EXTENT = DECAL_EXTENT
-BLUSH_TEXTURE = (512, 256)
-BLUSH_RADII = (10.5, 5.8)
+BROW_SOFT = 0.30
+# Blush (with the brows): a soft pink oval on each cheek, under the eye's
+# outer corner (second review: below the outer half of the iris it sat on the
+# front of the face, on the snout seen in profile), painted into the eyes' own texture under the eye (no decal
+# of its own: one edge less to cut it, and no triangles of its own): centre
+# from the eye's centre (a outwards, b up, mm), radii, colour, strength; it
+# fades out before the texture's border (BLUSH_BORDER mm inside it), and the
+# eyes' decal reaches over it (BLUSH_REACH radii).
+BLUSH_OFFSET = (14.0, -21.0)
+BLUSH_RADII = (11.5, 7.0)
 BLUSH_COLOR = (0.960, 0.600, 0.650)
-BLUSH_ALPHA = 0.42
-BLUSH_BOX = (-21.0, -11.5, 21.0, 11.5)
+BLUSH_ALPHA = 0.45
+BLUSH_BORDER = 3.0
+BLUSH_REACH = 1.3
+# The texture is laid flat in the eye's frame, and under the eye's outer
+# corner the cheek turns to the side: an oval painted flat came out as a long
+# streak round the cheek. So the oval is measured along the skin (the
+# distance over the surface from its centre, along a and along b), measured
+# once per build (measure_blush_surface: rays along the eye's facing, every
+# BLUSH_SURFACE_STEP pixels). None = flat (no skin measured).
+BLUSH_SURFACE = None
+BLUSH_SURFACE_STEP = 2
 # Off the skin (m): under the eyes' lift where the decals overlap.
 EXTRA_LIFT = 0.0003
+# Rings of the skin's cage faces round each decal's faces before the patch is
+# subdivided on its own (the variants' helpers used 2): the patch's border
+# does not follow the skin (a border keeps to the cage, up to 20 mm off the
+# coarse head), and the faces kept after the trim must lie well inside it,
+# or a decal floats off the cheek's side. More rings add no triangles: the
+# trim keeps the same faces.
+DECAL_RINGS = 4
+eyes.DECAL_RINGS = DECAL_RINGS
+# The decals keep the skin's faces that turn this far from the eye's facing
+# (its dot product with their normal; the helper's 0.2 cut the blush on the
+# cheek, where the skin turns to the side, in a straight edge).
+DECAL_MIN_FACING = 0.0
+eyes.DECAL_MIN_FACING = DECAL_MIN_FACING
+# Renders only: how far (m) a decal's point may move to reach the finer render
+# skin (it is 1-2 mm at most). Unlimited, a point on the cheek could snap out
+# onto the cheek tuft's surface (slivers and streaks of paint in the pictures).
+RENDER_PROJECT_LIMIT = 0.004
+# Renders only: the decals' own subdivision before they are laid on the render
+# skin (the variants' helpers used 1): a long flat face sags under the curved
+# skin by more than the lift (the skin shows through it in thin wedges).
+RENDER_DECAL_LEVELS = 3
+
+
+def render_settings(decal, lift):
+    wrap = decal.modifiers["RenderOnSkin"]
+    wrap.offset = lift
+    wrap.project_limit = RENDER_PROJECT_LIMIT
+    decal.modifiers["RenderSubdivision"].render_levels = RENDER_DECAL_LEVELS
 
 
 # ------------------------------------------------------------------- design
@@ -465,7 +549,8 @@ def iris_paint(iris_a, a, b, screen):
     colour = mix(colour, STREAK_DARK, dark * band * STREAK_DARK_SHARE)
     glow = 1.0 - smooth(0.0, 1.0, numpy.hypot(qx / LOW_GLOW_SIZE[0], (qy - LOW_GLOW_AT) / LOW_GLOW_SIZE[1]))
     colour = mix(colour, LOW_GLOW, glow ** 1.5 * LOW_GLOW_SHARE)
-    colour = mix(colour, IRIS_EDGE_COLOR, smooth(IRIS_EDGE[0], 1.0, edge) * IRIS_EDGE[1])
+    edge_share = IRIS_EDGE_LOW + (1.0 - IRIS_EDGE_LOW) * smooth(IRIS_EDGE_LOW_SPAN[0], IRIS_EDGE_LOW_SPAN[1], qy)
+    colour = mix(colour, IRIS_EDGE_COLOR, smooth(IRIS_EDGE[0], 1.0, edge) * IRIS_EDGE[1] * edge_share)
     pupil = 1.0 - smooth(0.62, 1.08, radius)
     colour = mix(colour, PUPIL, pupil * 0.95)
     shine = numpy.zeros(a.shape)
@@ -503,18 +588,23 @@ def paint_eye(iris_a, fields, a, b, screen):
     colour = mix(white, iris, iris_cover)
     colour = mix(colour, LINER, liner)
     alpha = numpy.maximum(inside, liner)
-    lit = 1.0 - (1.0 - IRIS_LIT) * iris_cover * (1.0 - shine) * (1.0 - liner)
+    lit = 1.0 - (1.0 - IRIS_LIT) * iris_cover * (1.0 - shine) * (1.0 - liner) * (1.0 - LOW_GLOW_LIT * low_glow)
     base = colour * lit[..., None]
     weight = (iris_cover * (1.0 - pupil) * (1.0 - shine) * (1.0 + LOW_GLOW_EMISSION * low_glow)
               + shine * HIGHLIGHT_GLOW) * inside * (1.0 - liner)
     glow = colour * weight[..., None]
+    # The mask is 8-bit: a channel over 1 would clip, and the cyan of the lower
+    # glow (0.38, 0.93, 1.0) x 2.8 would clip to white (it bloomed white).
+    # Scale each pixel by its brightest channel instead: the hue stays.
+    glow = glow / numpy.maximum(1.0, glow.max(axis=-1))[..., None]
     plain = numpy.dstack([colour, alpha]).astype(numpy.float32)
     return numpy.dstack([base, alpha]).astype(numpy.float32), glow.astype(numpy.float32), plain
 
 
-def paint(iris_a):
+def paint(iris_a, blush=False):
     """Both eyes (her right eye in the left half): colour RGBA at TEXTURE,
-    glow RGB at GLOW_TEXTURE, and the plain paint for the preview."""
+    glow RGB at GLOW_TEXTURE, and the plain paint for the preview; with the
+    blush under them if asked."""
     a, b = pixel_mm(TEXTURE)
     dense, profile, flick = shapes()
     distance, share = eyes.outline_field(dense, a, b)
@@ -526,6 +616,8 @@ def paint(iris_a):
     fields = (distance, w_in, w_out, flick_distance)
     # her right eye: +a (outwards) is the viewer's left
     halves = [paint_eye(iris_a, fields, a, b, screen) for screen in (-1.0, 1.0)]
+    if blush:
+        halves = [(with_blush(h[0], a, b), h[1], with_blush(h[2], a, b)) for h in halves]
     colour = numpy.concatenate([h[0] for h in halves], axis=1)
     glow = numpy.concatenate([h[1] for h in halves], axis=1)
     plain = numpy.concatenate([h[2] for h in halves], axis=1)
@@ -551,14 +643,83 @@ def paint_brows():
     return numpy.concatenate([half, half], axis=1)
 
 
-def paint_blush():
-    a, b = pixel_mm(BLUSH_TEXTURE, BLUSH_EXTENT)
-    oval = numpy.hypot(a / BLUSH_RADII[0], b / BLUSH_RADII[1])
-    cover = numpy.exp(-2.2 * oval ** 2) * (1.0 - eyes.smoothstep(1.6, 2.0, oval)) * BLUSH_ALPHA
-    colour = numpy.zeros(a.shape + (3,), dtype=numpy.float32)
-    colour[:] = BLUSH_COLOR
-    half = numpy.dstack([colour, cover]).astype(numpy.float32)
-    return numpy.concatenate([half, half], axis=1)
+def measure_blush_surface(frames, head_tree):
+    """The distance over the skin from the blush's centre, along a and along
+    b (mm), on one eye's square (her left eye; the right is its mirror)."""
+    global BLUSH_SURFACE
+    a, b = pixel_mm(TEXTURE)
+    step = BLUSH_SURFACE_STEP
+    coarse_a, coarse_b = a[::step, ::step], b[::step, ::step]
+    centre, across, up, facing = frames.side(False)
+    depth = numpy.zeros(coarse_a.shape)
+    for (row, column), value in numpy.ndenumerate(coarse_a):
+        origin = centre + across * (value / 1000.0) + up * (coarse_b[row, column] / 1000.0) + facing * 0.05
+        hit = head_tree.ray_cast(origin, -facing, 0.2)
+        depth[row, column] = (hit[0] - centre).dot(facing) * 1000.0 if hit[0] is not None else numpy.nan
+    # past the head's edge: the last depth along the row (no slope there)
+    for row in depth:
+        good = numpy.flatnonzero(~numpy.isnan(row))
+        if len(good):
+            row[:] = numpy.interp(numpy.arange(len(row)), good, row[good])
+    depth = numpy.nan_to_num(depth)
+    da = coarse_a[0, 1] - coarse_a[0, 0]
+    db = coarse_b[1, 0] - coarse_b[0, 0]
+    along_a = numpy.sqrt(1.0 + numpy.gradient(depth, da, axis=1) ** 2) * da
+    along_b = numpy.sqrt(1.0 + numpy.gradient(depth, db, axis=0) ** 2) * db
+    u = numpy.cumsum(along_a, axis=1)
+    v = numpy.cumsum(along_b, axis=0)
+    column = int(numpy.argmin(numpy.abs(coarse_a[0] - BLUSH_OFFSET[0])))
+    row = int(numpy.argmin(numpy.abs(coarse_b[:, 0] - BLUSH_OFFSET[1])))
+    u = u - u[:, column:column + 1]
+    v = v - v[row:row + 1, :]
+    u = numpy.repeat(numpy.repeat(u, step, axis=0), step, axis=1)[:a.shape[0], :a.shape[1]]
+    v = numpy.repeat(numpy.repeat(v, step, axis=0), step, axis=1)[:a.shape[0], :a.shape[1]]
+    BLUSH_SURFACE = (u, v)
+
+
+def blush_oval(a, b):
+    """How far out on the blush's oval (1 = its radii), over the skin if it
+    was measured."""
+    if BLUSH_SURFACE is not None and BLUSH_SURFACE[0].shape == a.shape:
+        du, dv = BLUSH_SURFACE
+    else:
+        du, dv = a - BLUSH_OFFSET[0], b - BLUSH_OFFSET[1]
+    return numpy.hypot(du / BLUSH_RADII[0], dv / BLUSH_RADII[1])
+
+
+def blush_cover(a, b):
+    """The blush's strength over one eye's square (a outwards, b up, mm)."""
+    smooth = eyes.smoothstep
+    oval = blush_oval(a, b)
+    half = DECAL_EXTENT * 500.0
+    border = ((1.0 - smooth(half - BLUSH_BORDER, half, numpy.abs(a)))
+              * (1.0 - smooth(half - BLUSH_BORDER, half, numpy.abs(b))))
+    return numpy.exp(-2.2 * oval ** 2) * (1.0 - smooth(1.6, 2.0, oval)) * border * BLUSH_ALPHA
+
+
+def with_blush(colour, a, b):
+    """One eye's colour RGBA (straight alpha) over the blush."""
+    cover = blush_cover(a, b)
+    alpha = colour[..., 3]
+    total = alpha + cover * (1.0 - alpha)
+    rgb = (colour[..., :3] * alpha[..., None]
+           + numpy.asarray(BLUSH_COLOR, dtype=numpy.float32) * (cover * (1.0 - alpha))[..., None])
+    rgb = rgb / numpy.maximum(total, 1e-6)[..., None]
+    return numpy.dstack([rgb, total]).astype(numpy.float32)
+
+
+def eyes_box(flick, blush):
+    """The eyes' decal trim: the eye's painted part, and the blush's."""
+    (a0, b0), (a1, b1) = trim_box(flick)
+    if not blush:
+        return (a0, b0), (a1, b1)
+    margin = eyes.DECAL_TRIM_MARGIN
+    a, b = pixel_mm(TEXTURE)
+    inside = blush_oval(a, b) <= BLUSH_REACH
+    ba0, ba1 = a[inside].min() / 1000.0, a[inside].max() / 1000.0
+    bb0, bb1 = b[inside].min() / 1000.0, b[inside].max() / 1000.0
+    return ((min(a0, ba0 - margin), min(b0, bb0 - margin)),
+            (max(a1, ba1 + margin), max(b1, bb1 + margin)))
 
 
 def extra_box(box):
@@ -651,7 +812,7 @@ def extra_decal(name, image_name, pixels, offset, extent, box, rig, cube, head_t
     material = extra_material(name, image_name, pixels)
     decal = eyes.build_decal(name, cube, rig, frames, echo, material, extent, extra_box(box), DECAL_DEPTH)
     decal.modifiers["Lift"].strength = EXTRA_LIFT
-    decal.modifiers["RenderOnSkin"].offset = EXTRA_LIFT
+    render_settings(decal, EXTRA_LIFT)
     return decal
 
 
@@ -677,25 +838,30 @@ def build_face(brows):
     frame = scene.frame_current
     head_tree, frames, front, iris_a = measured(rig, cube)
     report(front, iris_a)
+    if brows:
+        measure_blush_surface(frames, head_tree)
     weights_of = face.skin_weights(cube)
-    eye_bottom, chin = eyes.face_landmarks(eye, head_tree, frames.middle_x())
-    mouth_z = eye_bottom - face.MOUTH_SHARE * (eye_bottom - chin)
+    mouth_z = MOUTH_Z
 
     parts = {}
     mouth = eyes.build_mouth(eyes.MOUTH, frames.middle_x(), mouth_z, head_tree, echo, rig, weights_of)
     mouth.name = MOUTH_NAME
     mouth.data.name = MOUTH_NAME
     mouth.data.materials[0].name = MOUTH_NAME
+    # Blender adds every shape key at 1.0 and the export carries the values
+    # as the mesh's default weights (Godot shows them): the neutral smile
+    # alone, the expressions off.
+    for key in mouth.data.shape_keys.key_blocks[1:]:
+        key.value = 0.0
     parts[MOUTH_NAME] = mouth
-    colour, glow, _plain = paint(iris_a)
+    colour, glow, _plain = paint(iris_a, brows)
     material = eye_material(colour, glow)
     _dense, _profile, flick = shapes()
     parts[EYES_NAME] = eyes.build_decal(EYES_NAME, cube, rig, frames, echo, material, DECAL_EXTENT,
-                                        trim_box(flick), DECAL_DEPTH)
+                                        eyes_box(flick, brows), DECAL_DEPTH)
+    render_settings(parts[EYES_NAME], eyes.DECAL_OFFSET)
     if brows:
         parts[BROWS_NAME] = extra_decal(BROWS_NAME, BROWS_IMAGE, paint_brows(), BROW_OFFSET, BROW_EXTENT, BROW_BOX,
-                                        rig, cube, head_tree, echo)
-        parts[BLUSH_NAME] = extra_decal(BLUSH_NAME, BLUSH_IMAGE, paint_blush(), BLUSH_OFFSET, BLUSH_EXTENT, BLUSH_BOX,
                                         rig, cube, head_tree, echo)
 
     # The old Eye: kept, never exported.
@@ -874,7 +1040,8 @@ def fingerprint(include_face):
                                                         collection.hide_render])
     scene = bpy.context.scene
     properties = sorted((key, repr(scene[key])) for key in scene.keys()
-                        if key not in (PASS_PROPERTY, FINGERPRINT_PROPERTY) and not key.startswith("_"))
+                        if key not in (PASS_PROPERTY, FINGERPRINT_PROPERTY, "echo_sculpt_fingerprint")
+                        and not key.startswith("_"))
     out["scene"] = _digest([scene.frame_start, scene.frame_end, scene.render.fps, properties])
     return out
 
@@ -985,8 +1152,10 @@ def measure_only():
 
 
 # ------------------------------------------------------------------ pictures
-def paint_previews(folder, iris_a, tag):
-    _colour, glow, plain = paint(iris_a)
+def paint_previews(folder, iris_a, tag, blush=None):
+    if blush is None:  # the applied face: the blush comes with the brows
+        blush = bpy.data.objects.get(BROWS_NAME) is not None
+    _colour, glow, plain = paint(iris_a, blush)
     out = [eyes.paint_preview(folder, tag, plain)]
     glow_preview = numpy.dstack([glow[::-1], numpy.ones(glow.shape[:2], dtype=numpy.float32)])
     path = os.path.join(folder, "%s_eye_glow.jpg" % tag)
@@ -1014,8 +1183,9 @@ def posed_frames():
     rig = bpy.data.objects.get("EchoRig")
     cube = bpy.data.objects.get("Cube")
     action = face.rig_to_rest(rig)
-    _tree, frames, front, iris_a = measured(rig, cube)
+    tree, frames, front, iris_a = measured(rig, cube)
     report(front, iris_a)
+    measure_blush_surface(frames, tree)
     rig.animation_data.action = action
     bpy.context.scene.frame_set(eyes.FRAME)
     bpy.context.view_layer.update()
@@ -1029,17 +1199,8 @@ def versions(folder, before, reference):
     studio = None
     results = {}
     for tag, label, brows in VERSIONS:
-        if brows:
-            rig = bpy.data.objects.get("EchoRig")
-            cube = bpy.data.objects.get("Cube")
-            echo = bpy.data.collections.get(COLLECTION)
-            action = face.rig_to_rest(rig)
-            head_tree = face.surface_tree(cube)
-            extra_decal(BROWS_NAME, BROWS_IMAGE, paint_brows(), BROW_OFFSET, BROW_EXTENT, BROW_BOX, rig, cube, head_tree, echo)
-            extra_decal(BLUSH_NAME, BLUSH_IMAGE, paint_blush(), BLUSH_OFFSET, BLUSH_EXTENT, BLUSH_BOX, rig, cube, head_tree, echo)
-            rig.animation_data.action = action
-        else:
-            build_face(False)
+        open_backup()
+        build_face(brows)
         frames, iris_a = posed_frames()
         if studio is None:
             studio = face.Studio()
@@ -1095,6 +1256,57 @@ def compare(studio, results, before, reference):
     side_by_side(studio, os.path.join(ROOT, REFERENCE_FACE_COMPARE), panels)
 
 
+def head_view(rig, cube, target, direction):
+    """A rest-pose aim point and direction carried with the head bone."""
+    bone = rig.pose.bones["Head"]
+    now = rig.matrix_world @ bone.matrix
+    rest = rig.matrix_world @ bone.bone.matrix_local
+    point = Vector((cube.matrix_world.translation.x + target[0], target[1], target[2]))
+    turn = now.to_3x3() @ rest.to_3x3().inverted()
+    return now @ (rest.inverted() @ point), turn @ Vector(direction)
+
+
+def neck_pictures(studio, folder):
+    """The chin and the neck in the Idle and the Swim (side, from below)."""
+    rig = bpy.data.objects.get("EchoRig")
+    cube = bpy.data.objects.get("Cube")
+    scene = bpy.context.scene
+    action, frame = rig.animation_data.action, scene.frame_current
+    studio.mode(False, rig.matrix_world)
+    files = []
+    for name, number in NECK_POSES:
+        if bpy.data.actions.get(name) is None:
+            continue
+        rig.animation_data.action = bpy.data.actions[name]
+        scene.frame_set(number)
+        bpy.context.view_layer.update()
+        for view, direction in NECK_VIEWS.items():
+            target, turned = head_view(rig, cube, NECK_TARGET, direction)
+            path = os.path.join(folder, "final_neck_%s%d_%s.jpg" % (name.lower(), number, view))
+            studio.shoot(path, target, turned, NECK_SCALE, NECK_SIZE)
+            files.append(path)
+    rig.animation_data.action = action
+    scene.frame_set(frame)
+    return files
+
+
+def profile_pictures(studio, folder):
+    """Both profiles in the rest pose: (her left side, her right side)."""
+    rig = bpy.data.objects.get("EchoRig")
+    cube = bpy.data.objects.get("Cube")
+    action = face.rig_to_rest(rig)
+    studio.mode(False, rig.matrix_world)
+    target = Vector((cube.matrix_world.translation.x + PROFILE_TARGET[0], PROFILE_TARGET[1], PROFILE_TARGET[2]))
+    files = []
+    for side, direction in (("left", Vector((1.0, 0.0, 0.0))), ("right", Vector((-1.0, 0.0, 0.0)))):
+        path = os.path.join(folder, "final_profile_%s.jpg" % side)
+        studio.shoot(path, target, direction, PROFILE_SCALE, PROFILE_SIZE)
+        files.append(path)
+    rig.animation_data.action = action
+    bpy.context.scene.frame_set(eyes.FRAME)
+    return files
+
+
 def pictures(folder, before, reference):
     """The applied model's pictures (saves nothing)."""
     rig = bpy.data.objects.get("EchoRig")
@@ -1106,6 +1318,16 @@ def pictures(folder, before, reference):
     files = render_set(studio, folder, "final", frames)
     for path in paint_previews(folder, iris_a, "final"):
         print("  %s" % path)
+    for path in neck_pictures(studio, folder):
+        print("  %s" % path)
+    profiles = profile_pictures(studio, folder)
+    profile_reference = os.path.join(ROOT, PROFILE_REFERENCE)
+    if os.path.exists(profile_reference):
+        tall = PROFILE_SIZE[1]
+        side_by_side(studio, os.path.join(ROOT, REFERENCE_PROFILE_COMPARE),
+                     (("reference (proportions only)", face.fit(read_reference(profile_reference), tall)[..., :4]),
+                      ("left profile", eyes.tile_of(profiles[0], tall)),
+                      ("right profile", eyes.tile_of(profiles[1], tall))))
     if before:
         side_by_side(studio, os.path.join(folder, "before_after_eye.jpg"),
                      (("before", eyes.tile_of(before, eyes.CLOSE_SIZE[1])),
@@ -1118,6 +1340,11 @@ def pictures(folder, before, reference):
             panels.append(("before", eyes.tile_of(before, tall)))
         panels.append(("now", eyes.tile_of(files["close"], tall)))
         side_by_side(studio, os.path.join(ROOT, REFERENCE_COMPARE), panels)
+        tall = eyes.FACE_SIZE
+        side_by_side(studio, os.path.join(ROOT, REFERENCE_FACE_COMPARE),
+                     (("reference (proportions / style only)", face.fit(read_reference(reference), tall)[..., :4]),
+                      ("now, front", eyes.tile_of(files["face_front"], tall)),
+                      ("now, 3/4", eyes.tile_of(files["face_34"], tall))))
     print("FACE: pictures done, nothing saved")
 
 
@@ -1176,7 +1403,7 @@ def main():
         folder = project_path(option("--paint"))
         os.makedirs(folder, exist_ok=True)
         iris_a = measure_only()
-        for path in paint_previews(folder, iris_a, "eyes"):
+        for path in paint_previews(folder, iris_a, "eyes", "--brows" in arguments):
             print("  %s" % path)
     elif "--versions" in arguments:
         versions(project_path(option("--versions")), before, reference)

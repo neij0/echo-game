@@ -96,8 +96,9 @@ func _run() -> void:
 ## no shadow); the eye texture is 1024 x 512, VRAM-compressed, transparent
 ## round the eye, teal / cyan in the iris with white at the corners; the glow
 ## mask makes the iris glow and leaves the pupil, liner and white dark; the
-## mouth has its three expression shape keys over the neutral smile, and the
-## old Eye is gone.
+## mouth has its three expression shape keys over the neutral smile, all off;
+## the brows wear the face shader too; the blush is painted into the eye
+## texture under the eye; and the old Eye is gone.
 func _check_final_echo_face() -> void:
 	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
 	add_child(model)
@@ -138,6 +139,11 @@ func _check_final_echo_face() -> void:
 				"final Echo: the eye texture is transparent round the eye and teal / cyan in the iris (%s)" % iris)
 			_check(white.a > 0.9 and minf(white.r, minf(white.g, white.b)) > 0.7,
 				"final Echo: the white shows at the outer corner (%s)" % white)
+			var blush: Color = _eye_pixel(image, 14.0, -21.0)
+			var below: Color = _eye_pixel(image, 14.0, -29.5)
+			_check(blush.a > 0.2 and blush.r > blush.b and blush.r > blush.g and below.a < 0.05,
+				"final Echo: the blush is one soft patch under the eye, gone before the texture's edge (%s, %s)"
+				% [blush, below])
 			var mask_texture: Texture2D = material.get_shader_parameter("glow_texture")
 			_check(bool(material.get_shader_parameter("use_glow_mask")) and mask_texture != null,
 				"final Echo: the eyes have their glow mask")
@@ -147,7 +153,7 @@ func _check_final_echo_face() -> void:
 					mask.decompress()
 				var lit: Color = _eye_pixel(mask, 0.0, -8.0)
 				var dark: Array[float] = [_eye_pixel(mask, 0.0, 0.4).get_luminance(),
-					_eye_pixel(mask, 16.0, -1.0).get_luminance(), _eye_pixel(mask, -1.6, 13.0).get_luminance()]
+					_eye_pixel(mask, 16.0, -1.0).get_luminance(), _eye_pixel(mask, -1.6, 18.5).get_luminance()]
 				_check(lit.g > 0.25 and lit.b > 0.25 and lit.r < lit.g and dark.max() < 0.06,
 					"final Echo: the glow mask lights the iris (%s) and leaves the pupil, white and liner dark (%s)"
 					% [lit, dark])
@@ -165,6 +171,26 @@ func _check_final_echo_face() -> void:
 			"final Echo: the mouth wears the face shader: no rim, no outline pass, no shadow")
 	_check(mouth != null and keys == PackedStringArray(["smile", "open", "sad"]),
 		"final Echo: the mouth has its shape keys over the neutral smile (%s)" % ", ".join(keys))
+	if mouth != null:
+		var values := PackedFloat32Array()
+		for index: int in keys.size():
+			values.append(mouth.get_blend_shape_value(index))
+		_check(values.size() == 3 and values[0] == 0.0 and values[1] == 0.0 and values[2] == 0.0,
+			"final Echo: the mouth shows the neutral smile alone (expressions off: %s)" % values)
+	var brows: MeshInstance3D = parts.get("Brows")
+	var brow_material: ShaderMaterial = null
+	if brows != null:
+		brow_material = brows.get_surface_override_material(0) as ShaderMaterial
+	_check(brow_material != null and brow_material.shader == CharacterModel.FACE_SHADER
+		and bool(brow_material.get_shader_parameter("use_paint"))
+		and brow_material.get_shader_parameter("rim_energy") == null and brow_material.next_pass == null
+		and brows.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"final Echo: the brows wear the face shader with their texture: no rim, no outline pass, no shadow")
+	if brow_material != null:
+		var brow_image: Image = (brow_material.get_shader_parameter("paint_texture") as Texture2D).get_image()
+		_check(brow_image.get_width() == 512 and brow_image.get_height() == 256 and brow_image.is_compressed(),
+			"final Echo: the brow texture is 512 x 256, VRAM-compressed (%d x %d)"
+			% [brow_image.get_width(), brow_image.get_height()])
 	model.free()
 
 

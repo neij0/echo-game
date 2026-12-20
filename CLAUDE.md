@@ -271,7 +271,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
   hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
   the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops; her
-  face: one painted eye mesh, eyes + mouth in the face shader (no depth writes, no rim), the glow
+  face: one painted eye mesh, eyes, brows + mouth in the face shader (no depth writes, no rim), the glow
   mask, the compressed 1024 x 512 texture with white corners, drawn after the body, the mouth's keys):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
@@ -397,8 +397,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   frames each, the game-camera head enlarged x8); the variants in `docs/echo_face/eyes/`;
   guide in `art/echo/README.md`. From the game camera an eye is a few pixels and the mouth
   is hidden: the face is for close-ups / cutscenes.
-  **Reference pass** (2026-12-20, pictures for a pick, not applied yet: the model and the
-  game still have the wide eyes above): the user asked for the face to **follow their
+  **Reference pass** (2026-12-20; its **Eyes+Brows** version is applied since 2026-12-21,
+  replacing the wide eyes above, see the sculpt pass below): the user asked for the face to **follow their
   reference closely and look premium in close-ups** (the wide eye read like a plain human
   eye). `apply_echo_face.py` now holds that design: a big rounded eye (32.8 x 37.8 mm seen
   from the front, inner corners 29 mm apart), a tall oval iris (80 % of the eye's width,
@@ -416,6 +416,40 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   with the backup's, the whole file with the fingerprint stored at the last apply,
   `echo_face_fingerprint`), printing what differs; `--force` overwrites after the warning,
   `--check` only reports, `--output <blend>` saves elsewhere.
+  **Sculpt pass + Eyes+Brows applied** (asked for on 2026-12-20, second review 2026-12-21).
+  `tools/blender/sculpt_echo_face.py` runs **before** `apply_echo_face.py` and is
+  re-runnable: it always starts from `art/echo/backup/echo_model_before_face_sculpt.blend`
+  (the model before it, never written again) and saves the base the face is built on
+  (`echo_model_before_eyes.blend`; guard + `--force` / `--output <blend>` like the face's).
+  Technical work on the user's cage: the neck column carried up the face and two short rows
+  under the nose (+4 cage faces a half), then one least-squares fit of the lower head's cage
+  to a target = the old skin pushed by soft `BRUSHES` (a tiny soft nose bump, the dip where
+  the mouth sits, a small round chin, soft cheeks, the jaw's underside sloping into the
+  neck) and smoothed by `RELAX` (the neck rising into the head in one soft fillet, all round
+  to the nape; the jaw's outer edge relaxed from below); the parts seated on the head
+  (`SEATED`) weigh more in the fit and stay on the skin; Head / Neck weights blend over the
+  throat. Everything above the jaw stays within ~1.4 mm of the old skin (a ring across the
+  head was tried and left off: it narrowed the head, `HEAD_RING_TRIED`). The skin renders at
+  subdivision level 3 (close-ups); the game mesh stays level 1. Order: sculpt ->
+  `apply_echo_face.py -- --brows` (`--force` once: its guard sees the new skin) ->
+  `export_to_godot.py`. Applied face (Eyes+Brows): eye 33.0 x 37.6 mm seen from the front,
+  inner corners 28.2 mm apart; `Brows` decal (`echo_EchoBrows.png`, 512 x 256, in
+  `face_meshes` with "Eyes" and "Mouth", the face shader); the **blush** is painted into the
+  eye texture on the cheek under each eye's outer corner (`BLUSH_OFFSET` (14, -21) mm), its
+  oval measured over the skin (`BLUSH_SURFACE`, rays: round on the turned cheek, not
+  stretched) and the decal keeps the cheek faces that turn away (`DECAL_MIN_FACING` 0), so it
+  sits on the cheek in front, 3/4 and profile; the glow mask is normalised per pixel (the
+  lower iris glows cyan, never clipped to white); every mouth key but `neutral` is 0.
+  **Smooth normals** (`export_to_godot.py` `SMOOTH_NORMALS`): the level-1 game mesh of the
+  skin and the decals on it get the normals of the level-3 surface (a temporary copy + a
+  Data Transfer modifier at export), so the coarse head shows no facets in Godot at no
+  triangle cost (the silhouette stays level 1). 15,912 / 16,000 triangles. Pictures:
+  `docs/echo_face/final/` (+ `final_profile_left|right.jpg`, `final_neck_<pose>_<side|below>`
+  in Idle 1 / 40 and Swim 10 / 30), `docs/echo_face/final/godot/` (+ `face_close_soft_*`:
+  the studio light at `face_soft_light` with the FaceLight off), and in `docs/ref/` only
+  `echo_profile_vs_reference.jpg` beside the user's `echo_profile_ref.png`. In the right
+  profile the review studio's high key light leaves the underside of the head (a downward
+  slope, no groove) dark; the left profile is lit by the fill.
   **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of

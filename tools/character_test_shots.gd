@@ -86,6 +86,9 @@ extends Node
 @export var face_crop: Vector2i = Vector2i(900, 640)
 @export var face_game_crop: Vector2i = Vector2i(64, 48)
 @export var face_zoom: int = 8
+## The soft light of the face close-ups: the studio light's ambient and sun
+## energy (its own values turn her white skin and the glowing iris white).
+@export var face_soft_light: Vector2 = Vector2(0.3, 0.6)
 ## Pictures in a row per state and the frames between two.
 @export var face_frames: int = 4
 @export var face_frame_gap: int = 7
@@ -210,7 +213,8 @@ func _face_pictures() -> void:
 	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
 	test.set_final_scale(test.final_scale_index)
 	test.set_close_view(true, face_view)
-	# front, 3/4, and from behind (the eyes and the mouth must not show through)
+	# front, 3/4, and from behind (the eyes, brows and mouth must not show
+	# through), in the game's darkness with her face light
 	var turns: Dictionary[String, Vector3] = {"front": -away, "34": (-away + right * 0.8).normalized(),
 		"back": away, "back34": (away + right * 0.8).normalized()}
 	for turn: String in turns:
@@ -221,6 +225,27 @@ func _face_pictures() -> void:
 		test.camera.set_process(false)
 		await _face_row("face_close_%s" % turn, face_crop, 1, -1, true)
 		test.camera.set_process(true)
+	# the same close-ups in soft light (the studio light), front and 3/4; her
+	# FaceLight is made for the darkness and blows her out in it (pictures only)
+	var studio_before := Vector2(test.studio_ambient, test.studio_sun)
+	test.studio_ambient = face_soft_light.x
+	test.studio_sun = face_soft_light.y
+	test.set_studio_light(true)
+	var face_light := test.echo.find_child("FaceLight", true, false) as Light3D
+	if face_light:
+		face_light.visible = false
+	for turn: String in ["front", "34"]:
+		_place_pair(start, right, away, 0.6)
+		test.echo.facing = turns[turn]
+		await _wait(settle_time)
+		test.camera.set_process(false)
+		await _face_row("face_close_soft_%s" % turn, face_crop, 1, -1, true)
+		test.camera.set_process(true)
+	test.set_studio_light(false)
+	if face_light:
+		face_light.visible = true
+	test.studio_ambient = studio_before.x
+	test.studio_sun = studio_before.y
 	test.set_close_view(false)
 	_place_pair(start, right, away)
 	test.echo.facing = -away
