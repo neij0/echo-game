@@ -25,6 +25,11 @@ extends Node
 ##   to bottom) from the game camera (close) and from a level side camera:
 ##   swim_1_start, swim_2_cruise, swim_3_dash, swim_4_stop, swim_5_turn,
 ##   swim_6_stop_again (_game / _side).
+## - "face": only the hand-made final Echo's face (face_...), in the game's
+##   darkness: close (front and 3/4), then from the
+##   game camera (the pair, and her head enlarged x face_zoom with no
+##   smoothing, so every pixel shows), standing still and swimming towards
+##   the camera; face_frames pictures in a row of each, to look for flicker.
 
 @export var test: CharacterTest
 @export var folder: String = ""
@@ -72,6 +77,19 @@ extends Node
 @export_range(0.1, 1.0) var jpg_quality: float = 0.92
 ## Only the swim strips of the hand-made final Echo.
 @export var swim_only: bool = false
+## Only the face pictures of the hand-made final Echo.
+@export var face_only: bool = false
+@export_group("Face")
+## The close view's height (units), the cut-out round her eyes (close), the
+## game camera's head cut-out and how much it is enlarged.
+@export var face_view: float = 0.45
+@export var face_crop: Vector2i = Vector2i(900, 640)
+@export var face_game_crop: Vector2i = Vector2i(64, 48)
+@export var face_zoom: int = 8
+## Pictures in a row per state and the frames between two.
+@export var face_frames: int = 4
+@export var face_frame_gap: int = 7
+@export_group("")
 @export_group("Swim strips")
 ## A tile every this many frames (run with --fixed-fps 60), tiles per row,
 ## the tile size in pixels, the game camera's view height (units), the side
@@ -110,6 +128,10 @@ func _run() -> void:
 	test._info.visible = false
 	test.set_creatures_frozen(true)
 	await _wait(0.5)
+	if face_only:
+		await _face_pictures()
+		get_tree().quit()
+		return
 	if swim_only:
 		await _swim_pictures()
 		get_tree().quit()
@@ -178,6 +200,75 @@ func _refine_pictures() -> void:
 			Input.action_release(action)
 			await _wait(0.6)
 	test.set_close_view(false)
+
+
+## The hand-made final Echo's face, close and from the game camera.
+func _face_pictures() -> void:
+	var start: Vector3 = test.echo.global_position
+	var right: Vector3 = _flat(test.camera.global_basis.x)
+	var away: Vector3 = _flat(-test.camera.global_basis.z)
+	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
+	test.set_final_scale(test.final_scale_index)
+	test.set_close_view(true, face_view)
+	for turn: String in ["front", "34"]:
+		_place_pair(start, right, away, 0.6)
+		test.echo.facing = (-away + right * (0.0 if turn == "front" else 0.8)).normalized()
+		await _wait(settle_time)
+		# The camera on her eyes (the shared camera would frame both players).
+		test.camera.set_process(false)
+		await _face_row("face_close_%s" % turn, face_crop, 1, -1, true)
+		test.camera.set_process(true)
+	test.set_close_view(false)
+	_place_pair(start, right, away)
+	test.echo.facing = -away
+	await _wait(settle_time)
+	await _save("face_game_pair", true)
+	await _face_row("face_game_still", face_game_crop, face_zoom)
+	_place_pair(start + away * refine_lead, right, away)
+	await _wait(0.4)
+	Input.action_press("p1_move_down")
+	await _wait(refine_move_time)
+	await _face_row("face_game_swimming", face_game_crop, face_zoom)
+	Input.action_release("p1_move_down")
+	await _wait(0.6)
+
+
+## face_frames pictures (face_frame_gap frames apart) of her head side by
+## side: the cut-out round it, enlarged by zoom with no smoothing. aim: the
+## camera is held on her eyes.
+func _face_row(file_name: String, crop: Vector2i, zoom: int, count: int = -1, aim: bool = false) -> void:
+	var tiles: Array[Image] = []
+	for index: int in (face_frames if count < 0 else count):
+		for _frame: int in (face_frame_gap if index > 0 else 1):
+			if aim:
+				test.camera.global_position = _eyes_point() + test.camera.global_basis.z * test.camera.distance
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var image: Image = get_viewport().get_texture().get_image()
+		var head: Vector3 = _eyes_point()
+		var scale: Vector2 = Vector2(image.get_size()) / get_viewport().get_visible_rect().size
+		var at: Vector2i = Vector2i(test.camera.unproject_position(head) * scale) - crop / 2
+		at = at.clamp(Vector2i.ZERO, image.get_size() - crop)
+		var tile: Image = _to_srgb(image.get_region(Rect2i(at, crop)))
+		if zoom > 1:
+			tile.resize(crop.x * zoom, crop.y * zoom, Image.INTERPOLATE_NEAREST)
+		tiles.append(tile)
+	var size: Vector2i = tiles[0].get_size()
+	var row: Image = Image.create(size.x * tiles.size() + 8 * (tiles.size() - 1), size.y, false, Image.FORMAT_RGB8)
+	row.fill(Color(0.3, 0.3, 0.32))
+	for index: int in tiles.size():
+		row.blit_rect(tiles[index], Rect2i(Vector2i.ZERO, size), Vector2i(index * (size.x + 8), 0))
+	row.save_jpg(folder.path_join(file_name + ".jpg"), jpg_quality)
+	print("saved ", file_name)
+
+
+## Between her two eye bones (world), as drawn this frame.
+func _eyes_point() -> Vector3:
+	var skeleton: Skeleton3D = test.echo_final_model.get_skeleton()
+	var point := Vector3.ZERO
+	for bone: String in ["LeftEye", "RightEye"]:
+		point += skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+	return point * 0.5
 
 
 ## Dark, the pulse front and the afterglow (prefix_1_dark ...).

@@ -188,7 +188,7 @@ see is where it comes out of the face. That made the jagged top edge and the sma
 triangles near the temples, and it changes with the pose (the skin and the eye move a little
 apart: the outline at rest is not the outline on Idle frame 1). So the variants hide the Eye
 and draw each eye on a **decal**: the skin's own faces round the eye (from the body cage, with
-its bone weights, subdivided like the skin and trimmed to the eye), lifted 0.25 mm off the
+its bone weights, subdivided like the skin and trimmed to the eye), lifted 0.5 mm off the
 skin and bound to the rig like the skin, so it follows the face in every pose and expression.
 The outline is the texture's alpha: a smooth curve (`EYE_OUTLINE`, millimetres in the eye's
 own frame) fitted to B's visible eye (`--measure` draws it over your eye), without the notch
@@ -197,8 +197,38 @@ Triangles in the game: the decal 56 (your Eye had 64), the model 15,736 (budget 
 Also fixed: the body is mirrored about the skin object's own x = 0, which is world x = 0.0055
 (the rig's origin); the face options put the mouth at world x = 0, about 5 mm to her right.
 The variants centre it.
-Nothing is applied to `echo_model.blend` yet: after the pick, the chosen decal replaces the
-Eye in the model and its texture goes into the game's character shader.
+(The decal and B's mouth are applied to the model now: see the next section.)
+
+### The face, applied (2026-12-20)
+You picked **B+**, softened first: a rounder eye whose top edge is close to level (the inner
+top corner raised, no slant down towards the nose), the sharp outer corner turned into a
+smooth flick, a thin dark navy liner that is strongest at the outer top and fades out before
+the inner corner, and the iris in her colours: deep teal at the top, glowing bright cyan at
+the bottom, the soft low glow in cyan (streaks, dark pupil and both highlights kept). Every
+number is in `make_echo_eye_variants.py` (`EYE_OUTLINE`, the colours, `VARIANTS["Bplus"]`).
+```
+blender --background art/echo/echo_model.blend --python tools/blender/apply_echo_face.py
+... -- --pictures docs/echo_face/final   (renders only, saves nothing)
+```
+`apply_echo_face.py` runs once (it refuses a file that has scene property
+`echo_face_pass`) and saves `backup/echo_model_before_eyes.blend` first. It adds to the
+"Echo" collection:
+- **Eyes**: both eyes as one object with one material (`Eyes`) and one packed texture
+  (`EchoEyes`, 2048 x 1024, her right eye in the left half; the alpha is the outline). Its
+  modifiers: Armature (like the skin), `Lift` (0.5 mm along the normals: the game and the
+  viewport), and for renders only `RenderSubdivision` + `RenderOnSkin` (it lays the decal
+  onto the finer render skin). Material: the paint x 0.3 as the colour, the paint x 0.9 as
+  the glow, alpha blended.
+- **Mouth**: B's mouth, centred, shape keys `neutral` (the gentle smile) / `smile` / `open`
+  / `sad`, material `Mouth`.
+The old `Eye` moved to the excluded collection "Echo sources (not exported)". Triangles:
+15,736 (budget 16,000). In Godot the eyes use the shared character shader with the texture
+(`CharacterModel.face_meshes`: no rim, no outline through rock, drawn after the body and
+pulled 1.5 mm towards the camera so they never flicker against the skin; their glow is
+`glow_meshes` "Eyes" in `echo_final.tscn`). Pictures: `docs/echo_face/final/` (front, 3/4,
+the four expressions, `before_after_eye.jpg`) and `docs/echo_face/final/godot/` (close and
+from the game camera, four frames each: `tools/character_test.tscn -- pictures <folder>
+face`).
 
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the

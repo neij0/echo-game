@@ -15,7 +15,10 @@ extends Node3D
 ## darts with a dash, plays the Stop when she lets go and hands over to the
 ## idle on its end, swings round one side on a reversal and banks, and no
 ## watched bone ever pops (a frame whose acceleration spikes against the
-## frames around it) through the whole run.
+## frames around it) through the whole run. Her face: the painted eyes (one
+## mesh, one material, the eye texture in the shared shader, blended, drawn
+## after the body and pulled towards the camera) and the mouth with its shape
+## keys.
 ## "-- log" prints how far every chain's end moves (and the swim run's
 ## largest acceleration per phase).
 
@@ -79,10 +82,57 @@ func _run() -> void:
 		heads["guardian"] = await _check_character("guardian", variant, CharacterTest.GUARDIAN_BLOCKOUT, 4.6)
 	_check(heads["guardian"] > heads["echo"] * 1.5, "the Guardian stands at least 1.5x as tall as the Echo (%.2f vs %.2f)" % [
 		heads["guardian"], heads["echo"]])
+	await _check_final_echo_face()
 	await _check_final_echo_idle()
 	await _check_final_echo_swim()
 	print("CHARACTER TEST: %d checks, %d failed" % [_checks, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## The hand-made final Echo's face (tools/blender/apply_echo_face.py): the
+## eyes are one mesh with one painted material in the shared shader (no rim,
+## no outline pass, drawn after the body, pulled towards the camera, casting
+## no shadow), the mouth has its three expression shape keys over the neutral
+## smile, and the old Eye is gone.
+func _check_final_echo_face() -> void:
+	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
+	add_child(model)
+	await get_tree().process_frame
+	var parts: Dictionary[String, MeshInstance3D] = {}
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		parts[String(node.name)] = node as MeshInstance3D
+	_check(not parts.has("Eye"), "final Echo: the old Eye mesh is not exported")
+	var eyes: MeshInstance3D = parts.get("Eyes")
+	_check(eyes != null and eyes.mesh.get_surface_count() == 1, "final Echo: both eyes are one mesh with one material")
+	if eyes != null:
+		var material := eyes.get_surface_override_material(0) as ShaderMaterial
+		var painted: bool = material != null and material.shader == CharacterModel.BODY_SHADER \
+			and bool(material.get_shader_parameter("use_paint")) \
+			and material.get_shader_parameter("paint_texture") is Texture2D
+		_check(painted, "final Echo: the eyes wear the shared shader with the eye texture")
+		if painted:
+			_check(material.render_priority > 0 and float(material.get_shader_parameter("depth_bias")) > 0.0
+				and material.next_pass == null,
+				"final Echo: the eyes draw after the body, pulled towards the camera, no outline pass")
+			var glow: float = material.get_shader_parameter("glow_energy")
+			_check(glow > 0.0, "final Echo: the eyes glow (%.2f)" % glow)
+			var image: Image = (material.get_shader_parameter("paint_texture") as Texture2D).get_image()
+			if image.is_compressed():
+				image.decompress()
+			var corner: Color = image.get_pixel(0, 0)
+			var middle: Color = image.get_pixel(image.get_width() / 4, image.get_height() / 2 + image.get_height() / 8)
+			_check(corner.a < 0.05 and middle.a > 0.9 and middle.b >= middle.r and middle.g > middle.r,
+				"final Echo: the eye texture is transparent round the eye and teal / cyan inside (%s)" % middle)
+		_check(eyes.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "final Echo: the eyes cast no shadow")
+	var mouth: MeshInstance3D = parts.get("Mouth")
+	var keys := PackedStringArray()
+	if mouth != null:
+		var array_mesh := mouth.mesh as ArrayMesh
+		for index: int in array_mesh.get_blend_shape_count():
+			keys.append(String(array_mesh.get_blend_shape_name(index)))
+	_check(mouth != null and keys == PackedStringArray(["smile", "open", "sad"]),
+		"final Echo: the mouth has its shape keys over the neutral smile (%s)" % ", ".join(keys))
+	model.free()
 
 
 ## The hand-made final Echo's own animation (tools/blender/make_echo_idle.py):

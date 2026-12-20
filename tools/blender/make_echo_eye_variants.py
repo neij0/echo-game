@@ -22,9 +22,14 @@ the soft outer flick kept. Nothing else of the eye mesh can show anywhere.
 The paint follows the user's notes on the reference study (technique only:
 nothing of it is copied or traced): a bold dark upper outline that defines the
 shape, radial streaks in the iris coming from the pupil, a strong gradient
-(deep blue at the top, bright glowing cyan at the bottom), a dark pupil area,
+(deep at the top, bright glowing cyan at the bottom), a dark pupil area,
 two clear highlights (one big, one small, on the same side of both eyes) and a
 soft inner glow. No nose, no brows, no blush.
+The user picked B+ and asked for it softer (a rounder eye, the top edge near
+level, a smooth flick, a thin liner only at the outer top) and in her own
+colours (deep teal at the top, glowing cyan at the bottom): EYE_OUTLINE and
+the colours below are that version (EYE_OUTLINE_FIRST keeps the first
+outline), and apply_echo_face.py builds it into the model with this code.
 - "B+": Echo's own eye shape, no white: the whole eye is the painted iris,
   under the bold upper outline that runs out into the soft flick.
 - "B-anime": a white sclera round a smaller iris (cut by the upper lid), the
@@ -78,8 +83,11 @@ DECAL_EXTENT = 0.056
 # far (a outwards, b up; metres) to the middle of the eye that shows.
 EYE_CENTRE_SHIFT = (-0.013, 0.0)
 TEXTURE = (2048, 1024)
-# Lifted this far off the skin (Displace after the Subdivision).
-DECAL_OFFSET = 0.00025
+# Lifted this far off the skin (Displace along the normals). The decal is the
+# skin's faces at the game's subdivision (the skin's viewport level, what the
+# export applies), so in the game it lies parallel to the skin; in Blender the
+# skin renders one level finer, at most ~0.25 mm above those faces.
+DECAL_OFFSET = 0.0005
 # Cage faces taken round the eye: the faces over the square, then this many
 # rings more (so the Subdivision inside the square matches the skin's).
 DECAL_RINGS = 2
@@ -93,26 +101,37 @@ DECAL_DEPTH = 0.02
 # ----------------------------------------------------------------- the outline
 # Her left eye, (a, b) mm, a closed curve through these points (centripetal
 # Catmull-Rom), round from the flick tip over the top, down the inner side,
-# along the bottom and up the outer side. A point marked True is a corner
-# (the flick tip). Fitted to B's own visible eye (--measure), smoothed: the
-# notch and the second prong by the flick are gone, the flick stays soft.
+# along the bottom and up the outer side. A point marked True is a corner.
+# Started from B's own visible eye (--measure, EYE_OUTLINE_FIRST); after the
+# pick made rounder and kinder: the inner top corner raised so the top edge is
+# a gentle, nearly level curve, the flick a smooth rounded point (no corner).
 EYE_OUTLINE = (
-    (13.8, 22.6, True),
-    (6.0, 21.2, False),
-    (-1.5, 17.8, False),
-    (-7.6, 11.6, False),
-    (-11.8, 3.6, False),
-    (-13.9, -5.0, False),
-    (-14.0, -13.0, False),
-    (-12.2, -18.9, False),
-    (-7.0, -21.2, False),
-    (-0.8, -20.4, False),
-    (4.6, -16.6, False),
-    (9.0, -10.6, False),
-    (11.9, -2.6, False),
-    (13.0, 6.0, False),
-    (12.8, 13.0, False),
-    (12.6, 18.0, False),
+    (13.4, 21.2, False),
+    (8.4, 20.5, False),
+    (2.2, 20.6, False),
+    (-3.8, 19.7, False),
+    (-9.0, 16.8, False),
+    (-12.6, 11.2, False),
+    (-14.2, 3.6, False),
+    (-14.4, -5.0, False),
+    (-13.6, -12.6, False),
+    (-11.0, -18.6, False),
+    (-6.0, -21.2, False),
+    (0.0, -20.8, False),
+    (5.2, -17.6, False),
+    (9.4, -11.6, False),
+    (12.0, -3.6, False),
+    (12.9, 4.5, False),
+    (12.6, 11.4, False),
+    (12.1, 16.6, False),
+)
+# The first face-pick outline (B's own eye smoothed, the top sloping down to
+# the nose and a sharp corner at the flick), kept for the before / after.
+EYE_OUTLINE_FIRST = (
+    (13.8, 22.6, True), (6.0, 21.2, False), (-1.5, 17.8, False), (-7.6, 11.6, False),
+    (-11.8, 3.6, False), (-13.9, -5.0, False), (-14.0, -13.0, False), (-12.2, -18.9, False),
+    (-7.0, -21.2, False), (-0.8, -20.4, False), (4.6, -16.6, False), (9.0, -10.6, False),
+    (11.9, -2.6, False), (13.0, 6.0, False), (12.8, 13.0, False), (12.6, 18.0, False),
 )
 OUTLINE_SAMPLES = 900
 # Anti-aliasing width of every painted edge, mm (about a texture pixel).
@@ -121,17 +140,17 @@ EDGE_SOFT = 0.07
 # ------------------------------------------------------------------ the paint
 # sRGB colours.
 LINER = (0.030, 0.045, 0.110)
-IRIS_TOP = (0.015, 0.075, 0.270)
-IRIS_MID = (0.050, 0.360, 0.750)
-IRIS_BOTTOM = (0.100, 0.780, 0.950)
-STREAK_LIGHT = (0.600, 0.900, 1.000)
-STREAK_DARK = (0.020, 0.090, 0.280)
-PUPIL = (0.020, 0.050, 0.170)
-INNER_GLOW = (0.040, 0.220, 0.220)
-LOW_RIM = (0.050, 0.160, 0.380)
+IRIS_TOP = (0.000, 0.190, 0.270)
+IRIS_MID = (0.000, 0.480, 0.600)
+IRIS_BOTTOM = (0.200, 0.940, 1.000)
+STREAK_LIGHT = (0.550, 0.950, 1.000)
+STREAK_DARK = (0.000, 0.120, 0.180)
+PUPIL = (0.010, 0.055, 0.100)
+INNER_GLOW = (0.050, 0.280, 0.300)
+LOW_RIM = (0.000, 0.200, 0.300)
 SCLERA = (0.940, 0.970, 1.000)
 SCLERA_SHADE = (0.500, 0.620, 0.800)
-IRIS_RING = (0.030, 0.100, 0.300)
+IRIS_RING = (0.000, 0.130, 0.200)
 LOWER_LASH = (0.300, 0.400, 0.560)
 
 VARIANTS = {
@@ -143,13 +162,13 @@ VARIANTS = {
         "tip": None,
         # Upper outline: from this share of the way round the outline (0 = the
         # flick tip, going over the top to the inner corner) ...
-        "liner_span": (-0.06, 0.30),
+        "liner_span": (-0.03, 0.24),
         # ... its width inside / outside the edge, mm, at the middle of the
         # top (it tapers to nothing at the inner end, and stays full at the
         # flick, which it fills).
-        "liner_width": (2.3, 0.6),
+        "liner_width": (1.15, 0.35),
         # Lower rim (the rest of the outline): width inside, mm, and opacity.
-        "low_rim": (0.45, 0.75),
+        "low_rim": (0.40, 0.70),
         # The iris: centre (a, b) and radii mm; for B+ the iris is the whole
         # eye (its ellipse is only used for the gradient and the streaks).
         "iris_centre": (-0.6, 0.0),
@@ -197,17 +216,15 @@ INNER_GLOW_AT = -0.62
 INNER_GLOW_SIZE = 0.75
 HIGHLIGHT_SOFT = 0.18
 # The upper outline grows in over this share of its span (below the flick on
-# the outer side) and fades out from this share on (down the inner side).
+# the outer side) and thins from this share on, to nothing at the end of its
+# span (before the inner corner): strongest at the outer top.
 LINER_RAMP = 0.10
-LINER_FADE = 0.35
+LINER_FADE = 0.05
 
-# Material: lit share of the paint, glow of the iris (emission x the glow
-# map), the highlights' extra glow, the sclera's glow.
+# Material: lit share of the paint (its base colour) and its glow (emission =
+# the paint x EYE_GLOW): the liner is dark, so it neither glows nor lights up.
 EYE_LIT = 0.30
 EYE_GLOW = 0.9
-HIGHLIGHT_BOOST = 3.0
-SCLERA_GLOW = 0.35
-LINER_ROUGHNESS = 0.55
 EYE_ROUGHNESS = 0.55
 EYE_SPECULAR = 0.04
 
@@ -317,16 +334,25 @@ def catmull_rom(points, samples):
 def outline_polygon(variant):
     """The closed outline as a dense polygon (N, 2) in mm, starting at the
     flick tip and going over the top (counter-clockwise for her left eye)."""
-    points = [(a, b) for a, b, _corner in EYE_OUTLINE]
+    outline = variant.get("outline", EYE_OUTLINE)
+    points = [(a, b) for a, b, _corner in outline]
     if variant["tip"] is not None:
         points[0] = variant["tip"]
-    corners = [i for i, (_a, _b, corner) in enumerate(EYE_OUTLINE) if corner]
+    corners = [i for i, (_a, _b, corner) in enumerate(outline) if corner]
+    per = max(4, OUTLINE_SAMPLES // len(points))
+    if not corners:
+        # A smooth closed loop: each span uses its wrapped neighbours.
+        dense = []
+        count = len(points)
+        for i in range(count):
+            chain = [points[(i - 1) % count], points[i], points[(i + 1) % count], points[(i + 2) % count]]
+            dense.extend(catmull_rom(chain, per)[per:2 * per])
+        return numpy.asarray(dense, dtype=numpy.float64)
     # Split the loop at the corners into open chains.
     start = corners[0]
     loop = points[start:] + points[:start] + [points[start]]
     marks = [(i - start) % len(points) for i in corners] + [len(points)]
     dense = []
-    per = max(4, OUTLINE_SAMPLES // len(points))
     for c0, c1 in zip(marks, marks[1:]):
         chain = loop[c0:c1 + 1]
         dense.extend(catmull_rom(chain, per)[:-1])
@@ -433,13 +459,10 @@ def iris_paint(variant, a, b, screen):
 
 
 def paint_eye(variant, polygon_field, a, b, screen):
-    """One eye's square: colour RGBA (alpha = coverage) and the glow map
-    (R = glow share, G = highlight, B = how much the lit colour is dimmed to
-    EYE_LIT: the iris glows from inside, the sclera keeps its lit white)."""
+    """One eye's square: colour RGBA (alpha = coverage)."""
     distance, share = polygon_field
     inside = smoothstep(-EDGE_SOFT, EDGE_SOFT, distance)
     iris, shine, iris_edge = iris_paint(variant, a, b, screen)
-    glow = numpy.ones(a.shape)
     if variant["sclera"]:
         colour = numpy.zeros(a.shape + (3,), dtype=numpy.float32)
         colour[:] = SCLERA
@@ -456,11 +479,8 @@ def paint_eye(variant, polygon_field, a, b, screen):
         # The lid's shadow falls over the iris too.
         iris = mix(iris, numpy.asarray(IRIS_TOP) * 0.6, shade * 0.45 * (1.0 - shine))
         colour = mix(colour, iris, iris_cover)
-        glow = SCLERA_GLOW + (1.0 - SCLERA_GLOW) * iris_cover
-        dim = iris_cover
     else:
         colour = iris
-        dim = numpy.ones(a.shape)
     # The lower rim along the rest of the outline.
     span0, span1 = variant["liner_span"]
     share = numpy.where(share > 0.5, share - 1.0, share)  # before the tip = negative
@@ -488,89 +508,56 @@ def paint_eye(variant, polygon_field, a, b, screen):
         colour = mix(colour, LOWER_LASH, lash)
         inside = numpy.maximum(inside, lash)
     colour = mix(colour, LINER, liner)
-    shine = shine * (1.0 - liner)
-    glow = glow * (1.0 - liner) * inside
     alpha = numpy.maximum(inside, liner)
-    rgba = numpy.dstack([colour, alpha]).astype(numpy.float32)
-    dim = dim * (1.0 - liner)
-    maps = numpy.dstack([glow, shine, dim, numpy.ones(a.shape)]).astype(numpy.float32)
-    return rgba, maps
+    return numpy.dstack([colour, alpha]).astype(numpy.float32)
 
 
 def paint(variant):
-    """Both eyes: (colour RGBA, glow maps), her right eye in the left half."""
+    """Both eyes in one texture (RGBA), her right eye in the left half."""
     a, b = pixel_mm()
     field = outline_field(outline_polygon(variant), a, b)
-    halves = []
-    for screen in (-1.0, 1.0):  # her right eye: +a (outwards) is the viewer's left
-        halves.append(paint_eye(variant, field, a, b, screen))
-    colour = numpy.concatenate([halves[0][0], halves[1][0]], axis=1)
-    maps = numpy.concatenate([halves[0][1], halves[1][1]], axis=1)
-    return colour, maps
+    # her right eye: +a (outwards) is the viewer's left
+    return numpy.concatenate([paint_eye(variant, field, a, b, screen) for screen in (-1.0, 1.0)], axis=1)
 
 
-def eye_material(tag, colour, maps):
-    """One eye's material (its own square of paint)."""
+def eye_material(name, colour, image_name=None):
+    """Both eyes' one material and one texture: the paint is the colour (lit
+    at EYE_LIT of it: a Mix multiply, which glTF exports as the base colour
+    factor) and the glow (emission = the paint x EYE_GLOW), its alpha the
+    coverage; blended. glTF exports it as baseColorTexture + factor,
+    emissiveTexture + strength, alpha mode BLEND."""
     height, width = colour.shape[:2]
-    paint_image = bpy.data.images.new("EyeVariantPaint" + tag, width, height, alpha=True)
-    paint_image.alpha_mode = "STRAIGHT"
-    paint_image.pixels.foreach_set(colour.ravel())
-    paint_image.pack()
-    map_image = bpy.data.images.new("EyeVariantGlow" + tag, width, height, alpha=False)
-    map_image.colorspace_settings.name = "Non-Color"
-    map_image.pixels.foreach_set(maps.ravel())
-    map_image.pack()
-    material = bpy.data.materials.new("EyeVariant" + tag)
+    image = bpy.data.images.new(image_name or (name + "Paint"), width, height, alpha=True)
+    image.alpha_mode = "STRAIGHT"
+    image.pixels.foreach_set(numpy.ascontiguousarray(colour).ravel())
+    image.pack()
+    material = bpy.data.materials.new(name)
     material.use_nodes = True
     try:
-        material.surface_render_method = "DITHERED"
+        material.surface_render_method = "BLENDED"
     except (AttributeError, TypeError):
-        material.blend_method = "HASHED"
+        material.blend_method = "BLEND"
+    try:
+        material.use_backface_culling = True
+    except AttributeError:
+        pass
     nodes = material.node_tree.nodes
     links = material.node_tree.links
     shader = nodes.get("Principled BSDF")
-    coords = nodes.new("ShaderNodeUVMap")
-    coords.uv_map = "EyeUV"
     texture = nodes.new("ShaderNodeTexImage")
-    texture.image = paint_image
+    texture.image = image
     texture.interpolation = "Linear"
-    texture.extension = "CLIP"
-    links.new(coords.outputs["UV"], texture.inputs["Vector"])
-    glow_texture = nodes.new("ShaderNodeTexImage")
-    glow_texture.image = map_image
-    glow_texture.interpolation = "Linear"
-    glow_texture.extension = "CLIP"
-    links.new(coords.outputs["UV"], glow_texture.inputs["Vector"])
-    split = nodes.new("ShaderNodeSeparateColor")
-    links.new(glow_texture.outputs["Color"], split.inputs["Color"])
-    # Glow = paint x (glow share + highlight x boost) x EYE_GLOW.
-    boost = nodes.new("ShaderNodeMath")
-    boost.operation = "MULTIPLY_ADD"
-    boost.inputs[1].default_value = HIGHLIGHT_BOOST
-    links.new(split.outputs["Green"], boost.inputs[0])
-    links.new(split.outputs["Red"], boost.inputs[2])
-    glow = nodes.new("ShaderNodeVectorMath")
-    glow.operation = "SCALE"
-    links.new(texture.outputs["Color"], glow.inputs[0])
-    links.new(boost.outputs[0], glow.inputs["Scale"])
-    lit = nodes.new("ShaderNodeVectorMath")
-    lit.operation = "SCALE"
-    lit.inputs["Scale"].default_value = EYE_LIT
-    links.new(texture.outputs["Color"], lit.inputs[0])
-    # The liner and the sclera take the full paint as their lit colour.
-    lit_mix = nodes.new("ShaderNodeMix")
-    lit_mix.data_type = "RGBA"
-    links.new(split.outputs["Blue"], lit_mix.inputs["Factor"])
-    links.new(texture.outputs["Color"], lit_mix.inputs["A"])
-    links.new(lit.outputs[0], lit_mix.inputs["B"])
-    links.new(lit_mix.outputs["Result"], shader.inputs["Base Color"])
-    links.new(glow.outputs[0], shader.inputs["Emission Color"])
+    texture.extension = "EXTEND"  # the texture's edges are transparent
+    lit = nodes.new("ShaderNodeMix")
+    lit.data_type = "RGBA"
+    lit.blend_type = "MULTIPLY"
+    lit.inputs["Factor"].default_value = 1.0
+    links.new(texture.outputs["Color"], lit.inputs["A"])
+    lit.inputs["B"].default_value = (EYE_LIT, EYE_LIT, EYE_LIT, 1.0)
+    links.new(lit.outputs["Result"], shader.inputs["Base Color"])
+    links.new(texture.outputs["Color"], shader.inputs["Emission Color"])
     shader.inputs["Emission Strength"].default_value = EYE_GLOW
-    rough = nodes.new("ShaderNodeMapRange")
-    rough.inputs["To Min"].default_value = LINER_ROUGHNESS
-    rough.inputs["To Max"].default_value = EYE_ROUGHNESS
-    links.new(split.outputs["Red"], rough.inputs["Value"])
-    links.new(rough.outputs["Result"], shader.inputs["Roughness"])
+    shader.inputs["Roughness"].default_value = EYE_ROUGHNESS
     shader.inputs["Specular IOR Level"].default_value = EYE_SPECULAR
     links.new(texture.outputs["Alpha"], shader.inputs["Alpha"])
     return material
@@ -636,7 +623,7 @@ def patch_mesh(cube, frames, levels):
     """Both eyes' skin patches (separate, so each keeps its own eye), cut
     from the cage with DECAL_RINGS rings round the eye (the subdivision
     inside matches the skin's), subdivided, then trimmed to the painted
-    part. Material 0 = her right eye, 1 = her left eye."""
+    part."""
     mesh = cage_mesh(cube)
     matrix = cube.matrix_world
     bm = bmesh.new()
@@ -681,12 +668,15 @@ def patch_mesh(cube, frames, levels):
     bmesh.ops.delete(bm, geom=drop, context="FACES_ONLY")
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     uv = bm.loops.layers.uv.new("EyeUV")
+    # One texture: her right eye in its left half. A trimmed face may reach a
+    # little past its eye's square: there the texture is transparent (the
+    # other eye's inner margin, or the clamped edge).
     for f in bm.faces:
         is_right = sides[f]
-        f.material_index = 0 if is_right else 1
+        f.material_index = 0
         for loop in f.loops:
             a, b = frames.design(matrix @ loop.vert.co, is_right)
-            loop[uv].uv = (0.5 + a / DECAL_EXTENT, 0.5 + b / DECAL_EXTENT)
+            loop[uv].uv = ((0.0 if is_right else 0.5) + (0.5 + a / DECAL_EXTENT) * 0.5, 0.5 + b / DECAL_EXTENT)
     bm.to_mesh(fine)
     bm.free()
     return fine
@@ -705,16 +695,19 @@ def paint_box():
     return ((min(a) - margin) / 1000.0, (min(b) - margin) / 1000.0), ((max(a) + margin) / 1000.0, (max(b) + margin) / 1000.0)
 
 
-def build_decal(tag, cube, rig, frames, collection, materials):
-    """Both eyes' decals as one object (her right eye = material 0), bound
-    like the skin, lifted DECAL_OFFSET off it."""
-    levels = next(m for m in cube.modifiers if m.type == "SUBSURF").render_levels
+def build_decal(name, cube, rig, frames, collection, material):
+    """Both eyes' decal as one object with one material, the skin's faces at
+    the game's subdivision, bound like the skin, lifted DECAL_OFFSET off it."""
+    levels = next(m for m in cube.modifiers if m.type == "SUBSURF").levels
     decal_mesh = patch_mesh(cube, frames, levels)
-    decal_mesh.name = "EyeDecal" + tag
+    decal_mesh.name = name
     decal_mesh.materials.clear()  # (the cage brings the skin's own material)
-    for material in materials:
-        decal_mesh.materials.append(material)
-    item = bpy.data.objects.new("EyeDecal" + tag, decal_mesh)
+    decal_mesh.materials.append(material)
+    for layer in [layer for layer in decal_mesh.uv_layers if layer.name != "EyeUV"]:
+        decal_mesh.uv_layers.remove(layer)
+    for polygon in decal_mesh.polygons:
+        polygon.use_smooth = True
+    item = bpy.data.objects.new(name, decal_mesh)
     collection.objects.link(item)
     for group in cube.vertex_groups:
         item.vertex_groups.new(name=group.name)
@@ -726,10 +719,28 @@ def build_decal(tag, cube, rig, frames, collection, materials):
     modifier = item.modifiers.new(source.name, "ARMATURE")
     for key in ("object", "use_vertex_groups", "use_bone_envelopes", "use_deform_preserve_volume"):
         setattr(modifier, key, getattr(source, key))
+    # The game (the export and the viewport): the skin's own faces, lifted.
     lift = item.modifiers.new("Lift", "DISPLACE")
     lift.direction = "NORMAL"
     lift.mid_level = 0.0
     lift.strength = DECAL_OFFSET
+    lift.show_render = False
+    # Renders: the skin renders a level finer, so the decal is subdivided as
+    # much more and laid onto the rendered skin, DECAL_OFFSET above it.
+    skin_subdivision = next(m for m in cube.modifiers if m.type == "SUBSURF")
+    finer = item.modifiers.new("RenderSubdivision", "SUBSURF")
+    finer.levels = 0
+    finer.render_levels = max(skin_subdivision.render_levels - skin_subdivision.levels, 0)
+    finer.subdivision_type = "SIMPLE"  # (no shrinking at the trimmed border; the wrap smooths)
+    finer.show_viewport = False
+    wrap = item.modifiers.new("RenderOnSkin", "SHRINKWRAP")
+    wrap.target = cube
+    wrap.wrap_method = "PROJECT"  # along the normals: no sideways slide of the paint
+    wrap.use_negative_direction = True
+    wrap.use_positive_direction = True
+    wrap.wrap_mode = "ABOVE_SURFACE"
+    wrap.offset = DECAL_OFFSET
+    wrap.show_viewport = False
     try:
         item.visible_shadow = False
     except AttributeError:
@@ -737,14 +748,17 @@ def build_decal(tag, cube, rig, frames, collection, materials):
     return item
 
 
-def game_triangles(cube, frames):
-    """The decal's triangles at the game's subdivision (the skin's viewport
-    level, what the export applies)."""
-    levels = next(m for m in cube.modifiers if m.type == "SUBSURF").levels
-    mesh = patch_mesh(cube, frames, levels)
-    count = sum(len(p.vertices) - 2 for p in mesh.polygons)
-    bpy.data.meshes.remove(mesh)
-    return count
+def render_state(decal, on):
+    """Shows the decal as it renders (on) or as it exports (off), in the
+    viewport (for measuring)."""
+    for modifier in decal.modifiers:
+        if modifier.name == "Lift":
+            modifier.show_viewport = not on
+        elif modifier.name in ("RenderSubdivision", "RenderOnSkin"):
+            modifier.show_viewport = on
+            if modifier.type == "SUBSURF":
+                modifier.levels = modifier.render_levels if on else 0
+    bpy.context.view_layer.update()
 
 
 # -------------------------------------------------------------------- mouth
@@ -1022,26 +1036,30 @@ def main():
     built = {}
     for tag in tags:
         variant = VARIANTS[tag]
-        colour, maps = paint(variant)
+        colour = paint(variant)
         print("  %s: painted" % variant["label"])
-        half = TEXTURE[0] // 2
-        materials = [eye_material(tag + "_R", colour[:, :half], maps[:, :half]),
-                     eye_material(tag + "_L", colour[:, half:], maps[:, half:])]
-        decal = build_decal(tag, cube, rig, frames, collection, materials)
+        material = eye_material("EyeVariant" + tag, colour)
+        decal = build_decal("EyeDecal" + tag, cube, rig, frames, collection, material)
         built[tag] = decal
         paint_preview(folder, tag, colour)
         bpy.context.view_layer.update()
-        decal_triangles = game_triangles(cube, frames)
+        decal_triangles = face.triangles(decal)
         added = decal_triangles + face.triangles(mouth) - eye_triangles
-        print("  %s: eye decal %d triangles in the game (%d at render level; the Eye had %d), mouth %d"
+        print("  %s: eye decal %d triangles (the Eye had %d), mouth %d"
               " -> the model would have %d (budget %d)%s"
-              % (variant["label"], decal_triangles, face.triangles(decal), eye_triangles, face.triangles(mouth),
+              % (variant["label"], decal_triangles, eye_triangles, face.triangles(mouth),
                  base_triangles + added, TRIANGLE_BUDGET,
                  "" if base_triangles + added <= TRIANGLE_BUDGET else "  OVER BUDGET"))
 
-    # How far the decal sits off the skin at the eyes (rest).
+    # How far the decal sits off the skin at the eyes (rest), as rendered.
     for tag, decal in built.items():
+        skin_subdivision = next(m for m in cube.modifiers if m.type == "SUBSURF")
+        viewport_levels = skin_subdivision.levels
+        skin_subdivision.levels = skin_subdivision.render_levels  # (the wrap's target as rendered)
+        render_state(decal, True)
         tree = face.surface_tree(decal)
+        render_state(decal, False)
+        skin_subdivision.levels = viewport_levels
         gaps = []
         for right in (False, True):
             for a in (-0.012, -0.004, 0.004):

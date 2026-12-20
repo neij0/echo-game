@@ -21,6 +21,7 @@ extends CoreTest
 ## "-- pictures <folder> refine" only her darkness pictures, still and moving.
 ## "-- pictures <folder> swim" only her swim strips (start, cruise, dash, the
 ## Stop, a reversal, the Stop again: game camera and side camera).
+## "-- pictures <folder> face" only her face, close and from the game camera.
 
 const ECHO_BLOCKOUT: PackedScene = preload("res://scenes/characters/echo_blockout.tscn")
 const GUARDIAN_BLOCKOUT: PackedScene = preload("res://scenes/characters/guardian_blockout.tscn")
@@ -85,6 +86,7 @@ func _ready() -> void:
 		shots.final_only = arguments.has("final")
 		shots.refine_only = arguments.has("refine")
 		shots.swim_only = arguments.has("swim")
+		shots.face_only = arguments.has("face")
 		add_child(shots)
 
 

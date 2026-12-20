@@ -270,7 +270,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   pictures are in `docs/character_blockouts/`). `tools/test_characters.tscn` (headless:
   rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
   hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
-  the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops):
+  the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops; her
+  face: one painted eye mesh in the shared shader, drawn after the body, the mouth's keys):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
@@ -279,7 +280,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   blockout's 1.007 m; metres = Godot units; faces -Y; collection "Echo" = the model).
   Scripts (Blender headless, guide in `art/echo/README.md`): `crop_reference.py` (cuts
   the reference sheet), `setup_reference.py` (makes the .blend; refuses to overwrite it
-  without `-- --force`), `check_model.py` (report only: triangles, flipped / inside-out
+  without `-- --force`), `tools/blender/check_model.py` (`-- --collection Echo --budget
+  16000`; report only: triangles, flipped / inside-out
   normals, non-manifold, loose, unapplied transforms, height, file size; exit 1 on
   problems), `export_to_godot.py` (the "Echo" collection ->
   `assets/models/characters/final/echo.glb`; not used by the game yet). The exported Echo
@@ -292,8 +294,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   size is 1.30 (`echo_final.tscn` `CharacterModel.model_scale`, the look only, the
   collision stays); key 9 cycles `final_scales` 1 / 1.15 / 1.3, starting at the chosen
   1.30. The scene bob is 0 (the Idle floats her) and the lean while moving 11 degrees;
-  `glow_meshes` (mesh name -> glow energy, wins over `glow_materials`) makes the eyes
-  glow 4.0 (the crystal and lanterns 2.5, same colour); `model_layers` puts every mesh of
+  `glow_meshes` (mesh name -> glow energy, wins over `glow_materials`) makes the painted
+  eyes ("Eyes") glow 1.2 (the crystal and lanterns 2.5); `model_layers` puts every mesh of
   the model on render layer 11. **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
   `EchoRig`, joints measured on the mesh; humanoid bones (`.L` / `.R`) mapped onto
   `SkeletonProfileHumanoid` by `tools/setup_echo_bone_map.gd` (writes the BoneMap into
@@ -354,14 +356,34 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
-  **Eye variants** (pictures only, the pick between B+ / B-anime is pending; the user picked
-  face option **B** and its mouth): `tools/blender/make_echo_eye_variants.py` never saves the
-  model; each eye is a decal (the skin's own cage faces round the eye, subdivided, trimmed, its
-  bone weights, 0.25 mm off the skin; the outline = the texture's alpha, `EYE_OUTLINE` fitted to
-  B's eye), so the jagged edge, the temple specks and the pose-dependent outline of the Eye
-  sheet are gone; mouth centred on the mirror plane (world x = 0.0055). Pictures
-  `docs/echo_face/eyes/`, guide in `art/echo/README.md`. After the pick: apply it to the model
-  and wire the eye texture into the character shader.
+  **The face** (applied 2026-12-20: face option **B** + eye variant **B+**, softened as the
+  user asked: rounder, the top edge near level, a smooth outer flick, a thin navy liner only
+  at the outer top, the iris deep teal at the top to glowing cyan at the bottom).
+  `tools/blender/apply_echo_face.py` (run once, scene property `echo_face_pass`; backup
+  `art/echo/backup/echo_model_before_eyes.blend`; `-- --pictures <folder>` renders only)
+  builds, with the code and numbers of `tools/blender/make_echo_eye_variants.py`
+  (`EYE_OUTLINE`, colours, `VARIANTS["Bplus"]`; it still makes the variant pictures and never
+  saves the model): **`Eyes`** = both eyes as one decal object, one material `Eyes`, one
+  packed texture `EchoEyes` (2048 x 1024, her right eye in the left half, alpha = the
+  outline): the skin's own cage faces round each eye at the game's subdivision, with the
+  skin's bone weights + Armature, `Lift` 0.5 mm along the normals (export / viewport), and
+  render only `RenderSubdivision` + `RenderOnSkin` (laid on the finer render skin); so the
+  old Eye sheet's jagged edge, temple specks and pose-dependent outline are gone.
+  **`Mouth`** = B's mouth strip centred on the mirror plane (world x = 0.0055), shape keys
+  `neutral` (gentle smile) / `smile` / `open` / `sad` (Godot blend shapes). The old `Eye` is
+  in the excluded "Echo sources (not exported)". In Godot: `character.gdshader` has
+  `use_paint` / `paint_texture` (the paint multiplies the colour and the glow, its alpha is
+  the ALPHA: alpha blended like every character surface, which is in the transparent pass
+  anyway) and `depth_bias` (units towards the camera in depth only, written through
+  POSITION, orthographic and perspective); `CharacterModel.face_meshes` ("Eyes", "Mouth" in
+  `echo_final.tscn`): no rim, no see-through pass, no shadow, `face_render_priority` 1 (drawn
+  after the body), `face_depth_bias` 0.0015 (no flicker against the skin at the game camera
+  or close). Pictures: `docs/echo_face/final/` (front, 3/4, the four expressions,
+  `before_after_eye.jpg`), `docs/echo_face/final/godot/` (`tools/character_test.tscn --
+  pictures <folder> face`: close front / 3/4 and the game camera, still and swimming, four
+  frames each, the game-camera head enlarged x8); the variants in `docs/echo_face/eyes/`;
+  guide in `art/echo/README.md`. From the game camera an eye is a few pixels and the mouth
+  is hidden: the face is for close-ups / cutscenes.
   **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of

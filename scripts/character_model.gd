@@ -55,6 +55,14 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## the others of its material (the Echo's eyes share Glow with her crystal);
 ## its colour stays the material's. Wins over glow_materials.
 @export var glow_meshes: Dictionary[String, float] = {}
+## Meshes laid just over the skin (the Echo's eyes and mouth): drawn after
+## the body (face_render_priority), pulled face_depth_bias units towards the
+## camera in depth only, no rim and no outline through rock. A part whose
+## material has a colour texture (the eyes) is painted with it: its alpha is
+## the part's outline (blended), its colours multiply the colour and the glow.
+@export var face_meshes: PackedStringArray = []
+@export var face_depth_bias: float = 0.0015
+@export var face_render_priority: int = 1
 ## The render layers of every mesh of the model. The Echo's model is on a
 ## layer of its own: her PlayerLight leaves it out and her FaceLight lights
 ## only it.
@@ -518,7 +526,11 @@ func _build() -> void:
 		var mesh_instance := node as MeshInstance3D
 		for surface: int in mesh_instance.mesh.get_surface_count():
 			var painted: bool = use_vertex_colors and (mesh_instance.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0
-			var material := _material_for(mesh_instance.mesh.surface_get_material(surface), painted)
+			var source: Material = mesh_instance.mesh.surface_get_material(surface)
+			var material := _material_for(source, painted)
+			if face_meshes.has(String(mesh_instance.name)):
+				_make_face_part(material, source)
+				mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if glow_meshes.has(String(mesh_instance.name)):
 				_set_glow(material, glow_meshes[String(mesh_instance.name)])
 			mesh_instance.set_surface_override_material(surface, material)
@@ -638,6 +650,18 @@ func _material_for(source: Material, painted: bool = false) -> ShaderMaterial:
 	material.next_pass = _see_through
 	_surfaces.append({"material": material, "glow": glow})
 	return material
+
+
+## A part over the skin (face_meshes): painted with its colour texture if it
+## has one, drawn after the body and pulled towards the camera.
+func _make_face_part(material: ShaderMaterial, source: Material) -> void:
+	material.next_pass = null
+	material.render_priority = face_render_priority
+	material.set_shader_parameter("depth_bias", face_depth_bias)
+	var standard := source as BaseMaterial3D
+	if standard and standard.albedo_texture:
+		material.set_shader_parameter("use_paint", true)
+		material.set_shader_parameter("paint_texture", standard.albedo_texture)
 
 
 ## Gives one surface its own glow energy (its glow colour is kept, else its
