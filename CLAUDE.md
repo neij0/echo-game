@@ -296,7 +296,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   collision stays); key 9 cycles `final_scales` 1 / 1.15 / 1.3, starting at the chosen
   1.30. The scene bob is 0 (the Idle floats her) and the lean while moving 11 degrees;
   `glow_meshes` (mesh name -> glow energy, wins over `glow_materials`) makes the painted
-  eyes ("Eyes") glow 1.2 (the crystal and lanterns 2.5); `model_layers` puts every mesh of
+  eyes ("Eyes") glow 1.5 (the crystal and lanterns 2.5); `model_layers` puts every mesh of
   the model on render layer 11. **Rig** (`tools/blender/rig_echo.py`, refuses if `EchoRig` exists):
   `EchoRig`, joints measured on the mesh; humanoid bones (`.L` / `.R`) mapped onto
   `SkeletonProfileHumanoid` by `tools/setup_echo_bone_map.gd` (writes the BoneMap into
@@ -397,6 +397,25 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   frames each, the game-camera head enlarged x8); the variants in `docs/echo_face/eyes/`;
   guide in `art/echo/README.md`. From the game camera an eye is a few pixels and the mouth
   is hidden: the face is for close-ups / cutscenes.
+  **Reference pass** (2026-12-20, pictures for a pick, not applied yet: the model and the
+  game still have the wide eyes above): the user asked for the face to **follow their
+  reference closely and look premium in close-ups** (the wide eye read like a plain human
+  eye). `apply_echo_face.py` now holds that design: a big rounded eye (32.8 x 37.8 mm seen
+  from the front, inner corners 29 mm apart), a tall oval iris (80 % of the eye's width,
+  93 % of its height; white only as slivers at the corners), centred by `gaze_iris_a`, a
+  thick navy liner on the edge with one smooth width profile round the whole outline
+  (`LINER_PROFILE`: the top, the inner side, the thin lower line at the outer bottom) and a
+  flick whose edges leave the liner's edges along their tangent (`flick_polygon`: no bump),
+  the lids' shades weighted by height (no line in the inner corner's white), deep blue-teal
+  to glowing cyan, a big top highlight + two small, `LOW_GLOW_EMISSION` in the lower iris.
+  Two versions: **Eyes** and **Eyes+Brows** (+ `Brows` and `Blush` decals, `--brows`).
+  `-- --versions <folder>` builds both from the backup in memory (saves nothing):
+  `docs/echo_face/reference_pass/` (+ `versions_sheet.jpg`), the comparisons in `docs/ref/`
+  (`echo_eyes_vs_reference.jpg`, `echo_face_vs_reference.jpg`). **Overwrite guard**: applying
+  refuses when `echo_model.blend` has changes that are not in the backup (its body compared
+  with the backup's, the whole file with the fingerprint stored at the last apply,
+  `echo_face_fingerprint`), printing what differs; `--force` overwrites after the warning,
+  `--check` only reports, `--output <blend>` saves elsewhere.
   **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of

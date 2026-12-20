@@ -245,6 +245,40 @@ and `docs/echo_face/final/godot/` (close front / 3/4 / back / back 3/4 and from 
 camera: still, from behind, swimming; four frames each: `tools/character_test.tscn --
 pictures <folder> face`).
 
+### Following the reference (pictures for the pick, 2026-12-20)
+Beside your reference picture the wide eyes read like plain human eyes, so you asked for
+the face to follow the reference closely and look premium in close-ups. The script now holds
+that design (the model is **not** changed yet: these are copies for the pick):
+- a big rounded eye, 32.8 x 37.8 mm seen from the front, the inner corners kept 29 mm apart;
+- a tall oval iris: 80 % of the eye's width, 93 % of its height; the white is only a sliver
+  at the corners; still centred and parallel from the front and from 3/4 (`gaze_iris_a`);
+- a thick dark navy liner sitting on the top edge (one smooth width profile round the whole
+  eye, `LINER_PROFILE`: the top, down the inner side, the thin lower line at the outer
+  bottom), running into the flick with no bump (`flick_polygon`: the flick's edges leave
+  the liner's edges along their direction);
+- no hard line in the inner corner's white any more: the lids' shades are weighted by
+  height, one smooth function, instead of switching between the upper and the lower edge;
+- deep blue-teal at the top to glowing cyan at the bottom, radial streaks, a dark pupil,
+  one big oval highlight at the top and two small ones lower, a soft cyan glow low in the
+  iris (also in the glow texture: `LOW_GLOW_EMISSION`).
+Two versions: **Eyes** (the eyes and B's mouth) and **Eyes+Brows** (plus soft thin
+blue-grey brows and a light pink blush: the `Brows` and `Blush` decals). Still no nose.
+```
+... -- --versions docs/echo_face/reference_pass --before docs/echo_face/final/final_close.jpg --reference <png>
+```
+builds both from the backup in memory and saves nothing: `docs/echo_face/reference_pass/`
+(per version front, 3/4, close-up, the four expressions, body, both temples;
+`versions_sheet.jpg`), and the comparisons beside the reference in `docs/ref/` only
+(`echo_eyes_vs_reference.jpg`, `echo_face_vs_reference.jpg`). Once you pick: apply
+(`-- --brows` for Eyes+Brows), export, and the brows and blush go into `face_meshes`.
+
+**Overwrite guard.** Applying saves over `echo_model.blend`, so it first compares that file
+with the backup: its body (objects, meshes and weights, the rig, actions, materials,
+collections; everything but the face parts) and, after the first apply with the guard, the
+whole file with the fingerprint stored then (so hand edits to the eyes or the mouth count
+too). If anything differs it prints what and refuses; `-- --force` overwrites anyway after
+the warning; `-- --check` only reports; `-- --output <blend>` saves somewhere else.
+
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the
 quality of the parts you listed and keeps the design (silhouette, colours, materials,
