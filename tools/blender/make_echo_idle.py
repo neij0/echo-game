@@ -74,28 +74,36 @@ TOE_CURL = 6.0
 LOW_LEG = "L"
 
 POSE = {
-    # Torso: upright and straight (the lean and the arch were halved and more
-    # in the refinement pass: she floats upright), the head level.
-    "Hips": [("x", 0.5)],
-    "Spine": [("x", 0.5)],
+    # Torso (posture pass, 2026-12-20: she floated leaning forward and the head
+    # tilted to one side): upright and elegant. The rest skeleton leans about
+    # 3.5 degrees forward from the hips to the neck, so the whole body is
+    # turned back by that much at the Hips (the curve of her back, her own
+    # shape, is kept as it is): the hips sit under the chest, the line hips ->
+    # neck is vertical (within +/- 1 degree while she breathes). The neck is
+    # straightened a little and the head turned so its net turn is zero: level,
+    # no roll, no turn to the side. Shoulders are mirrored, so level.
+    "Hips": [("x", -3.5)],
+    "Spine": [("x", 0.0)],
     "Chest": [("x", 0.0)],
     "UpperChest": [("x", 0.0)],
-    "Neck": [("x", -1.0)],
-    "Head": [("x", -2.5), ("y", 3.0), ("z", 2.0)],
+    "Neck": [("x", 2.0)],
+    "Head": [("x", 1.5)],
     # Arms: down and clearly away from the body, swept back, with a soft
     # bend at the elbow and the hand relaxed.
     "Shoulder.L": [("y", 5.0), ("z", 6.0)],
     "UpperArm.L": [("y", 25.0), ("z", 20.0)],
     "LowerArm.L": [("y", 4.0), ("z", -8.0)],
     "Hand.L": [("y", -5.0), ("z", -4.0)],
-    # Legs: the left one straighter and lower, the right one bent with the
-    # foot drawn back; both feet pointed downward.
-    "UpperLeg.L": [("x", 2.0), ("y", 3.0)],
-    "LowerLeg.L": [("x", 5.0)],
+    # Legs: the left one straight and lower, hanging plumb under the hip (the
+    # rest leg slopes 5 degrees back; these turns take the Hips turn back out
+    # and make it vertical); the right one softly bent, the knee a little
+    # forward and the foot drawn back under the body; both feet pointed.
+    "UpperLeg.L": [("x", -1.5), ("y", 2.0)],
+    "LowerLeg.L": [("x", 3.0)],
     "Foot.L": [("x", 52.0)],
     "Toes.L": [("x", 6.0)],
-    "UpperLeg.R": [("x", 9.0), ("y", 0.0)],
-    "LowerLeg.R": [("x", 46.0)],
+    "UpperLeg.R": [("x", -7.0), ("y", 0.0)],
+    "LowerLeg.R": [("x", 58.0)],
     "Foot.R": [("x", 40.0)],
     "Toes.R": [("x", 6.0)],
     # Ears swept a little further up and back.

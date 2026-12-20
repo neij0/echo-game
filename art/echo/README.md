@@ -125,6 +125,45 @@ carries the action, and the game plays it through `CharacterModel.idle_animation
 blender --background art/echo/echo_model.blend --python tools/blender/export_to_godot.py
 ```
 
+**Posture pass (2026-12-20)**: she used to float leaning forward with her head tilted to
+one side. Only the numbers at the top of `make_echo_idle.py` changed (`POSE`): the whole
+body is turned back 3.5 degrees at the Hips (the rest skeleton leans that much from the
+hips to the neck; the curve of her back stays yours), so the hips sit under the chest and
+the line hips -> neck is vertical (within +/- 1 degree while she breathes); the neck is
+straightened a little and the head's net turn is zero (level, no roll, no turn); the left
+leg hangs plumb, the right one softly bent with the knee a little forward and the foot
+drawn back. After a change to the Idle, run `make_echo_swim.py` again: its Stop is
+rebuilt to end exactly on the new Idle frame 1. The file from before the pass:
+`backup/echo_model_before_face.blend`.
+
+## Face options (pictures for the pick, 2026-12-20)
+```
+blender --background art/echo/echo_model.blend --python tools/blender/make_echo_face_options.py
+... -- [--out docs/echo_face] [--only A,C] [--save-blend art/echo/echo_face_options.blend]
+```
+Three versions of the eyes + a mouth, rendered to `docs/echo_face/` (one contact sheet,
+`echo_face_options_sheet.jpg`, labelled A / B / C). It **never saves your model**: each
+option is built from copies (your Eye copied, the mouth and lid new small meshes) and
+thrown away when Blender quits; `--save-blend` writes a separate file with all three (the
+"Face options (not exported)" collection; your Eye is hidden there) to look at in Blender.
+- **A Minimal**: livelier eyes (painted: light cyan at the bottom to a deeper teal at the
+  top, a soft inner glow, faint crystal facets, a soft deep core, a darker rim, one big and
+  one small white highlight on the same side of both eyes) + a short soft line of a mouth.
+- **B Soft**: the same eyes, bigger and rounder + a mouth with a gentle smile curve.
+- **C Expressive**: the same eyes + a subtle upper lid (a band of skin over the top of the
+  eye with a soft crease) + a mouth that opens into a round "o".
+- Every mouth has shape keys `neutral` (the basis), `smile`, `open`, `sad`.
+How your eye is made matters here: the Eye mesh is about twice as wide as what shows. It
+goes on under the skin, and the visible eye (its outer flick and the notch) is where it
+comes out of the face; a few specks of it also show at the sides of the head. So the paint
+is laid out on the part that shows (worked out per texture pixel), and B grows the eye by
+moving it a little forward out of the face (`eye_push`, fading out towards the hidden outer
+end) rather than by scaling alone, which pushed a sliver out under each eye.
+Triangles: A and B 15,744, C 15,852 (budget 16,000).
+Seen from the game camera (45 degrees from above) the mouth is hidden by the round of the
+head, and at the real game size an eye is 2-3 pixels: the mouth is for close-ups and
+cutscenes; in play the eyes carry the face.
+
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the
 quality of the parts you listed and keeps the design (silhouette, colours, materials,

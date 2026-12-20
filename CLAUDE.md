@@ -339,7 +339,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   on `EchoRig`, frames 1-80 at 24 fps, **every frame baked** so the curves can be edited
   by hand in the Graph Editor, frame 80 repeating frame 1 (seamless). Its base pose is the
   user's own drawing `docs/ref/echo_idle_pose.png` (the top-left pair) measured onto the
-  rig: floating upright (straight torso since the refinement pass), arms down / out /
+  rig: floating upright (posture pass 2026-12-20: the body turned back 3.5 degrees at the
+  Hips so the line hips -> neck is vertical, the head's net turn zero (level, no roll),
+  the low leg plumb; backup `art/echo/backup/echo_model_before_face.blend`), arms down / out /
   swept back with soft elbows and
   open fingers, her left leg straighter and lower, her right knee bent with the foot drawn
   back, toes pointed, head level. Over it: a float bob (+/- 25 mm), breathing by rotation
@@ -352,6 +354,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
+  **Face options** (pictures only, the pick between A / B / C is pending):
+  `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
+  from copies (the Eye copied with new UVs and a painted texture laid out on the part of
+  the eye that shows: the Eye mesh goes on under the skin; a small mouth strip with shape
+  keys `neutral` / `smile` / `open` / `sad`; C also a lid band) and renders
+  `docs/echo_face/` (contact sheet `echo_face_options_sheet.jpg`; guide in
+  `art/echo/README.md`). From the game camera the mouth is hidden by the head and an eye is
+  2-3 pixels: the mouth is for close-ups / cutscenes.
   **Swim pose options** (pictures only; the user picked **A Glide** for swimming and
   **C Dart** for top speed / the dash; she never walks, she swims / glides):
   `tools/blender/make_echo_swim_options.py` poses the rig in memory and never saves (body
