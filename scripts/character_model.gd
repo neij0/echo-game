@@ -27,6 +27,8 @@ extends Node3D
 ## swings round one side on a reversal and banks into turns.
 
 const BODY_SHADER: Shader = preload("res://shaders/character.gdshader")
+## Parts laid over the skin (face_meshes): never write depth, no rim.
+const FACE_SHADER: Shader = preload("res://shaders/character_face.gdshader")
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 
 @export var player: Player
@@ -55,11 +57,13 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## the others of its material (the Echo's eyes share Glow with her crystal);
 ## its colour stays the material's. Wins over glow_materials.
 @export var glow_meshes: Dictionary[String, float] = {}
-## Meshes laid just over the skin (the Echo's eyes and mouth): drawn after
-## the body (face_render_priority), pulled face_depth_bias units towards the
-## camera in depth only, no rim and no outline through rock. A part whose
-## material has a colour texture (the eyes) is painted with it: its alpha is
-## the part's outline (blended), its colours multiply the colour and the glow.
+## Meshes laid just over the skin (the Echo's eyes and mouth), in their own
+## shader (character_face.gdshader: blended, never writes depth, culls its
+## back): drawn after the body (face_render_priority), pulled face_depth_bias
+## units towards the camera in depth only, no rim, no shadow and no outline
+## through rock. A part whose material has a colour texture (the eyes) is
+## painted with it (its alpha is the part's outline); its emission texture,
+## if any, is the glow mask (what glows, in which colour).
 @export var face_meshes: PackedStringArray = []
 @export var face_depth_bias: float = 0.0015
 @export var face_render_priority: int = 1
@@ -342,7 +346,8 @@ func _process(delta: float) -> void:
 	var dim: float = lerpf(1.0, downed_glow_share, _downed)
 	for surface: Dictionary in _surfaces:
 		var material := surface["material"] as ShaderMaterial
-		material.set_shader_parameter("rim_energy", rim_energy * dim)
+		if material.shader == BODY_SHADER:
+			material.set_shader_parameter("rim_energy", rim_energy * dim)
 		material.set_shader_parameter("glow_energy", float(surface["glow"]) * glow_scale * dim * (1.0 + pulse_flare * _flare))
 
 
@@ -652,9 +657,13 @@ func _material_for(source: Material, painted: bool = false) -> ShaderMaterial:
 	return material
 
 
-## A part over the skin (face_meshes): painted with its colour texture if it
-## has one, drawn after the body and pulled towards the camera.
+## A part over the skin (face_meshes): the face shader, painted with its
+## colour texture and glowing through its emission texture when it has them,
+## drawn after the body and pulled towards the camera.
 func _make_face_part(material: ShaderMaterial, source: Material) -> void:
+	material.shader = FACE_SHADER
+	for body_only: String in ["rim_color", "rim_energy", "rim_power", "use_vertex_color"]:
+		material.set_shader_parameter(body_only, null)
 	material.next_pass = null
 	material.render_priority = face_render_priority
 	material.set_shader_parameter("depth_bias", face_depth_bias)
@@ -662,6 +671,9 @@ func _make_face_part(material: ShaderMaterial, source: Material) -> void:
 	if standard and standard.albedo_texture:
 		material.set_shader_parameter("use_paint", true)
 		material.set_shader_parameter("paint_texture", standard.albedo_texture)
+	if standard and standard.emission_enabled and standard.emission_texture:
+		material.set_shader_parameter("use_glow_mask", true)
+		material.set_shader_parameter("glow_texture", standard.emission_texture)
 
 
 ## Gives one surface its own glow energy (its glow colour is kept, else its

@@ -90,10 +90,14 @@ func _run() -> void:
 
 
 ## The hand-made final Echo's face (tools/blender/apply_echo_face.py): the
-## eyes are one mesh with one painted material in the shared shader (no rim,
+## eyes are one mesh with one painted material, the eyes and the mouth wear
+## the face shader (blended, never writing depth, culling their backs, no rim,
 ## no outline pass, drawn after the body, pulled towards the camera, casting
-## no shadow), the mouth has its three expression shape keys over the neutral
-## smile, and the old Eye is gone.
+## no shadow); the eye texture is 1024 x 512, VRAM-compressed, transparent
+## round the eye, teal / cyan in the iris with white at the corners; the glow
+## mask makes the iris glow and leaves the pupil, liner and white dark; the
+## mouth has its three expression shape keys over the neutral smile, and the
+## old Eye is gone.
 func _check_final_echo_face() -> void:
 	var model := CharacterTest.ECHO_FINAL.instantiate() as CharacterModel
 	add_child(model)
@@ -102,14 +106,18 @@ func _check_final_echo_face() -> void:
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		parts[String(node.name)] = node as MeshInstance3D
 	_check(not parts.has("Eye"), "final Echo: the old Eye mesh is not exported")
+	var code: String = CharacterModel.FACE_SHADER.code
+	_check(code.contains("depth_draw_opaque") and not code.contains("depth_draw_always")
+		and code.contains("cull_back") and code.contains("ALPHA =") and not code.contains("rim_"),
+		"final Echo: the face shader is blended, writes no depth (depth_draw_opaque), culls its back, has no rim")
 	var eyes: MeshInstance3D = parts.get("Eyes")
 	_check(eyes != null and eyes.mesh.get_surface_count() == 1, "final Echo: both eyes are one mesh with one material")
 	if eyes != null:
 		var material := eyes.get_surface_override_material(0) as ShaderMaterial
-		var painted: bool = material != null and material.shader == CharacterModel.BODY_SHADER \
+		var painted: bool = material != null and material.shader == CharacterModel.FACE_SHADER \
 			and bool(material.get_shader_parameter("use_paint")) \
 			and material.get_shader_parameter("paint_texture") is Texture2D
-		_check(painted, "final Echo: the eyes wear the shared shader with the eye texture")
+		_check(painted, "final Echo: the eyes wear the face shader with the eye texture")
 		if painted:
 			_check(material.render_priority > 0 and float(material.get_shader_parameter("depth_bias")) > 0.0
 				and material.next_pass == null,
@@ -117,12 +125,32 @@ func _check_final_echo_face() -> void:
 			var glow: float = material.get_shader_parameter("glow_energy")
 			_check(glow > 0.0, "final Echo: the eyes glow (%.2f)" % glow)
 			var image: Image = (material.get_shader_parameter("paint_texture") as Texture2D).get_image()
+			_check(image.get_width() == 1024 and image.get_height() == 512 and image.is_compressed(),
+				"final Echo: the eye texture is 1024 x 512, VRAM-compressed (%d x %d, %s)"
+				% [image.get_width(), image.get_height(), "compressed" if image.is_compressed() else "lossless"])
 			if image.is_compressed():
 				image.decompress()
+			# her right eye in the left half; the design is 60 mm square per eye
 			var corner: Color = image.get_pixel(0, 0)
-			var middle: Color = image.get_pixel(image.get_width() / 4, image.get_height() / 2 + image.get_height() / 8)
-			_check(corner.a < 0.05 and middle.a > 0.9 and middle.b >= middle.r and middle.g > middle.r,
-				"final Echo: the eye texture is transparent round the eye and teal / cyan inside (%s)" % middle)
+			var iris: Color = _eye_pixel(image, 0.0, -8.0)
+			var white: Color = _eye_pixel(image, 16.0, -1.0)
+			_check(corner.a < 0.05 and iris.a > 0.9 and iris.b >= iris.r and iris.g > iris.r,
+				"final Echo: the eye texture is transparent round the eye and teal / cyan in the iris (%s)" % iris)
+			_check(white.a > 0.9 and minf(white.r, minf(white.g, white.b)) > 0.7,
+				"final Echo: the white shows at the outer corner (%s)" % white)
+			var mask_texture: Texture2D = material.get_shader_parameter("glow_texture")
+			_check(bool(material.get_shader_parameter("use_glow_mask")) and mask_texture != null,
+				"final Echo: the eyes have their glow mask")
+			if mask_texture != null:
+				var mask: Image = mask_texture.get_image()
+				if mask.is_compressed():
+					mask.decompress()
+				var lit: Color = _eye_pixel(mask, 0.0, -8.0)
+				var dark: Array[float] = [_eye_pixel(mask, 0.0, 0.4).get_luminance(),
+					_eye_pixel(mask, 16.0, -1.0).get_luminance(), _eye_pixel(mask, -1.6, 13.0).get_luminance()]
+				_check(lit.g > 0.25 and lit.b > 0.25 and lit.r < lit.g and dark.max() < 0.06,
+					"final Echo: the glow mask lights the iris (%s) and leaves the pupil, white and liner dark (%s)"
+					% [lit, dark])
 		_check(eyes.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "final Echo: the eyes cast no shadow")
 	var mouth: MeshInstance3D = parts.get("Mouth")
 	var keys := PackedStringArray()
@@ -130,9 +158,23 @@ func _check_final_echo_face() -> void:
 		var array_mesh := mouth.mesh as ArrayMesh
 		for index: int in array_mesh.get_blend_shape_count():
 			keys.append(String(array_mesh.get_blend_shape_name(index)))
+		var mouth_material := mouth.get_surface_override_material(0) as ShaderMaterial
+		_check(mouth_material != null and mouth_material.shader == CharacterModel.FACE_SHADER
+			and mouth_material.get_shader_parameter("rim_energy") == null and mouth_material.next_pass == null
+			and mouth.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"final Echo: the mouth wears the face shader: no rim, no outline pass, no shadow")
 	_check(mouth != null and keys == PackedStringArray(["smile", "open", "sad"]),
 		"final Echo: the mouth has its shape keys over the neutral smile (%s)" % ", ".join(keys))
 	model.free()
+
+
+## A pixel of the eye texture (or its glow mask) at (a, b) mm of her right eye
+## (left half; a outwards, b up from the eye's centre; 60 mm per half).
+func _eye_pixel(image: Image, a: float, b: float) -> Color:
+	var half: float = image.get_width() / 2.0
+	var x: int = clampi(int((0.5 + a / 60.0) * half), 0, int(half) - 1)
+	var y: int = clampi(int((0.5 - b / 60.0) * image.get_height()), 0, image.get_height() - 1)
+	return image.get_pixel(x, y)
 
 
 ## The hand-made final Echo's own animation (tools/blender/make_echo_idle.py):

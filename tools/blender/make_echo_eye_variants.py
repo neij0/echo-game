@@ -29,7 +29,9 @@ The user picked B+ and asked for it softer (a rounder eye, the top edge near
 level, a smooth flick, a thin liner only at the outer top) and in her own
 colours (deep teal at the top, glowing cyan at the bottom): EYE_OUTLINE and
 the colours below are that version (EYE_OUTLINE_FIRST keeps the first
-outline), and apply_echo_face.py builds it into the model with this code.
+outline). On the model that eye read tall, narrow and close-set, so the
+final face is the wide eye of apply_echo_face.py (its own design numbers;
+it uses the decal, iris, mouth and picture helpers of this script).
 - "B+": Echo's own eye shape, no white: the whole eye is the painted iris,
   under the bold upper outline that runs out into the soft flick.
 - "B-anime": a white sclera round a smaller iris (cut by the upper lid), the
@@ -264,7 +266,8 @@ class Frames:
     """Both eyes' frames (world space, rest pose). The body is mirrored about
     the skin object's own x = 0 (world x = its origin's x), not world x = 0."""
 
-    def __init__(self, rig, cube, head_tree):
+    def __init__(self, rig, cube, head_tree, shift=None):
+        shift = EYE_CENTRE_SHIFT if shift is None else shift
         self.body = cube.matrix_world.copy()
         self.body_inverse = self.body.inverted()
         centre = rig.matrix_world @ rig.data.bones["Eye.L"].head_local
@@ -272,7 +275,7 @@ class Frames:
         facing = normal.normalized()
         across = Vector((1.0, 0.0, 0.0))
         across = (across - facing * across.dot(facing)).normalized()
-        shifted = location + across * EYE_CENTRE_SHIFT[0] + Vector((0.0, 0.0, EYE_CENTRE_SHIFT[1]))
+        shifted = location + across * shift[0] + Vector((0.0, 0.0, shift[1]))
         location, normal = face.hit_front([head_tree], shifted.x, shifted.z)
         facing = normal.normalized()
         across = (Vector((1.0, 0.0, 0.0)) - facing * facing.x).normalized()
@@ -580,17 +583,18 @@ def cage_mesh(cube):
     return mesh
 
 
-def pick_faces(bm, frames, matrix, right):
+def pick_faces(bm, frames, matrix, right, extent=None, depth=None):
     centre, across, up, facing = frames.side(right)
     turn = matrix.to_3x3()
-    half = DECAL_EXTENT * 0.5
+    half = (extent or DECAL_EXTENT) * 0.5
+    depth = depth or DECAL_DEPTH
     chosen = set()
     for f in bm.faces:
         middle = matrix @ f.calc_center_median()
         rel = middle - centre
         normal = (turn @ f.normal).normalized()
         if (abs(rel.dot(across)) <= half and abs(rel.dot(up)) <= half
-                and abs(rel.dot(facing)) <= DECAL_DEPTH and normal.dot(facing) >= DECAL_MIN_FACING):
+                and abs(rel.dot(facing)) <= depth and normal.dot(facing) >= DECAL_MIN_FACING):
             chosen.add(f)
     for _ring in range(DECAL_RINGS):
         grown = set(chosen)
@@ -619,11 +623,14 @@ def subdivided(mesh, cube, levels):
     return result
 
 
-def patch_mesh(cube, frames, levels):
+def patch_mesh(cube, frames, levels, extent=None, box=None, depth=None):
     """Both eyes' skin patches (separate, so each keeps its own eye), cut
     from the cage with DECAL_RINGS rings round the eye (the subdivision
     inside matches the skin's), subdivided, then trimmed to the painted
-    part."""
+    part (box: ((a0, b0), (a1, b1)) metres, default paint_box()). extent:
+    the square per eye (default DECAL_EXTENT); depth: how deep along the
+    eye's facing a face may lie (default DECAL_DEPTH)."""
+    extent = extent or DECAL_EXTENT
     mesh = cage_mesh(cube)
     matrix = cube.matrix_world
     bm = bmesh.new()
@@ -631,8 +638,8 @@ def patch_mesh(cube, frames, levels):
     # (a new layer invalidates face references: made before picking)
     side = bm.faces.layers.int.new("eye_side")
     bm.faces.ensure_lookup_table()
-    left = pick_faces(bm, frames, matrix, False)
-    right = pick_faces(bm, frames, matrix, True)
+    left = pick_faces(bm, frames, matrix, False, extent, depth)
+    right = pick_faces(bm, frames, matrix, True, extent, depth)
     copied = bmesh.ops.duplicate(bm, geom=list(right) + list({v for f in right for v in f.verts})
                                  + list({e for f in right for e in f.edges}))
     new_faces = [g for g in copied["geom"] if isinstance(g, bmesh.types.BMFace)]
@@ -646,7 +653,7 @@ def patch_mesh(cube, frames, levels):
     fine = subdivided(mesh, cube, levels)
     bpy.data.meshes.remove(mesh)
     # Trim: keep the faces that reach the painted part (with a margin).
-    lo, hi = paint_box()
+    lo, hi = box or paint_box()
     bm = bmesh.new()
     bm.from_mesh(fine)
     # (the subdivision does not carry the eye_side tag: the eye is the nearer
@@ -676,7 +683,7 @@ def patch_mesh(cube, frames, levels):
         f.material_index = 0
         for loop in f.loops:
             a, b = frames.design(matrix @ loop.vert.co, is_right)
-            loop[uv].uv = ((0.0 if is_right else 0.5) + (0.5 + a / DECAL_EXTENT) * 0.5, 0.5 + b / DECAL_EXTENT)
+            loop[uv].uv = ((0.0 if is_right else 0.5) + (0.5 + a / extent) * 0.5, 0.5 + b / extent)
     bm.to_mesh(fine)
     bm.free()
     return fine
@@ -695,11 +702,12 @@ def paint_box():
     return ((min(a) - margin) / 1000.0, (min(b) - margin) / 1000.0), ((max(a) + margin) / 1000.0, (max(b) + margin) / 1000.0)
 
 
-def build_decal(name, cube, rig, frames, collection, material):
+def build_decal(name, cube, rig, frames, collection, material, extent=None, box=None, depth=None):
     """Both eyes' decal as one object with one material, the skin's faces at
-    the game's subdivision, bound like the skin, lifted DECAL_OFFSET off it."""
+    the game's subdivision, bound like the skin, lifted DECAL_OFFSET off it
+    (extent, box, depth: see patch_mesh)."""
     levels = next(m for m in cube.modifiers if m.type == "SUBSURF").levels
-    decal_mesh = patch_mesh(cube, frames, levels)
+    decal_mesh = patch_mesh(cube, frames, levels, extent, box, depth)
     decal_mesh.name = name
     decal_mesh.materials.clear()  # (the cage brings the skin's own material)
     decal_mesh.materials.append(material)

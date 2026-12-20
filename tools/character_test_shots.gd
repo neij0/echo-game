@@ -210,9 +210,12 @@ func _face_pictures() -> void:
 	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
 	test.set_final_scale(test.final_scale_index)
 	test.set_close_view(true, face_view)
-	for turn: String in ["front", "34"]:
+	# front, 3/4, and from behind (the eyes and the mouth must not show through)
+	var turns: Dictionary[String, Vector3] = {"front": -away, "34": (-away + right * 0.8).normalized(),
+		"back": away, "back34": (away + right * 0.8).normalized()}
+	for turn: String in turns:
 		_place_pair(start, right, away, 0.6)
-		test.echo.facing = (-away + right * (0.0 if turn == "front" else 0.8)).normalized()
+		test.echo.facing = turns[turn]
 		await _wait(settle_time)
 		# The camera on her eyes (the shared camera would frame both players).
 		test.camera.set_process(false)
@@ -224,6 +227,11 @@ func _face_pictures() -> void:
 	await _wait(settle_time)
 	await _save("face_game_pair", true)
 	await _face_row("face_game_still", face_game_crop, face_zoom)
+	test.echo.facing = away
+	await _wait(settle_time)
+	await _face_row("face_game_back", face_game_crop, face_zoom)
+	test.echo.facing = -away
+	await _wait(settle_time)
 	_place_pair(start + away * refine_lead, right, away)
 	await _wait(0.4)
 	Input.action_press("p1_move_down")

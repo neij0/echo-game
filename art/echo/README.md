@@ -200,35 +200,50 @@ The variants centre it.
 (The decal and B's mouth are applied to the model now: see the next section.)
 
 ### The face, applied (2026-12-20)
-You picked **B+**, softened first: a rounder eye whose top edge is close to level (the inner
-top corner raised, no slant down towards the nose), the sharp outer corner turned into a
-smooth flick, a thin dark navy liner that is strongest at the outer top and fades out before
-the inner corner, and the iris in her colours: deep teal at the top, glowing bright cyan at
-the bottom, the soft low glow in cyan (streaks, dark pupil and both highlights kept). Every
-number is in `make_echo_eye_variants.py` (`EYE_OUTLINE`, the colours, `VARIANTS["Bplus"]`).
+You picked **B+**, softened. On the model those eyes read tall, narrow and close-set, so
+with the pupils in the middle she looked cross-eyed, and you asked for the proportions of
+your reference picture instead (proportions and style only; nothing of it is copied or
+traced; the comparison is `docs/ref/echo_eyes_vs_reference.jpg`, the only place it may be):
+- wide, soft almond eyes: 38.0 x 27.2 mm seen from the front (1.40 : 1), 28 mm apart (was
+  21.6);
+- the iris placed so that, seen from the front, it sits exactly in the middle of the eye
+  (`gaze_iris_a` measures the head's curvature): both pupils centred and parallel;
+- a small white at the inner and outer corners (7.1 mm each side), no outline round it:
+  only a soft shade inside the lower edge and under the upper lid;
+- a dark navy upper liner, boldest at the outer top, thinner inwards and fading before the
+  inner corner, running into the outer corner, where a small soft flick leaves it;
+- your iris painting kept (deep teal top, glowing cyan bottom, streaks, dark pupil, two
+  highlights); no nose, brows or blush; B's mouth.
+Every number is at the top of `tools/blender/apply_echo_face.py` (`OUTLINE`, `IRIS_*`,
+`LINER_*`, `FLICK`, `SCLERA*`, `DECAL_EXTENT`, `EYE_CENTRE_SHIFT`).
 ```
 blender --background art/echo/echo_model.blend --python tools/blender/apply_echo_face.py
-... -- --pictures docs/echo_face/final   (renders only, saves nothing)
+... -- --measure                         (the design seen from the front; saves nothing)
+... -- --pictures docs/echo_face/final [--before <jpg>] [--reference <png>]
 ```
-`apply_echo_face.py` runs once (it refuses a file that has scene property
-`echo_face_pass`) and saves `backup/echo_model_before_eyes.blend` first. It adds to the
-"Echo" collection:
-- **Eyes**: both eyes as one object with one material (`Eyes`) and one packed texture
-  (`EchoEyes`, 2048 x 1024, her right eye in the left half; the alpha is the outline). Its
-  modifiers: Armature (like the skin), `Lift` (0.5 mm along the normals: the game and the
-  viewport), and for renders only `RenderSubdivision` + `RenderOnSkin` (it lays the decal
-  onto the finer render skin). Material: the paint x 0.3 as the colour, the paint x 0.9 as
-  the glow, alpha blended.
+The script can run again at any time: it opens `backup/echo_model_before_eyes.blend` (the
+model before any face; never written again), builds the face and saves `echo_model.blend`.
+Then export again (`export_to_godot.py`). It adds to the "Echo" collection:
+- **Eyes**: both eyes as one object with one material (`Eyes`) and two packed textures:
+  `EchoEyes` (1024 x 512, her right eye in the left half: the colour, the alpha is the
+  outline) and `EchoEyesGlow` (512 x 256: the glow; only the iris glows, the highlights a
+  little; pupil, liner and white do not). Its modifiers: Armature (like the skin), `Lift`
+  (0.5 mm along the normals: the game and the viewport), and for renders only
+  `RenderSubdivision` + `RenderOnSkin` (it lays the decal onto the finer render skin).
 - **Mouth**: B's mouth, centred, shape keys `neutral` (the gentle smile) / `smile` / `open`
   / `sad`, material `Mouth`.
 The old `Eye` moved to the excluded collection "Echo sources (not exported)". Triangles:
-15,736 (budget 16,000). In Godot the eyes use the shared character shader with the texture
-(`CharacterModel.face_meshes`: no rim, no outline through rock, drawn after the body and
-pulled 1.5 mm towards the camera so they never flicker against the skin; their glow is
-`glow_meshes` "Eyes" in `echo_final.tscn`). Pictures: `docs/echo_face/final/` (front, 3/4,
-the four expressions, `before_after_eye.jpg`) and `docs/echo_face/final/godot/` (close and
-from the game camera, four frames each: `tools/character_test.tscn -- pictures <folder>
-face`).
+15,744 (budget 16,000). In Godot the eyes and the mouth use their own shader
+(`shaders/character_face.gdshader`, through `CharacterModel.face_meshes`): blended, they
+never write depth and cull their back (nothing of them shows through the head from behind),
+no rim, no outline through rock, drawn after the body and pulled 1.5 mm towards the camera
+so they never flicker against the skin. Both eye textures are VRAM-compressed (BPTC for the
+colour, S3TC for the glow; no blocks show on the edges close up). Their glow is
+`glow_meshes` "Eyes" in `echo_final.tscn`. Pictures: `docs/echo_face/final/` (front, 3/4,
+both temples, the four expressions, the close-up, the paint and glow, `before_after_eye.jpg`)
+and `docs/echo_face/final/godot/` (close front / 3/4 / back / back 3/4 and from the game
+camera: still, from behind, swimming; four frames each: `tools/character_test.tscn --
+pictures <folder> face`).
 
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the

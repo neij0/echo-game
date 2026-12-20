@@ -271,7 +271,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
   hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
   the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops; her
-  face: one painted eye mesh in the shared shader, drawn after the body, the mouth's keys):
+  face: one painted eye mesh, eyes + mouth in the face shader (no depth writes, no rim), the glow
+  mask, the compressed 1024 x 512 texture with white corners, drawn after the body, the mouth's keys):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
@@ -356,31 +357,43 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
   plays it as soon as the model is shown.
-  **The face** (applied 2026-12-20: face option **B** + eye variant **B+**, softened as the
-  user asked: rounder, the top edge near level, a smooth outer flick, a thin navy liner only
-  at the outer top, the iris deep teal at the top to glowing cyan at the bottom).
-  `tools/blender/apply_echo_face.py` (run once, scene property `echo_face_pass`; backup
-  `art/echo/backup/echo_model_before_eyes.blend`; `-- --pictures <folder>` renders only)
-  builds, with the code and numbers of `tools/blender/make_echo_eye_variants.py`
-  (`EYE_OUTLINE`, colours, `VARIANTS["Bplus"]`; it still makes the variant pictures and never
-  saves the model): **`Eyes`** = both eyes as one decal object, one material `Eyes`, one
-  packed texture `EchoEyes` (2048 x 1024, her right eye in the left half, alpha = the
-  outline): the skin's own cage faces round each eye at the game's subdivision, with the
+  **The face** (applied 2026-12-20: face option **B**'s mouth + the **wide eyes** the user
+  asked for after B+ read tall, narrow, close-set and cross-eyed: proportions of their
+  reference picture, never copied: 38.0 x 27.2 mm seen from the front (1.40 : 1), 28 mm
+  apart, the iris placed so it sits in the middle of the eye seen from the front
+  (`gaze_iris_a` measures the head's curvature), a small white at both corners with no
+  outline round it (soft shades only), a dark navy upper liner boldest at the outer top
+  running into a small soft flick, the iris deep teal at the top to glowing cyan at the
+  bottom; no nose / brows / blush). `tools/blender/apply_echo_face.py` (**re-runnable**: it
+  always opens `art/echo/backup/echo_model_before_eyes.blend`, never writes it again, builds
+  the face and saves `echo_model.blend`; every design number at its top; `-- --measure`
+  prints the design seen from the front; `-- --pictures <folder> [--before <jpg>]
+  [--reference <png>]` renders only, the reference comparison goes to `docs/ref/` only) uses
+  the decal / iris / mouth helpers of `tools/blender/make_echo_eye_variants.py` (which still
+  makes the old variant pictures and never saves the model): **`Eyes`** = both eyes as one
+  decal object, one material `Eyes`, two packed textures: `EchoEyes` (1024 x 512, her right
+  eye in the left half, the lit share baked in, alpha = the outline) and `EchoEyesGlow`
+  (512 x 256 RGB glow mask: the iris glows, the highlights a little, pupil / liner / white
+  not); the skin's own cage faces round each eye at the game's subdivision, with the
   skin's bone weights + Armature, `Lift` 0.5 mm along the normals (export / viewport), and
-  render only `RenderSubdivision` + `RenderOnSkin` (laid on the finer render skin); so the
-  old Eye sheet's jagged edge, temple specks and pose-dependent outline are gone.
+  render only `RenderSubdivision` + `RenderOnSkin` (laid on the finer render skin).
   **`Mouth`** = B's mouth strip centred on the mirror plane (world x = 0.0055), shape keys
   `neutral` (gentle smile) / `smile` / `open` / `sad` (Godot blend shapes). The old `Eye` is
-  in the excluded "Echo sources (not exported)". In Godot: `character.gdshader` has
-  `use_paint` / `paint_texture` (the paint multiplies the colour and the glow, its alpha is
-  the ALPHA: alpha blended like every character surface, which is in the transparent pass
-  anyway) and `depth_bias` (units towards the camera in depth only, written through
-  POSITION, orthographic and perspective); `CharacterModel.face_meshes` ("Eyes", "Mouth" in
-  `echo_final.tscn`): no rim, no see-through pass, no shadow, `face_render_priority` 1 (drawn
-  after the body), `face_depth_bias` 0.0015 (no flicker against the skin at the game camera
-  or close). Pictures: `docs/echo_face/final/` (front, 3/4, the four expressions,
-  `before_after_eye.jpg`), `docs/echo_face/final/godot/` (`tools/character_test.tscn --
-  pictures <folder> face`: close front / 3/4 and the game camera, still and swimming, four
+  in the excluded "Echo sources (not exported)". Both eye textures are VRAM-compressed
+  (`echo_EchoEyes.png.import`: BPTC, high quality; `echo_EchoEyesGlow.png.import`: S3TC).
+  In Godot: `CharacterModel.face_meshes` ("Eyes", "Mouth" in `echo_final.tscn`) get
+  **`shaders/character_face.gdshader`** (`CharacterModel.FACE_SHADER`: `blend_mix,
+  depth_draw_opaque, cull_back`, writes ALPHA so it stays in the transparent pass the sonar
+  skips, and writes no depth at all; `use_paint` / `paint_texture`, `use_glow_mask` /
+  `glow_texture` from the material's emission texture, `depth_bias` = units towards the
+  camera in depth only, through POSITION, orthographic and perspective; no rim uniforms at
+  all, so the mouth has no rim either), no see-through pass, no shadow,
+  `face_render_priority` 1 (drawn after the body), `face_depth_bias` 0.0015 (no flicker
+  against the skin at the game camera or close; nothing shows through from behind). The body
+  shader (`character.gdshader`) has no face code. Pictures: `docs/echo_face/final/` (front,
+  3/4, both temples, the four expressions, close-up, paint + glow, `before_after_eye.jpg`),
+  `docs/echo_face/final/godot/` (`tools/character_test.tscn -- pictures <folder> face`: close
+  front / 3/4 / back / back 3/4 and the game camera, still, from behind and swimming, four
   frames each, the game-camera head enlarged x8); the variants in `docs/echo_face/eyes/`;
   guide in `art/echo/README.md`. From the game camera an eye is a few pixels and the mouth
   is hidden: the face is for close-ups / cutscenes.
