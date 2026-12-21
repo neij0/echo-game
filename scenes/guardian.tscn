@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/sword_ability.gd" id="2_sword"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/sand_trail_maker.gd" id="9_sand"]
 [ext_resource type="Resource" path="res://vfx/guardian_hit_feel.tres" id="10_feel"]
 [ext_resource type="Resource" path="res://vfx/guardian_slash.tres" id="11_slash"]
+[ext_resource type="Script" path="res://scripts/capsule_body.gd" id="12_body"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.32
@@ -28,7 +29,9 @@ glide_drag = 1.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Body" parent="." index="1"]
+[node name="Body" type="MeshInstance3D" parent="." index="1" node_paths=PackedStringArray("player")]
+script = ExtResource("12_body")
+player = NodePath("..")
 color = Color(1, 0.75, 0.25, 1)
 rim_energy = 1.1
 

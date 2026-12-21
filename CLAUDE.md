@@ -19,7 +19,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   maps to the exact screen direction.
 - **Performance target**: 60 FPS at 1080p on a mid-range GPU from about 2018.
 - **Ported to 3D so far** (Phase A): `Player` + `scenes/player.tscn` / `echo.tscn` /
-  `guardian.tscn` (placeholder `CapsuleBody` until the models), `PlayerHealth`,
+  `guardian.tscn` (the Echo wears her final model, see "Echo in the game"; the Guardian is
+  still the placeholder `CapsuleBody`), `PlayerHealth`,
   `PlayerPressure`, `ReviveHelper`, `PlayerSkills`, `ActiveSkill` (base only), `PlayerLight`,
   `PlayerAudio`, `PlayerOverlay` (downed + revive rings), `PulseAbility`, `DistressPulse`,
   `GoalEcho`, `ReadyCue`, `SwordAbility` (placeholder blade), `CloseSense`, `PartnerMending`,
@@ -159,7 +160,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   sense, distress pulse, sonar blocked by rock, the Echo's near light blocked by rock,
   revive decay, mending, goal arrow):
   `godot --headless --path . --fixed-fps 60 res://tools/test_core.tscn`; `tools/test_save.gd`;
-  `tools/check_scripts.tscn`.
+  `tools/check_scripts.tscn`; `tools/test_echo_model.tscn` (headless: the Echo's final model in
+  the game, see "Echo in the game"):
+  `godot --headless --path . --fixed-fps 60 res://tools/test_echo_model.tscn`.
 - **Natural look** (Phase C look-dev, reviewed and **on by default in the real game**:
   `LevelBuilder.natural_look` defaults true; a world with no `WorldConfig.look` still
   falls back to the classic look regardless, so a future world renders as before until
@@ -234,8 +237,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   frame, the frames round a hit and the ring before / after: `docs/combat_feel/` (where
   `slash_before_after.jpg`, made by hand, shows the first pass beside it). `docs/` has a
   `.gdignore`, so Godot never imports the pictures in it.
-- **Character blockouts** (Phase C silhouette pass, second review pending; the game still
-  uses the capsules; **placeholders, not final art**; the pictures in `docs/ref/` are mood
+- **Character blockouts** (Phase C silhouette pass, second review pending; the game uses
+  the hand-made final Echo and the Guardian's capsule, never a blockout; **placeholders,
+  not final art**; the pictures in `docs/ref/` are mood
   references only). Made by `tools/blender/make_character_blockouts.py` ->
   `assets/models/characters/blockout/`. **Final blockouts**: `echo_blockout.glb` (a
   slim skirt and lantern antennae, soft leaf ears swept back, the Comet streamer tail,
@@ -285,7 +289,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   16000`; report only: triangles, flipped / inside-out
   normals, non-manifold, loose, unapplied transforms, height, file size; exit 1 on
   problems), `export_to_godot.py` (the "Echo" collection ->
-  `assets/models/characters/final/echo.glb`; not used by the game yet). The exported Echo
+  `assets/models/characters/final/echo.glb`, the Echo of the game). The exported Echo
   (materials Body / Glow / Petal, painted gradients in the colour attribute "Attribute"
   on the Petal parts) is shown by `scenes/characters/echo_final.tscn`
   in `tools/character_test.tscn` (key E; `-- pictures <folder> final`): `CharacterModel`
@@ -547,13 +551,62 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   only: 2.2 energy, 2.6 range, 0.55 in front of her along her facing and 1.75 high, no
   shadow, no fog; not in `player_lights`), so the world is lit exactly as before. `art/` has a
   `.gdignore`; `*.blend1` backups are ignored; the .blend leaves git above 50 MB.
+- **Echo in the game** (2026-12-21): the Echo plays as her approved hand-made model.
+  `scenes/echo.tscn`'s `Body` is an instance of `scenes/characters/echo_final.tscn` (a
+  `CharacterModel`, `player` = her Player; same node name and index as before, so nothing
+  that looks for "Body" changes). The capsule `Body` moved out of the shared
+  `scenes/player.tscn` into `scenes/guardian.tscn` unchanged (Godot cannot remove an
+  inherited node, and a hidden capsule would still process); the Guardian is still the
+  `CapsuleBody`. Collision shapes, layers, movement, facing, aiming, sonar, health, the
+  camera and the existing `FaceLight` / `PlayerLight` (one each, masks unchanged) are as
+  before. The model is drawn exactly where the Player's interpolated transform is (top
+  level, followed in `_process`), the scale (1.30) is applied once, on its `Model` holder.
+  Animation is the existing tree driven by the real player (speed / cruise speed, input,
+  Stop, smooth turning + bank; no code lean; no Dash on the Echo, so Dart only plays on a
+  real burst along her facing). Two integration fixes in `CharacterModel`: **downed**
+  (`downed_centered`, on for the Echo: the tilt turns the body about its feet, which laid
+  her 1.3 m body in front of her position and outside the revive ring; it is now moved back
+  by half its drawn height x the tilt's sine, so it lies over her position) and the downed
+  change **eases** (smootherstep over the same `change_speed`; the linear ramp started and
+  stopped the 70-degree tilt at full speed). Also: the sword is looked up once, and the
+  glow / rim values are written to the materials only when they change. Nothing on the
+  body flashes on a hit (there never was a body flash: the hurt feedback is the screen-edge
+  `HurtVignette`, the knockback and the swim reacting to it). Measured in the real
+  `game.tscn` (`tools/echo_in_game.tscn`): no bone pops, no turn snap (at most 7.6 deg a
+  frame), feet 16-25 cm above the floor while swimming, materials back to their rest values
+  after pulse + hit, hit while swimming, down + revive + pulse; restarts and deaths pile up
+  nothing. Known, not fixed (locked art): downed, her feet go ~5.6 cm under the sand
+  (`downed_height` 0.02 with the Idle's pointed toes); the line above the thighs in
+  `final_body_front.jpg` is the body cage's own hip / leg fold (geometry, not a shadow,
+  material or the skirt: `docs/echo_in_game/06_diagnostics/`); the raised foot and the
+  tails in `idle_side_f40.jpg` never touch (closest 21 mm, frame 7; the side camera lines
+  them up). Cost (largest Ocean level, 1080p, vsync off, alternating model / capsule in one
+  session): about +0.1 ms a frame (median of 8 pairs), draw calls 203 -> 232, fewer
+  primitives (the capsule was drawn into her light's shadow passes; layer 11 is not).
+  Pictures, sequences, the motion log and the report: `docs/echo_in_game/` (README there).
+  **Future polish (separate tasks, not started)**: a cinematic mouth cavity; advanced facial
+  shape keys, brows and eyelids; knees, feet, toes and fingertips; back anatomy; a
+  pearlescent skin material; wider tail spacing and more secondary motion; more varied
+  petal curvature and tips; a finer close-up mesh for cinematics.
+  **Tools**: `tools/echo_in_game.tscn` (needs a window, `--fixed-fps 60`: the real
+  `game.tscn`, Ocean level 1, spawn seed 4242, creatures frozen except where a section brings
+  one back; `-- <folder> [before_after movement abilities cooperation environment
+  diagnostics lifetime]`; with the model, before_after shows a stand-in capsule (the old
+  look) and the model in the same paused frame; sequences are sheets of crops x2, their
+  numbers in `motion_log.txt`); `tools/blender/diagnose_echo_findings.py` (read only: the
+  two review findings, `-- <folder>`); the level test's benchmark options below.
 - **Level play-test**: `tools/level_test.tscn` (F6): the real Ocean levels (exports
   `stage_index`, `level_index`, `challenge_mode`, `forced_seed`) with the HUD's player
   blocks; a stand-in level flow (shards -> light -> next level; both down = again). Keys:
   N / P level, 1-9 jump, R again, M mode, F freeze creatures, T trails, C cut-away,
   I interpolation, O oxygen drain, L world ambient, B brightness 70 / 100 / 130 %. `-- shots <folder> [level] [pictures]`: pictures (with and without
   the world ambient; a pulse with a creature in reach: flash, front, peak, fade) + FPS
-  benchmark (trails on / off) on the largest level. It loads `worlds/ocean.tres` at run time, which
+  benchmark (trails on / off) on the largest level: average FPS, 1 % low, frame time, render
+  CPU / GPU, frames over 16.7 ms, draw calls, primitives, objects, memory. `bench` = the
+  benchmark only (trails on, 2 s warm-up), `runs N` times; `seed N` = the same layout every
+  run; `ab` = every run twice, the Echo's model and a stand-in capsule, alternating which
+  goes first, with the averages of each (GPU clocks make single runs noisy: compare the
+  pairs). It loads `worlds/ocean.tres` at run time, which
   prints load errors for the scenes whose scripts are still in `legacy2d/` (harmless).
 - **Play-test stage**: `tools/core_test.tscn` (F6): three real Ocean rooms with the real
   classes above, four creatures (one unkillable) that come back after being killed, two test

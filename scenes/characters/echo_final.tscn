@@ -30,3 +30,4 @@ lean_degrees = 11.0
 pulse_flare = 1.5
 downed_height = 0.02
 downed_tilt_degrees = 70.0
+downed_centered = true

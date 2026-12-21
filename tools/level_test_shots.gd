@@ -8,6 +8,12 @@ extends Node
 ## afterglow. Then measures the frame rate (vsync off, 1920x1080) on
 ## that level while the players run about, the creatures hunt and the Echo
 ## pulses: once with the sand trails on, once off (their cost).
+## Each run reports the average FPS, the 1 % low (the FPS of the slowest 1 %
+## of frames), the average frame time, render CPU / GPU per frame, frames over
+## 16.7 ms, draw calls, primitives and objects drawn per frame, and memory.
+## bench_only: no pictures, bench_runs runs with the trails on;
+## compare_capsule: each run twice, the Echo's model then a stand-in capsule
+## (the order alternates run by run), and the averages of each at the end.
 
 @export var test: LevelTest
 @export var folder: String = ""
@@ -15,6 +21,11 @@ extends Node
 @export var bench_level: int = -1
 ## False = pictures only.
 @export var benchmark: bool = true
+## True = the benchmark only (trails on), bench_runs times.
+@export var bench_only: bool = false
+@export var bench_runs: int = 1
+## True = every run twice: the Echo's model, and a stand-in capsule.
+@export var compare_capsule: bool = false
 @export var settle_time: float = 1.0
 @export var bench_time: float = 8.0
 @export var bench_pulse_every: float = 1.6
@@ -32,6 +43,13 @@ var _cpu_ms: float = 0.0
 var _gpu_ms: float = 0.0
 var _slow: int = 0
 var _worst: float = 0.0
+var _frame_times: PackedFloat32Array = []
+var _draw_calls: float = 0.0
+var _primitives: float = 0.0
+var _objects: float = 0.0
+## Label -> list of result dictionaries (compare_capsule).
+var _results: Dictionary[String, Array] = {}
+var _capsule: CapsuleBody
 
 
 func _ready() -> void:
@@ -44,6 +62,10 @@ func _process(delta: float) -> void:
 		return
 	_frames += 1
 	_worst = maxf(_worst, delta)
+	_frame_times.append(delta)
+	_draw_calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	_primitives += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	_objects += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
 	if delta > 1.0 / 60.0:
 		_slow += 1
 	var viewport: RID = get_viewport().get_viewport_rid()
@@ -58,6 +80,10 @@ func _run() -> void:
 	print("LEVEL TEST: world level %d, %d rooms, %d creatures; build %.2f s, of which navigation %.2f s" % [
 		number + 1, test.world.get_level(number / 3, number % 3).rooms.size(), test.builder.get_creatures().size(),
 		test.builder.build_seconds, test.builder.bake_seconds])
+	if bench_only:
+		await _bench_runs(number)
+		get_tree().quit()
+		return
 	test.set_creatures_frozen(true)
 	await _wait(settle_time)
 
@@ -217,17 +243,81 @@ func _walk_loop(seconds: float) -> void:
 			Input.action_release(prefix + "move_" + direction)
 
 
-func _bench(number: int, trails_on: bool) -> void:
+## bench_runs runs with the trails on (compare_capsule: model and capsule,
+## alternating which goes first), then the averages.
+func _bench_runs(number: int) -> void:
+	test.trails.enabled = true
+	for run: int in bench_runs:
+		if not compare_capsule:
+			_results.get_or_add(_echo_label(), []).append(await _bench(number, true))
+			continue
+		var order: Array[bool] = [false, true]
+		if run % 2 == 1:
+			order.reverse()
+		for capsule: bool in order:
+			set_echo_capsule(capsule)
+			_results.get_or_add(_echo_label(), []).append(await _bench(number, true))
+	set_echo_capsule(false)
+	for label: String in _results:
+		var runs: Array = _results[label]
+		var total: Dictionary = {}
+		for result: Dictionary in runs:
+			for key: String in result:
+				total[key] = float(total.get(key, 0.0)) + float(result[key])
+		var count: float = float(runs.size())
+		print("BENCH AVERAGE %s over %d run(s): average %.1f FPS, 1%% low %.1f FPS, frame %.2f ms, render CPU %.2f ms, GPU %.2f ms, frames over 16.7 ms %.1f, draw calls %.0f, primitives %.0f, objects %.0f, static memory %.1f MB, video memory %.1f MB" % [
+			label, runs.size(), total["fps"] / count, total["low_fps"] / count, total["frame_ms"] / count,
+			total["cpu_ms"] / count, total["gpu_ms"] / count, total["slow"] / count, total["draw_calls"] / count,
+			total["primitives"] / count, total["objects"] / count, total["static_mb"] / count, total["video_mb"] / count])
+
+
+## The Echo's look in the benchmark: her own body (false), or a stand-in
+## capsule (true) with the capsule's old settings, her model hidden and not
+## processed. Nothing changes when her body already is a capsule.
+func set_echo_capsule(on: bool) -> void:
+	var body := test.echo.get_node_or_null("Body") as Node3D
+	if body == null or body is CapsuleBody:
+		return
+	if on and _capsule == null:
+		_capsule = CapsuleBody.new()
+		_capsule.name = "BenchCapsule"
+		_capsule.player = test.echo
+		_capsule.color = Color(0.3, 0.9, 1.0)
+		_capsule.rim_energy = 2.2
+		test.echo.add_child(_capsule)
+	if _capsule:
+		_capsule.visible = on
+		_capsule.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	body.visible = not on
+	body.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
+func _echo_label() -> String:
+	var body := test.echo.get_node_or_null("Body") as Node3D
+	if body is CapsuleBody or (_capsule != null and _capsule.visible):
+		return "capsule"
+	return "model"
+
+
+## One benchmark run; returns its numbers.
+func _bench(number: int, trails_on: bool) -> Dictionary:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	# The same spawn seed every run when the seed is forced.
+	test.builder._builds = 0
 	test.start_level(number / 3, number % 3)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	await _wait(1.0)
+	# Warm-up: the build, the first pulses and shaders before counting.
+	await _wait(2.0)
 	_frames = 0
 	_cpu_ms = 0.0
 	_gpu_ms = 0.0
 	_slow = 0
 	_worst = 0.0
+	_frame_times.clear()
+	_draw_calls = 0.0
+	_primitives = 0.0
+	_objects = 0.0
 	var trace_ms: float = 0.0
 	var started: int = Time.get_ticks_usec()
 	_counting = true
@@ -255,6 +345,30 @@ func _bench(number: int, trails_on: bool) -> void:
 		float(_frames) / seconds, _worst * 1000.0, _slow])
 	print("  per frame: render CPU %.2f ms, GPU %.2f ms; pulse rays up to %.1f ms; trail stamps so far %d, puffs %d" % [
 		_cpu_ms / count, _gpu_ms / count, trace_ms, test.trails.stamps_drawn, test.trails.puffs_thrown])
+	# 1 % low: the FPS of the slowest 1 % of frames.
+	var sorted: PackedFloat32Array = _frame_times.duplicate()
+	sorted.sort()
+	var slowest: int = maxi(1, sorted.size() / 100)
+	var slow_total: float = 0.0
+	for i: int in slowest:
+		slow_total += sorted[sorted.size() - 1 - i]
+	var result: Dictionary = {
+		"fps": float(_frames) / seconds,
+		"low_fps": float(slowest) / maxf(slow_total, 0.000001),
+		"frame_ms": seconds * 1000.0 / count,
+		"cpu_ms": _cpu_ms / count,
+		"gpu_ms": _gpu_ms / count,
+		"slow": float(_slow),
+		"draw_calls": _draw_calls / count,
+		"primitives": _primitives / count,
+		"objects": _objects / count,
+		"static_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		"video_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
+	}
+	print("  [%s, seed %d] 1%% low %.1f FPS, frame %.2f ms, draw calls %.0f, primitives %.0f, objects %.0f per frame; static memory %.1f MB, video memory %.1f MB" % [
+		_echo_label(), test.builder.spawn_seed, result["low_fps"], result["frame_ms"], result["draw_calls"], result["primitives"],
+		result["objects"], result["static_mb"], result["video_mb"]])
+	return result
 
 
 func _largest_level() -> int:

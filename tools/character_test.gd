@@ -22,6 +22,9 @@ extends CoreTest
 ## "-- pictures <folder> swim" only her swim strips (start, cruise, dash, the
 ## Stop, a reversal, the Stop again: game camera and side camera).
 ## "-- pictures <folder> face" only her face, close and from the game camera.
+## The Echo wears the final model in the game (her "Body" in echo.tscn): it
+## is reused here as echo_final_model; her capsule (key 0) is a stand-in
+## CapsuleBody with the capsule's old settings, made by this test.
 
 const ECHO_BLOCKOUT: PackedScene = preload("res://scenes/characters/echo_blockout.tscn")
 const GUARDIAN_BLOCKOUT: PackedScene = preload("res://scenes/characters/guardian_blockout.tscn")
@@ -56,6 +59,8 @@ var echo_model: CharacterModel
 var echo_final_model: CharacterModel
 var final_scale_index: int = 2
 var guardian_model: CharacterModel
+## The Echo's stand-in capsule (key 0): she has no capsule of her own any more.
+var echo_capsule: CapsuleBody
 var darkness: Darkness
 var studio_light: bool = false
 var close_view: bool = false
@@ -74,7 +79,15 @@ func _ready() -> void:
 	if calm_start:
 		set_creatures_frozen(true)
 	echo_model = _wear(echo, ECHO_BLOCKOUT)
-	echo_final_model = _wear(echo, ECHO_FINAL)
+	echo_final_model = echo.get_node_or_null("Body") as CharacterModel
+	if echo_final_model == null:
+		echo_final_model = _wear(echo, ECHO_FINAL)
+	echo_capsule = CapsuleBody.new()
+	echo_capsule.name = "TestCapsule"
+	echo_capsule.player = echo
+	echo_capsule.color = Color(0.3, 0.9, 1.0)
+	echo_capsule.rim_energy = 2.2
+	echo.add_child(echo_capsule)
 	guardian_model = _wear(guardian, GUARDIAN_BLOCKOUT)
 	set_variants(echo_variant, guardian_variant)
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
@@ -150,7 +163,7 @@ func set_variants(echo_index: int, guardian_index: int) -> void:
 	_show(echo, echo_model, "echo", -1 if echo_index == HAND else echo_index)
 	echo_final_model.visible = echo_index == HAND
 	if echo_index == HAND:
-		(echo.get_node("Body") as Node3D).visible = false
+		echo_capsule.visible = false
 	_show(guardian, guardian_model, "guardian", guardian_index)
 	# The model carries its own sword: the sword ability's stand-in blade is
 	# hidden (its slash arc and hits stay).
@@ -199,10 +212,15 @@ func _wear(player: Player, scene: PackedScene) -> CharacterModel:
 
 
 func _show(player: Player, model: CharacterModel, character: String, variant: int) -> void:
-	(player.get_node("Body") as Node3D).visible = variant < 0
+	_capsule_of(player).visible = variant < 0
 	model.visible = variant >= 0
 	if variant >= 0:
 		model.set_model(model_of(character, variant))
+
+
+## The player's capsule: the Guardian's own body, the Echo's stand-in.
+func _capsule_of(player: Player) -> Node3D:
+	return echo_capsule if player == echo else player.get_node("Body") as Node3D
 
 
 func _variant_name(variant: int, names: Array[String]) -> String:

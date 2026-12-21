@@ -19,7 +19,10 @@ extends Node3D
 ## B = Brightness option 70 / 100 / 130 %.
 ## "-- shots <folder> [level number] [pictures]" saves pictures and runs the
 ## FPS benchmark on the largest level (LevelTestShots; "pictures" = no
-## benchmark).
+## benchmark). "bench" = the benchmark only (trails on), "runs N" times, with
+## "seed N" the same layout every run; "ab" = each run twice, the Echo's model
+## and a stand-in capsule (LevelTestShots.set_echo_capsule), in alternating
+## order, to compare their cost in one session.
 
 const ECHO_SCENE: PackedScene = preload("res://scenes/echo.tscn")
 const GUARDIAN_SCENE: PackedScene = preload("res://scenes/guardian.tscn")
@@ -100,9 +103,17 @@ func _ready() -> void:
 		var shots := LevelTestShots.new()
 		shots.test = self
 		shots.folder = arguments[1]
-		if arguments.size() >= 3:
+		if arguments.size() >= 3 and arguments[2].is_valid_int():
 			shots.bench_level = int(arguments[2]) - 1
 		shots.benchmark = not arguments.has("pictures")
+		shots.bench_only = arguments.has("bench")
+		shots.compare_capsule = arguments.has("ab")
+		var runs_at: int = arguments.find("runs")
+		if runs_at >= 0 and runs_at + 1 < arguments.size():
+			shots.bench_runs = maxi(int(arguments[runs_at + 1]), 1)
+		var seed_at: int = arguments.find("seed")
+		if seed_at >= 0 and seed_at + 1 < arguments.size():
+			builder.forced_seed = int(arguments[seed_at + 1])
 		add_child(shots)
 		return
 	start_level(stage_index, level_index)

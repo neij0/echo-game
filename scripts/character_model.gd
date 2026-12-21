@@ -1,9 +1,10 @@
 class_name CharacterModel
 extends Node3D
-## A player's 3D model in place of the CapsuleBody. For now it shows the
-## BLOCKOUT placeholders (assets/models/characters/blockout, not final art)
-## in the game, and the hand-made final Echo (characters/final/echo.glb,
-## rigged, with her own looping "Idle") in tools/character_test.tscn.
+## A player's 3D model in place of the CapsuleBody. The Echo wears the
+## hand-made final model in the game (scenes/characters/echo_final.tscn is
+## her "Body" in scenes/echo.tscn); the BLOCKOUT placeholders
+## (assets/models/characters/blockout, not final art) are only shown in
+## tools/character_test.tscn. The Guardian is still a CapsuleBody.
 ## It puts the game's shared character shader on every surface of the model
 ## (the model's own materials only say the colour and the glow of each part),
 ## the same outline through rock as the capsule, sets a standing pose on the
@@ -175,6 +176,14 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 @export_range(0.0, 1.0) var downed_glow_share: float = 0.25
 @export var downed_tilt_degrees: float = 55.0
 @export var downed_height: float = 0.0
+## Downed: move the tilted body back along her facing so the middle of the
+## drawn body lies over the player's position (where the revive ring is), not
+## in front of it (the tilt turns the body about its feet). The amount is half
+## the model's drawn height x the tilt's sine.
+@export var downed_centered: bool = false
+## How fast it goes down and comes back up (share per second; the change
+## eases in and out over that time, so the tilt never starts or stops at full
+## speed).
 @export var change_speed: float = 6.0
 
 @export_group("Chains")
@@ -199,6 +208,14 @@ var _stride: float = 0.0
 var _pulse_pose: float = 0.0
 var _swing: float = 0.0
 var _swing_direction: Vector3 = Vector3.BACK
+## Height of the top of the model at rest (model units, before model_scale).
+var _model_top: float = 0.0
+## The player's SwordAbility, looked up once (null = none).
+var _sword: SwordAbility
+var _sword_checked: bool = false
+## The dim and flare last written to the materials (written only on change).
+var _written_dim: float = -1.0
+var _written_flare: float = -1.0
 ## The swim AnimationTree (null = none) and its parts.
 var _tree: AnimationTree
 var _stop_length: float = 0.0
@@ -274,6 +291,18 @@ func get_hover_height() -> float:
 	return hover_height
 
 
+## How far it is into the downed look (0 standing - 1 down), eased
+## (smootherstep: no jump in speed or acceleration at either end).
+func get_downed_share() -> float:
+	var t: float = clampf(_downed, 0.0, 1.0)
+	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+## How far the drawn body is moved back along her facing (downed_centered).
+func get_downed_shift() -> float:
+	return -_holder.position.z if _holder else 0.0
+
+
 ## Starts the glow flare and the pose of a pulse.
 func flare() -> void:
 	_flare = 1.0
@@ -297,7 +326,7 @@ func _process(delta: float) -> void:
 	var facing: Vector3 = preview_facing
 	if player:
 		facing = player.facing
-		var sword := player.get_node_or_null("Sword") as SwordAbility
+		var sword: SwordAbility = _get_sword()
 		var lunge: Vector3 = sword.get_lunge_offset() if sword else Vector3.ZERO
 		var flat_velocity := Vector3(player.velocity.x, 0.0, player.velocity.z)
 		speed = flat_velocity.length()
@@ -317,16 +346,20 @@ func _process(delta: float) -> void:
 		_turn_towards(facing, delta)
 		rotation.y = _yaw
 	_downed = move_toward(_downed, 1.0 if downed else 0.0, change_speed * delta)
+	var down: float = get_downed_share()
 	_lean = lerpf(_lean, speed_share, 1.0 - exp(-lean_speed * delta))
 	_flare = maxf(_flare - delta / maxf(pulse_flare_time, 0.01), 0.0)
 	if _tree:
 		_update_swim(delta, speed_raw, input_strength, along_facing, dashing, downed)
-	var height: float = lerpf(hover_height + sin(_time * bob_speed) * bob_height, downed_height, _downed)
+	var height: float = lerpf(hover_height + sin(_time * bob_speed) * bob_height, downed_height, down)
 	var lean: float = swim_lean_degrees if _tree else lean_degrees
-	var tilt: float = deg_to_rad(lerpf(lean * _lean, downed_tilt_degrees, _downed))
+	var tilt: float = deg_to_rad(lerpf(lean * _lean, downed_tilt_degrees, down))
+	var back: float = 0.0
+	if downed_centered:
+		back = _model_top * model_scale * 0.5 * sin(deg_to_rad(downed_tilt_degrees)) * down
 	var bank := Transform3D.IDENTITY
 	if smooth_turning:
-		var swim_share: float = clampf(_blend, 0.0, 1.0) * (1.0 - _downed)
+		var swim_share: float = clampf(_blend, 0.0, 1.0) * (1.0 - down)
 		var bank_target: float = clampf(-rad_to_deg(_yaw_velocity) * bank_per_turn_speed * swim_share, -bank_degrees, bank_degrees)
 		var smoothed: Vector2 = _smooth_damp(_bank, bank_target, _bank_velocity, bank_smooth_time, delta)
 		_bank = smoothed.x
@@ -334,16 +367,20 @@ func _process(delta: float) -> void:
 		# A roll about her forward axis (+z), at bank_pivot_height.
 		var pivot := Vector3(0.0, bank_pivot_height, 0.0)
 		bank = Transform3D(Basis(Vector3.BACK, deg_to_rad(_bank)), Vector3.ZERO).translated_local(-pivot).translated(pivot)
-	_holder.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, height, 0.0)) * bank \
+	_holder.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, height, -back)) * bank \
 			* Transform3D(Basis(Vector3.RIGHT, tilt).scaled(Vector3.ONE * model_scale), Vector3.ZERO)
 	if moves and _skeleton:
 		_stride += speed * delta / maxf(moves.stride_length, 0.01) * TAU
 		_pulse_pose = maxf(_pulse_pose - delta / maxf(pulse_pose_time, 0.01), 0.0)
 		_swing = move_toward(_swing, 1.0 if swinging else 0.0, (swing_in if swinging else swing_out) * delta)
 		var aims: Dictionary[String, Vector3] = pose.duplicate()
-		aims.merge(moves.aims(_time, _stride, speed_share * (1.0 - _downed), maxf(_pulse_pose, _swing), _swing_direction), true)
+		aims.merge(moves.aims(_time, _stride, speed_share * (1.0 - down), maxf(_pulse_pose, _swing), _swing_direction), true)
 		_apply_pose(aims)
-	var dim: float = lerpf(1.0, downed_glow_share, _downed)
+	var dim: float = lerpf(1.0, downed_glow_share, down)
+	if dim == _written_dim and _flare == _written_flare:
+		return
+	_written_dim = dim
+	_written_flare = _flare
 	for surface: Dictionary in _surfaces:
 		var material := surface["material"] as ShaderMaterial
 		if material.shader == BODY_SHADER:
@@ -353,6 +390,13 @@ func _process(delta: float) -> void:
 
 func _on_pulse_emitted(_origin: Vector3) -> void:
 	flare()
+
+
+func _get_sword() -> SwordAbility:
+	if not _sword_checked or (_sword != null and not is_instance_valid(_sword)):
+		_sword_checked = true
+		_sword = player.get_node_or_null("Sword") as SwordAbility
+	return _sword
 
 
 ## The AnimationTree of the swim animations (null = none).
@@ -516,6 +560,8 @@ func _build() -> void:
 		_holder.free()
 	_surfaces.clear()
 	_sways.clear()
+	_written_dim = -1.0
+	_written_flare = -1.0
 	_skeleton = null
 	_holder = Node3D.new()
 	_holder.name = "Model"
@@ -527,8 +573,13 @@ func _build() -> void:
 	_see_through.set_shader_parameter("outline_color", outline_color)
 	var instance: Node = model.instantiate()
 	_holder.add_child(instance)
+	_model_top = 0.0
 	for node: Node in instance.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
+		var to_model: Transform3D = (instance as Node3D).global_transform.affine_inverse() * mesh_instance.global_transform \
+				if instance is Node3D else mesh_instance.transform
+		var box: AABB = to_model * mesh_instance.mesh.get_aabb()
+		_model_top = maxf(_model_top, box.end.y)
 		for surface: int in mesh_instance.mesh.get_surface_count():
 			var painted: bool = use_vertex_colors and (mesh_instance.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0
 			var source: Material = mesh_instance.mesh.surface_get_material(surface)

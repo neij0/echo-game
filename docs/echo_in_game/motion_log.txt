@@ -1,0 +1,48 @@
+Echo body: CharacterModel (res://assets/models/characters/final/echo.glb); model scale 1.3; seed 4242; Engine physics 60/s
+01_before_after
+02_movement
+  01_idle: 96 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.165 above the floor, pops 0
+  02_swim_toward_camera: 72 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.206 above the floor, pops 0
+  03_swim_away: 72 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 7.6 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.216 above the floor, pops 0
+  04_swim_side_right: 72 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.214 above the floor, pops 0
+  05_swim_side_left: 72 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.209 above the floor, pops 0
+  06_stop: 60 frames, blend 0.00-1.00, Stop on 45 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.161 above the floor, pops 0
+  07_turn_90: 48 frames, blend 0.86-0.99, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.1 deg, lowest foot 0.231 above the floor, pops 0
+  08_reverse_180: 48 frames, blend 0.62-0.97, Stop on 0 frames, largest turn step 7.6 deg/frame, turn side changes 0, facing error at the end 0.5 deg, lowest foot 0.246 above the floor, pops 0
+  09_slow_analog: 72 frames, blend 0.00-0.46, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.181 above the floor, pops 0
+  10_eight_directions_0: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.209 above the floor, pops 0
+  10_eight_directions_1: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 3.4 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.212 above the floor, pops 0
+  10_eight_directions_2: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.200 above the floor, pops 0
+  10_eight_directions_3: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 3.4 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.211 above the floor, pops 0
+  10_eight_directions_4: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.212 above the floor, pops 0
+  10_eight_directions_5: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 7.5 deg/frame, turn side changes 0, facing error at the end 0.1 deg, lowest foot 0.202 above the floor, pops 0
+  10_eight_directions_6: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 7.6 deg/frame, turn side changes 0, facing error at the end 0.2 deg, lowest foot 0.211 above the floor, pops 0
+  10_eight_directions_7: 54 frames, blend 0.00-0.98, Stop on 0 frames, largest turn step 7.5 deg/frame, turn side changes 0, facing error at the end 0.1 deg, lowest foot 0.211 above the floor, pops 0
+  10_eight_directions: screen right, then every 45 degrees clockwise on screen (right, down-right, down, ...)
+  11_start_stop_repeat: 192 frames, blend 0.00-0.58, Stop on 96 frames, largest turn step 7.6 deg/frame, turn side changes 3, facing error at the end 0.5 deg, lowest foot 0.161 above the floor, pops 0
+  12_into_wall: 120 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.213 above the floor, pops 0
+  13_along_wall_corner: 72 frames, blend 1.00-1.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.233 above the floor, pops 0
+  14_pulse_while_swimming: 60 frames, blend 0.46-1.00, Stop on 0 frames, largest turn step 1.4 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.229 above the floor, pops 0
+03_abilities
+  sonar_sequence: before, then 0.05 / 0.3 / 0.7 / 1.2 / 2.5 s after the pulse (full frames, halved)
+  pulse_flare: 48 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.173 above the floor, pops 0
+  pulse_flare_sequence: every 3rd frame, the pulse on frame 4
+  materials after hurt: 17 surfaces, all back to their rest values
+  pulse_then_damage: 60 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.165 above the floor, pops 0
+  materials 2.5 s after pulse + damage: 17 surfaces, all back to their rest values
+  damage_while_swimming: 60 frames, blend 0.81-1.00, Stop on 0 frames, largest turn step 0.1 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.232 above the floor, pops 0
+  materials 2.5 s after damage while swimming: 17 surfaces, all back to their rest values
+04_cooperation
+  downed_while_swimming: 60 frames, blend 0.00-0.93, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot -0.037 above the floor, pops 0
+  downed: model height 0.020, shifted back 0.695, clearance of the feet -0.056, body middle 0.135 from her position
+  revive: 180 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot -0.057 above the floor, pops 0
+  revived: true
+  after_revival_move_and_pulse: 72 frames, blend 0.00-1.00, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.191 above the floor, pops 0
+  materials 2.5 s after the revival + pulse: 17 surfaces, all back to their rest values
+05_environment
+  behind rock: cut-away openness 0.80
+06_diagnostics
+LIFETIME before 3 restarts + 3 down / revive: { "character_models": 1, "capsules_in_echo": 0, "animation_trees": 1, "animation_players": 1, "lights_in_echo": 2, "materials": 17, "players": 2, "nodes": 755.0, "pulse_connections": 6 }
+LIFETIME after: { "character_models": 1, "capsules_in_echo": 0, "animation_trees": 1, "animation_players": 1, "lights_in_echo": 2, "materials": 17, "players": 2, "nodes": 770.0, "pulse_connections": 6 }
+LIFETIME model follows the player after the restarts: 0.0000 units apart
+LIFETIME materials at rest after it all: 17 surfaces, all back to their rest values

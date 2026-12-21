@@ -1,0 +1,26 @@
+DIAGNOSE c:\Users\NEIJ0\echo-game\art\echo\echo_model.blend (read only)
+A. RAISED FOOT AND TAILS (Idle, every frame, deformed meshes)
+  frame  1: Tail 182.9 mm; Tail.001 29.6 mm; Tail.002 166.0 mm
+  frame 10: Tail 162.9 mm; Tail.001 21.6 mm; Tail.002 152.3 mm
+  frame 20: Tail 144.6 mm; Tail.001 31.9 mm; Tail.002 134.5 mm
+  frame 30: Tail 119.5 mm; Tail.001 45.7 mm; Tail.002 105.5 mm
+  frame 40: Tail 104.3 mm; Tail.001 51.8 mm; Tail.002 75.5 mm
+  frame 50: Tail 132.8 mm; Tail.001 69.0 mm; Tail.002 75.8 mm
+  frame 60: Tail 181.5 mm; Tail.001 66.2 mm; Tail.002 123.6 mm
+  frame 70: Tail 199.4 mm; Tail.001 61.8 mm; Tail.002 167.8 mm
+  frame 80: Tail 182.9 mm; Tail.001 29.6 mm; Tail.002 166.0 mm
+  closest over the Idle: 21.2 mm, frame 7, Tail.001 against Foot.R
+  triangles of a foot crossing a tail, all frames: 0
+B. LINE ABOVE THE THIGHS (Idle frame 1, the view of final_body_front.jpg)
+  1_as_is                      darkest dip down the thighs 0.163 (0-1 brightness) at 0.522 m
+  2_no_shadows                 darkest dip down the thighs 0.140 (0-1 brightness) at 0.522 m
+  3_no_skirt                   darkest dip down the thighs 0.139 (0-1 brightness) at 0.522 m
+  4_no_skirt_no_shadows        darkest dip down the thighs 0.141 (0-1 brightness) at 0.522 m
+  5_flat_material_colours      darkest dip down the thighs 0.021 (0-1 brightness) at 0.528 m
+  6_geometry_matcap            darkest dip down the thighs 0.236 (0-1 brightness) at 0.522 m
+  7_geometry_matcap_no_skirt   darkest dip down the thighs 0.238 (0-1 brightness) at 0.522 m
+  body mesh in the band (as drawn, front, |x| < 9 cm): sharpest fold 66.8 deg, 126 edges over 25 deg, 0 open edges
+  SkirtSide crossing the body: 110 triangle pairs at 0.580-0.686 m
+  SkirtFront crossing the body: 14 triangle pairs at 0.664-0.668 m
+  SkirtBack crossing the body: 0 triangle pairs
+  B_sheet_band_x2.jpg: the band of pictures 1-7 left to right (x2)
