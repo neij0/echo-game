@@ -16,7 +16,7 @@ change):
 How (technical steps on the user's own cage; nothing else of the body moves):
 1. Topology. The head is a subdivided box (21 faces per half). The column of
    the neck at x ~ 18 mm ended at the chin in a triangle; it is carried on
-   up the face to the top of the head (LOOP_EDGES: over the mouth ring, the
+   (from 6 mm beside the centre at the nose) up the face to the top of the head (LOOP_EDGES: over the mouth ring, the
    eye ring, the forehead) and ends there in a five-sided face under the
    crown (the back of the head keeps its own topology: the triangle budget
    allows no loop round it), which makes the chin's triangle two
@@ -58,6 +58,14 @@ surface at export (export_to_godot.py SMOOTH_NORMALS); a ring across the head
 was tried and left off (HEAD_RING_TRIED: it narrowed the head). The parts
 seated on the head (SEATED) weigh more in the fit, so they stay on the skin
 (the report gives how far the skin moved under each).
+
+Gameplay polish (2026-12-21, the gameplay face locked after it): the mouth sat
+in a dent (the dip under the nose, spread ~13 mm a side by the cage, put the
+mouth's area 1.3 mm behind the face beside it: left off, DIP_TRIED; a soft
+fullness makes it convex across), and the nose read as a band across the face
+(its cage vertex had neighbours 6 mm below but 13 mm beside it; the column
+beside it now starts 6 mm from the centre, LOOP_EDGES, and the face's turn under
+the nose is relaxed). No faces added.
 
 Files: SOURCE (the model before this pass; made once from BASE, never written
 again) -> BASE (art/echo/backup/echo_model_before_eyes.blend, the file
@@ -143,8 +151,11 @@ POSITION_TOLERANCE = 0.0005
 # The loop up the face: (role, edge split from vertex A towards B at this
 # share). Each new vertex is named; consecutive ones are joined across the
 # face between them.
+# (gameplay polish: loop_mouth at 0.12 = 6 mm from the centre, was 0.25 =
+# 13 mm: the nose's cage vertex had its neighbours 6 mm below it and 13 mm
+# beside it, so any nose bump spread sideways into a ridge across the face.)
 LOOP_EDGES = (
-    ("loop_mouth", ("mouth_ring", "mouth_ring_corner", 0.25)),
+    ("loop_mouth", ("mouth_ring", "mouth_ring_corner", 0.12)),
     ("loop_eye", ("eye_ring", "eye_ring_corner", 0.16)),
     ("loop_top", ("forehead_top", "top_corner", 0.30)),
 )
@@ -167,13 +178,15 @@ NOSE_ROWS = (
 # the cage); everything else keeps its place. The old skin is the target
 # wherever no brush reaches: the forehead, the eyes, the top, the back.
 BRUSHES = (
-    # the tiny soft nose: the old skin's most forward point, narrowed (its
-    # sides drawn back towards the cheeks) and lifted a little
-    ((0.0, -0.117, 0.8140), 0.0032, 0.0026),
-    ((0.013, -0.113, 0.8140), 0.0050, -0.0014),
-    # the gentle dip under it, where the mouth sits
-    ((0.0, -0.114, 0.8060), 0.0035, -0.0020),
-    ((0.0, -0.111, 0.8010), 0.0035, -0.0010),
+    # the tiny soft nose: the old skin's most forward point, a small round
+    # tip (gameplay polish: on the column beside it, now 6 mm from the
+    # centre, it stays local instead of a ridge across the face), its sides
+    # drawn back a little
+    ((0.0, -0.117, 0.8150), 0.0030, 0.0024),
+    ((0.007, -0.114, 0.8135), 0.0030, -0.0008),
+    # the mouth area gently full, convex across from the cheeks (the dip
+    # brushes that were here made a trough the mouth sat in: DIP_TRIED)
+    ((0.0, -0.110, 0.8015), 0.0055, 0.0006),
     # a small rounded chin
     ((0.0, -0.104, 0.7945), 0.0045, 0.0036),
     # the flat plate under the jaw lowered into a slope, in the middle and
@@ -199,12 +212,23 @@ BRUSHES = (
     ((0.0150, -0.022, 0.7905), 0.0060, 0.0055),
     ((0.0100, -0.014, 0.7900), 0.0055, 0.0035),
 )
+# (gameplay polish, 2026-12-21) the first pass's dip under the nose, left
+# off: the cage spread it ~13 mm to each side, the mouth's area came out
+# 1.3 mm behind the face beside it, a trough the mouth sat in.
+DIP_TRIED = (
+    ((0.0, -0.114, 0.8060), 0.0035, -0.0020),
+    ((0.0, -0.111, 0.8010), 0.0035, -0.0010),
+)
 BRUSH_REACH = 3.0     # brushes act within this many sigmas
 # Then the target is relaxed where the neck meets the head (a smoothing brush:
 # centre, radius (sigma), strength 0-1, mirrored): pushing a hollow out along
 # its normals folds the offset where the normals converge; relaxing the target
 # turns that corner into one soft fillet.
 RELAX = (
+    # the face's turn from the upright upper face into the sloping lower face,
+    # beside the nose (gameplay polish: the first pass had tightened it into
+    # one line across the face, read as a wide shadow band under the nose)
+    ((0.018, -0.114, 0.8110), 0.0060, 0.6),
     ((0.0, -0.060, 0.7760), 0.0100, 1.0),
     ((0.018, -0.052, 0.7770), 0.0100, 1.0),
     ((0.026, -0.034, 0.7790), 0.0090, 0.8),

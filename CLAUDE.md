@@ -423,8 +423,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   (`echo_model_before_eyes.blend`; guard + `--force` / `--output <blend>` like the face's).
   Technical work on the user's cage: the neck column carried up the face and two short rows
   under the nose (+4 cage faces a half), then one least-squares fit of the lower head's cage
-  to a target = the old skin pushed by soft `BRUSHES` (a tiny soft nose bump, the dip where
-  the mouth sits, a small round chin, soft cheeks, the jaw's underside sloping into the
+  to a target = the old skin pushed by soft `BRUSHES` (a tiny soft nose tip, the mouth's
+  area gently full, a small round chin, soft cheeks, the jaw's underside sloping into the
   neck) and smoothed by `RELAX` (the neck rising into the head in one soft fillet, all round
   to the nape; the jaw's outer edge relaxed from below); the parts seated on the head
   (`SEATED`) weigh more in the fit and stay on the skin; Head / Neck weights blend over the
@@ -432,10 +432,10 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   head was tried and left off: it narrowed the head, `HEAD_RING_TRIED`). The skin renders at
   subdivision level 3 (close-ups); the game mesh stays level 1. Order: sculpt ->
   `apply_echo_face.py -- --brows` (`--force` once: its guard sees the new skin) ->
-  `export_to_godot.py`. Applied face (Eyes+Brows): eye 33.0 x 37.6 mm seen from the front,
+  `export_to_godot.py`. Applied face (Eyes+Brows): eye 33.0 x 37.8 mm seen from the front,
   inner corners 28.2 mm apart; `Brows` decal (`echo_EchoBrows.png`, 512 x 256, in
   `face_meshes` with "Eyes" and "Mouth", the face shader); the **blush** is painted into the
-  eye texture on the cheek under each eye's outer corner (`BLUSH_OFFSET` (14, -21) mm), its
+  eye texture on the cheek under each eye's outer corner (`BLUSH_OFFSET` (13.5, -19.5) mm), its
   oval measured over the skin (`BLUSH_SURFACE`, rays: round on the turned cheek, not
   stretched) and the decal keeps the cheek faces that turn away (`DECAL_MIN_FACING` 0), so it
   sits on the cheek in front, 3/4 and profile; the glow mask is normalised per pixel (the
@@ -443,13 +443,45 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   **Smooth normals** (`export_to_godot.py` `SMOOTH_NORMALS`): the level-1 game mesh of the
   skin and the decals on it get the normals of the level-3 surface (a temporary copy + a
   Data Transfer modifier at export), so the coarse head shows no facets in Godot at no
-  triangle cost (the silhouette stays level 1). 15,912 / 16,000 triangles. Pictures:
+  triangle cost (the silhouette stays level 1). 15,936 / 16,000 triangles. Pictures:
   `docs/echo_face/final/` (+ `final_profile_left|right.jpg`, `final_neck_<pose>_<side|below>`
   in Idle 1 / 40 and Swim 10 / 30), `docs/echo_face/final/godot/` (+ `face_close_soft_*`:
   the studio light at `face_soft_light` with the FaceLight off), and in `docs/ref/` only
   `echo_profile_vs_reference.jpg` beside the user's `echo_profile_ref.png`. In the right
   profile the review studio's high key light leaves the underside of the head (a downward
   slope, no groove) dark; the left profile is lit by the fill.
+  **Gameplay face polish (2026-12-21): the gameplay face is LOCKED** (eyes, brows, head
+  proportions, body, parts and animations untouched; eye 33.0 x 37.8 mm, was 37.6: the
+  cheek skin under the lower lid moved a fraction of a mm). Diagnosed before changing
+  anything (`docs/echo_face/polish/`): (1) the mouth sat in a real dent (geometry: the first
+  pass's dip brushes, spread by the cage ~13 mm a side, put the mouth's area 1.3 mm behind
+  the face beside it): the dip is gone (`DIP_TRIED`), a soft fullness makes it convex across
+  (now 0.7 mm in front), the chin kept; (2) the nose read as a horizontal band (geometry +
+  topology: its cage vertex had neighbours 6 mm below but 13 mm beside it, so a bump became
+  a ridge across the face, and the face's turn from the upright upper face into the sloping
+  lower face had been tightened into one line): the column beside it moved in to 6 mm
+  (`LOOP_EDGES` loop_mouth 0.12, no triangles added), a small round tip, that turn relaxed
+  beside the nose; (3) the blush: wider, softer falloff, lower peak, warmer centre
+  (`BLUSH_*`), round on the cheek in profile; (4) the "helmet line" on the side / back of
+  the head is the **ears' cast shadow** in the review studio (gone with the ears hidden or
+  shadows off; bare skin and zebra stripes smooth, and the exported glb's normals
+  continuous): no mesh defect, nothing changed; in Godot from behind the line is the
+  FaceLight's terminator (a shadowless point light above and in front of her); (5) the dark
+  band under the right jaw is the key light's terminator (gone under the soft right-side
+  fill with the same model): lighting, no geometry change. Review pictures:
+  `tools/blender/review_echo_face.py` (`-- --pictures <folder>`: front, both 3/4, both
+  profiles, both rear 3/4, back, four expressions x four views, nose / mouth / chin
+  close-ups, the neck in Idle / Swim; the ORIGINAL studio and a SOFT review studio (softer
+  key, a fill on her right side, AgX base contrast; review renders only, never the game's
+  light); `-- --compare <before> <after> <out>`): `docs/echo_face/polish/before_after/`
+  (original studio, before | after), `soft/`, `lighting_only/` (the final model, original
+  vs soft light), `seam/` (the helmet-line diagnosis, Blender + exported glb). Godot
+  close-ups now also from the side and, in soft light, from the side and behind.
+  **Future cutscene work** (not in the gameplay face): a mouth cavity (inside, teeth /
+  tongue if wanted), better cinematic shape keys (lips shaping, cheeks raising with the
+  smile, eyelids / blinks, brows moving), advanced dialogue expressions (visemes for
+  speech), and, if the budget allows, a finer head for the close-up silhouette (the game
+  mesh is level 1: a few corners show at the top of the head in close-ups).
   **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of

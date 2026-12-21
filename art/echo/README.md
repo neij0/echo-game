@@ -291,7 +291,7 @@ blender --background art/echo/echo_model.blend --python tools/blender/export_to_
 - `sculpt_echo_face.py` always starts from `backup/echo_model_before_face_sculpt.blend` (your
   model before it; never written again) and saves `backup/echo_model_before_eyes.blend`, the
   file the face is built on. Every number is at the top of the script (`BRUSHES`, `RELAX`):
-  a tiny soft nose bump, a gentle dip for the mouth, a small round chin, soft cheeks, the
+  a tiny soft nose tip, the mouth's area gently full, a small round chin, soft cheeks, the
   jaw's underside sloping into the neck, and the neck rising into the head in one soft
   fillet all the way round to the nape. Only the lower head's cage moves; above the jaw the
   skin stays within ~1.4 mm of yours, and the parts sitting on the head (antennae, crown,
@@ -305,6 +305,35 @@ blender --background art/echo/echo_model.blend --python tools/blender/export_to_
 - Pictures: `docs/echo_face/final/` (+ both profiles and the chin / neck in the Idle and the
   Swim from the side and from below), `docs/echo_face/final/godot/` (+ soft-light
   close-ups), and beside your profile reference in `docs/ref/` only.
+
+### Gameplay face polish (2026-12-21): the gameplay face is locked
+Same run order as above (sculpt, then the face with `--brows`, then the export). What
+changed, and why (each cause was checked before anything changed):
+- **The mouth sat in a dent.** Real geometry: the first sculpt's "dip" under the nose spread
+  about 13 mm to each side, so the mouth's area was 1.3 mm behind the face beside it. The
+  dip is gone (`DIP_TRIED` keeps its numbers) and a soft fullness makes the area gently
+  convex from the cheeks; the small round chin stays.
+- **The nose read as a wide horizontal shadow.** Geometry and topology: the nose's cage
+  point had its neighbours 6 mm below it but 13 mm beside it, so any bump became a ridge
+  across the face. The column beside it now sits 6 mm from the centre (no triangles
+  added), the tip is small and round, and the face's turn under the nose is softened.
+- **The blush** is wider and softer (a gentler falloff, a lower peak, a slightly warmer
+  centre): `BLUSH_*` in `apply_echo_face.py`.
+- **The helmet-like line** on the side and back of the head is the ears' shadow from the
+  review light: it disappears with the ears hidden or shadows off, and the skin itself is
+  smooth (zebra stripes in `docs/echo_face/polish/seam/`). Nothing on the mesh was changed.
+- **The dark band under the right jaw** is the review key light (it disappears under a soft
+  fill from her right, same model).
+
+Pictures: `blender --background art/echo/echo_model.blend --python
+tools/blender/review_echo_face.py -- --pictures <folder>` renders every view with the
+original review light and with a soft review light (pictures only; the game's light is not
+touched); `-- --compare <before> <after> <out>` puts two sets side by side. Results:
+`docs/echo_face/polish/before_after/` (same camera and light), `soft/`, `lighting_only/`,
+`seam/`.
+
+Later, for cutscenes only: a mouth cavity, better cinematic shape keys (lips, cheeks with
+the smile, blinks, brows) and dialogue expressions.
 
 ## The refinement pass (2026-12-13)
 A one-time pass on your model, asked for after seeing her in the game: it improves the

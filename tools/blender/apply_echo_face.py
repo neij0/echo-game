@@ -332,12 +332,21 @@ BROW_SOFT = 0.30
 # from the eye's centre (a outwards, b up, mm), radii, colour, strength; it
 # fades out before the texture's border (BLUSH_BORDER mm inside it), and the
 # eyes' decal reaches over it (BLUSH_REACH radii).
-BLUSH_OFFSET = (14.0, -21.0)
-BLUSH_RADII = (11.5, 7.0)
-BLUSH_COLOR = (0.960, 0.600, 0.650)
-BLUSH_ALPHA = 0.45
-BLUSH_BORDER = 3.0
-BLUSH_REACH = 1.3
+# Gameplay polish (2026-12-21): it read as two small pink dots (a steep
+# falloff, exp(-2.2 r^2), radii 11.5 x 7 mm, strength 0.45), so it is wider and
+# softer now: a gentle falloff (BLUSH_FALLOFF), a lower peak, a slightly warmer
+# centre (BLUSH_CENTRE_COLOR) fading into a cooler pink edge, and it fades out
+# well inside the texture (BLUSH_BORDER) so no edge of it is ever straight.
+BLUSH_OFFSET = (13.5, -19.5)
+BLUSH_RADII = (13.0, 8.5)
+BLUSH_COLOR = (0.960, 0.620, 0.680)
+BLUSH_CENTRE_COLOR = (0.975, 0.540, 0.560)
+BLUSH_CENTRE_SHARE = 2.5   # the warm centre: exp(-this x r^2)
+BLUSH_FALLOFF = 1.5        # strength exp(-this x r^2), r = 1 on the radii
+BLUSH_CUT = (1.6, 2.1)     # ... and to nothing between these r
+BLUSH_ALPHA = 0.34
+BLUSH_BORDER = 5.0
+BLUSH_REACH = 2.1
 # The texture is laid flat in the eye's frame, and under the eye's outer
 # corner the cheek turns to the side: an oval painted flat came out as a long
 # streak round the cheek. So the oval is measured along the skin (the
@@ -694,7 +703,15 @@ def blush_cover(a, b):
     half = DECAL_EXTENT * 500.0
     border = ((1.0 - smooth(half - BLUSH_BORDER, half, numpy.abs(a)))
               * (1.0 - smooth(half - BLUSH_BORDER, half, numpy.abs(b))))
-    return numpy.exp(-2.2 * oval ** 2) * (1.0 - smooth(1.6, 2.0, oval)) * border * BLUSH_ALPHA
+    return (numpy.exp(-BLUSH_FALLOFF * oval ** 2) * (1.0 - smooth(BLUSH_CUT[0], BLUSH_CUT[1], oval)) * border
+            * BLUSH_ALPHA)
+
+
+def blush_colour(a, b):
+    """The blush's colour: warmer in the centre, a cooler pink outwards."""
+    centre = numpy.exp(-BLUSH_CENTRE_SHARE * blush_oval(a, b) ** 2)
+    return eyes.mix(numpy.broadcast_to(numpy.asarray(BLUSH_COLOR, dtype=numpy.float32), a.shape + (3,)),
+                    BLUSH_CENTRE_COLOR, centre)
 
 
 def with_blush(colour, a, b):
@@ -703,7 +720,7 @@ def with_blush(colour, a, b):
     alpha = colour[..., 3]
     total = alpha + cover * (1.0 - alpha)
     rgb = (colour[..., :3] * alpha[..., None]
-           + numpy.asarray(BLUSH_COLOR, dtype=numpy.float32) * (cover * (1.0 - alpha))[..., None])
+           + blush_colour(a, b) * (cover * (1.0 - alpha))[..., None])
     rgb = rgb / numpy.maximum(total, 1e-6)[..., None]
     return numpy.dstack([rgb, total]).astype(numpy.float32)
 

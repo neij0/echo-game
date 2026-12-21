@@ -213,10 +213,10 @@ func _face_pictures() -> void:
 	test.set_variants(CharacterTest.HAND, CharacterTest.FINAL)
 	test.set_final_scale(test.final_scale_index)
 	test.set_close_view(true, face_view)
-	# front, 3/4, and from behind (the eyes, brows and mouth must not show
+	# front, 3/4, the side and from behind (the eyes, brows and mouth must not show
 	# through), in the game's darkness with her face light
 	var turns: Dictionary[String, Vector3] = {"front": -away, "34": (-away + right * 0.8).normalized(),
-		"back": away, "back34": (away + right * 0.8).normalized()}
+		"back": away, "back34": (away + right * 0.8).normalized(), "side": right}
 	for turn: String in turns:
 		_place_pair(start, right, away, 0.6)
 		test.echo.facing = turns[turn]
@@ -234,7 +234,9 @@ func _face_pictures() -> void:
 	var face_light := test.echo.find_child("FaceLight", true, false) as Light3D
 	if face_light:
 		face_light.visible = false
-	for turn: String in ["front", "34"]:
+	# (and from the side and behind: the head's shading under a second light
+	# direction, gameplay face polish 2026-12-21)
+	for turn: String in ["front", "34", "side", "back", "back34"]:
 		_place_pair(start, right, away, 0.6)
 		test.echo.facing = turns[turn]
 		await _wait(settle_time)

@@ -139,11 +139,16 @@ func _check_final_echo_face() -> void:
 				"final Echo: the eye texture is transparent round the eye and teal / cyan in the iris (%s)" % iris)
 			_check(white.a > 0.9 and minf(white.r, minf(white.g, white.b)) > 0.7,
 				"final Echo: the white shows at the outer corner (%s)" % white)
-			var blush: Color = _eye_pixel(image, 14.0, -21.0)
-			var below: Color = _eye_pixel(image, 14.0, -29.5)
-			_check(blush.a > 0.2 and blush.r > blush.b and blush.r > blush.g and below.a < 0.05,
+			var blush: Color = _eye_pixel(image, 13.5, -20.5)
+			var below: Color = _eye_pixel(image, 13.5, -29.5)
+			var outer: Color = _eye_pixel(image, 18.0, -20.5)
+			var lower: Color = _eye_pixel(image, 10.0, -24.0)
+			_check(blush.a > 0.2 and blush.a < 0.4 and blush.r > blush.b and blush.r > blush.g and below.a < 0.05,
 				"final Echo: the blush is one soft patch under the eye, gone before the texture's edge (%s, %s)"
 				% [blush, below])
+			_check(outer.a > 0.13 and outer.a < blush.a and lower.a > 0.06 and lower.a < blush.a and outer.r > outer.b,
+				"final Echo: the blush fades out gradually: still faintly pink towards the side and below (no small dot) (%s, %s)"
+				% [outer, lower])
 			var mask_texture: Texture2D = material.get_shader_parameter("glow_texture")
 			_check(bool(material.get_shader_parameter("use_glow_mask")) and mask_texture != null,
 				"final Echo: the eyes have their glow mask")
