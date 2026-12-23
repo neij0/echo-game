@@ -29,6 +29,8 @@ extends Node
 @export var settle_time: float = 1.0
 @export var bench_time: float = 8.0
 @export var bench_pulse_every: float = 1.6
+## False = the players only swim about (no pulses).
+@export var bench_pulses: bool = true
 ## Overview picture: camera view height (units) and ambient light.
 @export var overview_size: float = 80.0
 @export var overview_ambient: float = 2.0
@@ -329,8 +331,9 @@ func _bench(number: int, trails_on: bool) -> Dictionary:
 		for prefix: String in ["p1_", "p2_"]:
 			Input.action_press(prefix + "move_" + direction)
 		await get_tree().physics_frame
-		test.sonar.add_pulse(test.echo.global_position, (test.echo.get_node("Pulse") as PulseAbility).get_radius(), 0.8)
-		trace_ms = maxf(trace_ms, test.sonar.last_trace_ms)
+		if bench_pulses:
+			test.sonar.add_pulse(test.echo.global_position, (test.echo.get_node("Pulse") as PulseAbility).get_radius(), 0.8)
+			trace_ms = maxf(trace_ms, test.sonar.last_trace_ms)
 		await _wait(minf(bench_pulse_every, left))
 		for prefix: String in ["p1_", "p2_"]:
 			Input.action_release(prefix + "move_" + direction)
@@ -340,8 +343,8 @@ func _bench(number: int, trails_on: bool) -> Dictionary:
 	var seconds: float = float(Time.get_ticks_usec() - started) / 1000000.0
 	var count: float = maxf(float(_frames), 1.0)
 	var size: Vector2i = get_window().size
-	print("LEVEL TEST FPS (vsync off, %dx%d, trails %s, %d creatures, pulsing): average %.0f, worst frame %.1f ms, frames over 16.7 ms: %d" % [
-		size.x, size.y, "ON" if trails_on else "off", get_tree().get_nodes_in_group("creatures").size(),
+	print("LEVEL TEST FPS (vsync off, %dx%d, trails %s, %d creatures, %s): average %.0f, worst frame %.1f ms, frames over 16.7 ms: %d" % [
+		size.x, size.y, "ON" if trails_on else "off", get_tree().get_nodes_in_group("creatures").size(), "pulsing" if bench_pulses else "no pulses",
 		float(_frames) / seconds, _worst * 1000.0, _slow])
 	print("  per frame: render CPU %.2f ms, GPU %.2f ms; pulse rays up to %.1f ms; trail stamps so far %d, puffs %d" % [
 		_cpu_ms / count, _gpu_ms / count, trace_ms, test.trails.stamps_drawn, test.trails.puffs_thrown])

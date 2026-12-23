@@ -1,0 +1,88 @@
+Ocean atmosphere looks: seed 4242, 1920 x 1080, brightness 100 %. Numbers are 0-255 on screen.
+01_dark_before_pulse
+  hidden ( 590 spots)   Now mean 0.4 p95 0.7   A mean 0.3 p95 0.5 (largest rise +0.0)   B mean 0.1 p95 0.4 (largest rise -0.1)   C mean 0.3 p95 0.5 (largest rise -0.0)
+  near   ( 127 spots)   Now mean 32.5 p95 65.7   A mean 33.0 p95 60.5 (largest rise +2.9)   B mean 31.1 p95 72.1 (largest rise +11.4)   C mean 32.0 p95 64.2 (largest rise +0.5)
+02_pulse_impact
+  hidden ( 151 spots)   Now mean 0.5 p95 0.9   A mean 0.3 p95 0.7 (largest rise -0.1)   B mean 0.2 p95 0.5 (largest rise -0.1)   C mean 0.3 p95 0.6 (largest rise -0.1)
+  near   ( 126 spots)   Now mean 76.0 p95 221.3   A mean 77.7 p95 220.8 (largest rise +5.8)   B mean 74.8 p95 227.5 (largest rise +13.7)   C mean 76.7 p95 222.9 (largest rise +16.7)
+  lit    ( 947 spots)   Now mean 3.6 p95 26.0   A mean 3.9 p95 29.4 (largest rise +5.1)   B mean 2.7 p95 20.5 (largest rise -0.1)   C mean 3.6 p95 26.6 (largest rise +2.1)
+03_pulse_ring
+  hidden ( 153 spots)   Now mean 0.5 p95 0.9   A mean 0.3 p95 0.7 (largest rise -0.1)   B mean 0.2 p95 0.5 (largest rise -0.1)   C mean 0.3 p95 0.7 (largest rise -0.1)
+  near   ( 127 spots)   Now mean 47.2 p95 74.7   A mean 53.1 p95 77.0 (largest rise +9.0)   B mean 49.4 p95 81.1 (largest rise +11.9)   C mean 49.9 p95 75.0 (largest rise +31.9)
+  lit    ( 944 spots)   Now mean 12.0 p95 39.9   A mean 13.0 p95 42.8 (largest rise +8.9)   B mean 12.6 p95 42.4 (largest rise +5.8)   C mean 13.5 p95 49.1 (largest rise +37.3)
+04_pulse_full
+  hidden ( 153 spots)   Now mean 1.6 p95 7.7   A mean 1.4 p95 7.3 (largest rise +1.0)   B mean 1.1 p95 6.5 (largest rise -0.2)   C mean 1.5 p95 8.2 (largest rise +4.6)
+  near   ( 127 spots)   Now mean 39.9 p95 69.1   A mean 45.0 p95 71.3 (largest rise +8.1)   B mean 40.7 p95 77.2 (largest rise +12.5)   C mean 41.6 p95 70.6 (largest rise +13.5)
+  lit    ( 944 spots)   Now mean 5.4 p95 20.8   A mean 7.6 p95 26.3 (largest rise +7.9)   B mean 4.8 p95 18.4 (largest rise +1.8)   C mean 6.1 p95 22.2 (largest rise +16.0)
+05_afterglow
+  hidden ( 153 spots)   Now mean 0.9 p95 2.8   A mean 0.7 p95 2.5 (largest rise +0.5)   B mean 0.5 p95 1.9 (largest rise -0.2)   C mean 0.7 p95 2.9 (largest rise +1.9)
+  near   ( 127 spots)   Now mean 36.6 p95 64.6   A mean 39.6 p95 66.0 (largest rise +5.4)   B mean 36.6 p95 75.5 (largest rise +12.6)   C mean 37.2 p95 66.4 (largest rise +8.8)
+  lit    ( 944 spots)   Now mean 3.8 p95 17.3   A mean 5.0 p95 20.9 (largest rise +5.3)   B mean 3.2 p95 14.8 (largest rise +1.9)   C mean 4.0 p95 18.9 (largest rise +11.5)
+06_fading
+  hidden ( 153 spots)   Now mean 0.6 p95 1.3   A mean 0.4 p95 1.1 (largest rise -0.1)   B mean 0.2 p95 0.8 (largest rise -0.2)   C mean 0.4 p95 1.2 (largest rise +0.4)
+  near   ( 127 spots)   Now mean 32.8 p95 65.2   A mean 33.4 p95 61.2 (largest rise +2.8)   B mean 31.9 p95 73.5 (largest rise +12.6)   C mean 32.7 p95 64.1 (largest rise +1.8)
+  lit    ( 944 spots)   Now mean 2.5 p95 13.7   A mean 2.6 p95 15.8 (largest rise +2.5)   B mean 1.8 p95 9.6 (largest rise +1.3)   C mean 2.5 p95 14.0 (largest rise +3.4)
+07_dark_again
+  hidden ( 590 spots)   Now mean 0.4 p95 0.6   A mean 0.3 p95 0.5 (largest rise +0.0)   B mean 0.1 p95 0.4 (largest rise -0.1)   C mean 0.3 p95 0.5 (largest rise -0.0)
+  near   ( 127 spots)   Now mean 32.1 p95 63.8   A mean 32.6 p95 58.6 (largest rise +2.6)   B mean 31.0 p95 72.5 (largest rise +12.5)   C mean 31.7 p95 62.5 (largest rise +0.3)
+08_together_swimming
+  hidden ( 557 spots)   Now mean 0.4 p95 0.6   A mean 0.3 p95 0.5 (largest rise +0.0)   B mean 0.1 p95 0.4 (largest rise -0.1)   C mean 0.3 p95 0.5 (largest rise -0.0)
+  near   ( 137 spots)   Now mean 29.5 p95 60.4   A mean 29.8 p95 56.3 (largest rise +2.7)   B mean 28.3 p95 68.5 (largest rise +13.1)   C mean 28.8 p95 59.3 (largest rise +0.4)
+09_echo_into_the_dark
+  hidden ( 191 spots)   Now mean 0.7 p95 1.4   A mean 0.5 p95 1.0 (largest rise +0.1)   B mean 0.3 p95 0.7 (largest rise -0.1)   C mean 0.5 p95 1.0 (largest rise -0.0)
+  near   ( 184 spots)   Now mean 20.6 p95 55.6   A mean 20.7 p95 51.1 (largest rise +3.6)   B mean 20.1 p95 65.1 (largest rise +13.3)   C mean 20.3 p95 54.5 (largest rise +0.7)
+10_guardian_separated
+  hidden ( 269 spots)   Now mean 0.7 p95 1.4   A mean 0.6 p95 1.2 (largest rise +0.5)   B mean 0.3 p95 0.7 (largest rise -0.1)   C mean 0.5 p95 1.1 (largest rise +0.1)
+  near   ( 184 spots)   Now mean 21.8 p95 62.2   A mean 21.9 p95 58.0 (largest rise +3.6)   B mean 21.1 p95 69.6 (largest rise +13.5)   C mean 21.4 p95 60.8 (largest rise +0.3)
+11_creatures_before_pulse
+  hidden ( 466 spots)   Now mean 0.6 p95 1.2   A mean 0.4 p95 0.9 (largest rise -0.0)   B mean 0.2 p95 0.5 (largest rise -0.1)   C mean 0.4 p95 0.8 (largest rise -0.0)
+  near   ( 164 spots)   Now mean 24.5 p95 57.4   A mean 24.9 p95 53.6 (largest rise +2.6)   B mean 23.5 p95 64.6 (largest rise +11.8)   C mean 24.2 p95 55.7 (largest rise +0.3)
+  creature sensed (1.4 from the Guardian): body / ground   Now 22.2 / 4.8   A 21.8 / 5.2   B 19.4 / 3.6   C 21.9 / 4.6
+  creature in the open (7 from her): body / ground   Now 0.0 / 0.3   A 0.0 / 0.2   B 0.0 / 0.1   C 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   A 0.0 / 0.3   B 0.0 / 0.2   C 0.0 / 0.3
+12_creatures_pulse
+  hidden ( 210 spots)   Now mean 1.5 p95 5.0   A mean 1.2 p95 4.6 (largest rise +0.9)   B mean 0.8 p95 3.9 (largest rise -0.3)   C mean 1.2 p95 4.7 (largest rise +3.2)
+  near   ( 164 spots)   Now mean 35.2 p95 66.6   A mean 39.8 p95 67.5 (largest rise +9.9)   B mean 35.3 p95 77.3 (largest rise +11.9)   C mean 36.2 p95 65.7 (largest rise +9.2)
+  lit    ( 829 spots)   Now mean 6.1 p95 24.1   A mean 9.0 p95 29.0 (largest rise +9.9)   B mean 5.4 p95 21.8 (largest rise +4.2)   C mean 6.9 p95 26.0 (largest rise +12.0)
+  creature sensed (1.4 from the Guardian): body / ground   Now 29.8 / 71.4   A 32.2 / 70.4   B 25.8 / 65.3   C 30.0 / 67.4
+  creature in the open (7 from her): body / ground   Now 18.3 / 81.9   A 20.2 / 78.4   B 14.7 / 74.1   C 18.3 / 75.8
+  creature behind rock (never reached): body / ground   Now 0.0 / 1.3   A 0.5 / 1.9   B 0.0 / 1.0   C 0.0 / 1.3
+13_creatures_after_pulse
+  hidden ( 466 spots)   Now mean 0.6 p95 1.2   A mean 0.4 p95 0.9 (largest rise -0.0)   B mean 0.2 p95 0.5 (largest rise -0.1)   C mean 0.4 p95 0.8 (largest rise -0.0)
+  near   ( 164 spots)   Now mean 24.7 p95 58.0   A mean 25.2 p95 54.6 (largest rise +2.7)   B mean 23.6 p95 64.7 (largest rise +11.6)   C mean 24.5 p95 56.8 (largest rise +0.4)
+  creature sensed (1.4 from the Guardian): body / ground   Now 21.9 / 4.8   A 21.5 / 5.3   B 19.1 / 3.6   C 21.6 / 4.7
+  creature in the open (7 from her): body / ground   Now 0.0 / 0.3   A 0.0 / 0.2   B 0.0 / 0.1   C 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   A 0.0 / 0.3   B 0.0 / 0.2   C 0.0 / 0.3
+14_rock_cutaway
+  hidden ( 567 spots)   Now mean 0.4 p95 0.9   A mean 0.3 p95 0.7 (largest rise -0.1)   B mean 0.2 p95 0.4 (largest rise -0.1)   C mean 0.3 p95 0.6 (largest rise -0.1)
+  near   ( 152 spots)   Now mean 26.1 p95 58.5   A mean 25.9 p95 53.8 (largest rise +2.1)   B mean 25.5 p95 67.8 (largest rise +11.8)   C mean 25.6 p95 57.2 (largest rise +0.2)
+15_narrow_passage
+  hidden ( 598 spots)   Now mean 1.5 p95 2.2   A mean 1.2 p95 1.6 (largest rise +0.2)   B mean 1.0 p95 1.0 (largest rise -0.1)   C mean 1.2 p95 1.5 (largest rise -0.1)
+  near   ( 127 spots)   Now mean 35.8 p95 64.4   A mean 36.0 p95 60.8 (largest rise +2.6)   B mean 34.7 p95 72.2 (largest rise +12.1)   C mean 35.4 p95 63.1 (largest rise +0.4)
+16_narrow_passage_pulse
+  hidden ( 423 spots)   Now mean 4.4 p95 13.9   A mean 4.1 p95 13.3 (largest rise +3.6)   B mean 3.6 p95 12.7 (largest rise +0.1)   C mean 4.3 p95 14.7 (largest rise +8.3)
+  near   ( 127 spots)   Now mean 44.2 p95 74.5   A mean 48.3 p95 75.2 (largest rise +9.9)   B mean 44.8 p95 82.8 (largest rise +12.4)   C mean 45.5 p95 74.1 (largest rise +10.1)
+  lit    ( 525 spots)   Now mean 7.8 p95 22.6   A mean 12.0 p95 28.9 (largest rise +13.0)   B mean 7.3 p95 21.0 (largest rise +1.6)   C mean 9.5 p95 25.7 (largest rise +28.8)
+17_combat_exposed
+  hidden ( 155 spots)   Now mean 1.6 p95 7.8   A mean 1.4 p95 7.6 (largest rise +0.4)   B mean 1.2 p95 7.2 (largest rise +0.7)   C mean 1.4 p95 8.7 (largest rise +5.9)
+  near   ( 124 spots)   Now mean 48.7 p95 77.6   A mean 53.9 p95 81.5 (largest rise +10.6)   B mean 49.2 p95 87.2 (largest rise +12.8)   C mean 50.4 p95 81.2 (largest rise +22.3)
+  lit    ( 949 spots)   Now mean 13.0 p95 30.4   A mean 15.1 p95 33.7 (largest rise +10.7)   B mean 13.6 p95 31.5 (largest rise +6.0)   C mean 15.0 p95 37.4 (largest rise +31.8)
+17_combat_slash
+  hidden ( 155 spots)   Now mean 2.7 p95 10.8   A mean 2.6 p95 10.7 (largest rise +2.8)   B mean 2.3 p95 10.2 (largest rise +1.3)   C mean 2.6 p95 11.1 (largest rise +3.1)
+  near   ( 123 spots)   Now mean 49.6 p95 96.4   A mean 54.2 p95 97.0 (largest rise +10.4)   B mean 49.8 p95 96.6 (largest rise +12.6)   C mean 50.8 p95 96.5 (largest rise +15.8)
+  lit    ( 951 spots)   Now mean 11.4 p95 25.2   A mean 14.3 p95 29.9 (largest rise +10.2)   B mean 11.6 p95 25.2 (largest rise +3.4)   C mean 13.2 p95 30.2 (largest rise +23.8)
+18_damage_feedback
+  hidden ( 556 spots)   Now mean 4.4 p95 29.5   A mean 4.2 p95 29.4 (largest rise +0.0)   B mean 4.1 p95 29.4 (largest rise -0.1)   C mean 4.2 p95 29.4 (largest rise -0.0)
+  near   ( 138 spots)   Now mean 30.3 p95 62.0   A mean 30.9 p95 57.9 (largest rise +3.2)   B mean 29.1 p95 73.0 (largest rise +12.7)   C mean 29.8 p95 60.6 (largest rise +0.5)
+19_downed_distress
+  hidden ( 316 spots)   Now mean 0.6 p95 1.2   A mean 0.4 p95 0.9 (largest rise -0.0)   B mean 0.3 p95 0.7 (largest rise -0.1)   C mean 0.4 p95 0.8 (largest rise -0.0)
+  near   ( 184 spots)   Now mean 40.1 p95 102.7   A mean 41.6 p95 102.4 (largest rise +7.0)   B mean 42.6 p95 106.4 (largest rise +14.5)   C mean 42.1 p95 104.7 (largest rise +35.9)
+20_revive
+  hidden ( 628 spots)   Now mean 0.8 p95 1.6   A mean 0.6 p95 1.2 (largest rise +0.0)   B mean 0.4 p95 0.8 (largest rise -0.0)   C mean 0.5 p95 1.1 (largest rise -0.0)
+  near   ( 110 spots)   Now mean 35.6 p95 75.5   A mean 35.9 p95 71.8 (largest rise +2.6)   B mean 34.8 p95 78.1 (largest rise +13.4)   C mean 35.4 p95 74.6 (largest rise +0.8)
+21_boss_darkness_0
+  hidden ( 586 spots)   Now mean 0.4 p95 0.7   A mean 0.3 p95 0.5 (largest rise +0.0)   B mean 0.1 p95 0.4 (largest rise -0.1)   C mean 0.3 p95 0.5 (largest rise -0.0)
+  near   ( 119 spots)   Now mean 33.7 p95 60.1   A mean 34.0 p95 56.9 (largest rise +2.6)   B mean 32.6 p95 67.2 (largest rise +10.7)   C mean 33.2 p95 58.6 (largest rise +0.3)
+21_boss_darkness_60
+  hidden ( 586 spots)   Now mean 0.2 p95 0.4   A mean 0.1 p95 0.4 (largest rise +0.0)   B mean 0.1 p95 0.4 (largest rise -0.0)   C mean 0.1 p95 0.4 (largest rise -0.0)
+  near   ( 119 spots)   Now mean 33.5 p95 59.9   A mean 34.0 p95 57.2 (largest rise +2.8)   B mean 32.7 p95 68.0 (largest rise +12.1)   C mean 33.3 p95 59.0 (largest rise +0.5)

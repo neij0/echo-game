@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AtmosphereLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/atmosphere_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+world_tint = Color(0.1, 0.32, 0.5, 1)
+world_share = 0.85
+world_fog_begin_share = 0.9
+world_fog_end_share = 0.92
+fog_tint = Color(0.32, 0.6, 0.74, 1)
+fog_anisotropy = 0.35
+haze_tint = Color(0.42, 0.72, 0.8, 1)
+haze_share = 1.15
+wave_tint = Color(0.6, 0.84, 0.93, 1)
+rest_tint = Color(0.24, 0.6, 0.72, 1)
+rest_by_age = 0.8
+rest_by_distance = 0.35
+mist_color = Color(0.2, 0.5, 0.6, 1)
+mist_glow = 2.4
+glow_intensity = 0.85
+glow_bloom = 0.09
+saturation = 0.95
+shadow_tint = Color(0.86, 0.97, 1, 1)
+mist_linger = 0.7

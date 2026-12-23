@@ -13,6 +13,11 @@ extends WorldEnvironment
 ## WorldConfig (apply_world), a share per stage (StageDefinition.
 ## world_ambient_scale, apply_stage). The Brightness setting (Game.brightness,
 ## a narrow range) scales both ambients a little.
+## An AtmosphereLook (apply_atmosphere, handed over by Atmosphere) changes the
+## hues, the glow and the grade; without one everything here is as exported.
+
+## Steps of the grade's curve (AtmosphereLook.grade).
+const GRADE_STEPS: int = 1024
 
 @export_group("Ambient")
 ## The far ambient on everything (characters, creatures): near zero on purpose.
@@ -52,12 +57,20 @@ var extra_darkness: float = 0.0
 ## Share of the world ambient this stage uses (apply_stage).
 var stage_scale: float = 1.0
 var _materials: Array[ShaderMaterial] = []
+## The look shown (null = none) and its world ambient colour.
+var _look: AtmosphereLook
+var _look_world_color: Color
+var _grade_image: Image
+var _grade_texture: ImageTexture
+## The grade values the curve texture holds.
+var _grade_key: Array = []
 
 
 func _ready() -> void:
 	add_to_group("stage_listeners")
 	add_to_group("world_listeners")
 	add_to_group("darkness")
+	add_to_group("atmosphere_listeners")
 	environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color.BLACK
@@ -94,6 +107,8 @@ func apply_world(world: WorldConfig) -> void:
 	world_energy = world.world_ambient_energy
 	world_fog_begin = world.world_ambient_fog_begin
 	world_fog_end = world.world_ambient_fog_end
+	if _look:
+		apply_atmosphere(_look)
 
 
 ## A level surface material (a shader including world_ambient.gdshaderinc)
@@ -119,15 +134,68 @@ func _process(_delta: float) -> void:
 func get_world_energy() -> float:
 	if not world_enabled:
 		return 0.0
-	return world_energy * stage_scale * _brightness() * (1.0 - extra_darkness)
+	return world_energy * (_look.world_share if _look else 1.0) * stage_scale * _brightness() * (1.0 - extra_darkness)
 
 
 func _push(material: ShaderMaterial, focus: Vector3) -> void:
-	material.set_shader_parameter("world_ambient_color", world_color)
+	material.set_shader_parameter("world_ambient_color", _look_world_color if _look else world_color)
 	material.set_shader_parameter("world_ambient_energy", get_world_energy())
 	material.set_shader_parameter("world_ambient_focus", focus)
-	material.set_shader_parameter("world_ambient_fog_begin", world_fog_begin)
-	material.set_shader_parameter("world_ambient_fog_end", world_fog_end)
+	material.set_shader_parameter("world_ambient_fog_begin", world_fog_begin * (_look.world_fog_begin_share if _look else 1.0))
+	material.set_shader_parameter("world_ambient_fog_end", world_fog_end * (_look.world_fog_end_share if _look else 1.0))
+
+
+## Called (via the "atmosphere_listeners" group) by Atmosphere; null = back to
+## the exported values.
+func apply_atmosphere(look: AtmosphereLook) -> void:
+	_look = look
+	if look:
+		_look_world_color = AtmosphereLook.match_luminance(look.world_tint, world_color)
+	environment.volumetric_fog_albedo = AtmosphereLook.match_luminance(look.fog_tint, fog_color) if look else fog_color
+	environment.volumetric_fog_anisotropy = look.fog_anisotropy if look else fog_anisotropy
+	environment.glow_intensity = look.glow_intensity if look else glow_intensity
+	environment.glow_bloom = look.glow_bloom if look else glow_bloom
+	environment.glow_hdr_threshold = look.glow_threshold if look else glow_threshold
+	environment.adjustment_saturation = look.saturation if look else 1.0
+	var curve: bool = look != null and look.has_curve()
+	environment.adjustment_color_correction = _grade_curve(look) if curve else null
+	environment.adjustment_enabled = curve or (look != null and look.saturation != 1.0)
+	var focus: Vector3 = _focus()
+	for material: ShaderMaterial in _materials:
+		_push(material, focus)
+
+
+## Writes this node's own values into a look (Atmosphere.own_look).
+func describe_atmosphere(own: AtmosphereLook) -> void:
+	own.world_tint = world_color
+	own.fog_tint = fog_color
+	own.fog_anisotropy = fog_anisotropy
+	own.glow_intensity = glow_intensity
+	own.glow_bloom = glow_bloom
+	own.glow_threshold = glow_threshold
+
+
+## The look's grade as a curve per channel (the tonemapper's own colour
+## correction: no extra pass). Looked up with the sRGB value; a float texture
+## is read back as linear, so linear is what it holds. Float, so the dark end
+## keeps its steps.
+func _grade_curve(look: AtmosphereLook) -> ImageTexture:
+	var key: Array = [look.contrast, look.contrast_pivot, look.shadow_tint, look.shadow_range]
+	if _grade_texture and key == _grade_key:
+		return _grade_texture
+	_grade_key = key
+	if _grade_image == null:
+		_grade_image = Image.create(GRADE_STEPS, 1, false, Image.FORMAT_RGBAF)
+	for i: int in GRADE_STEPS:
+		# A texel is read at its middle; the first one is black, so black stays
+		# black (many steps, or the faintest rock would sink into it).
+		var x: float = (float(i) + 0.5) / float(GRADE_STEPS) if i > 0 else 0.0
+		_grade_image.set_pixel(i, 0, look.grade(x).srgb_to_linear())
+	if _grade_texture == null:
+		_grade_texture = ImageTexture.create_from_image(_grade_image)
+	else:
+		_grade_texture.update(_grade_image)
+	return _grade_texture
 
 
 ## The camera's focus (the fog is measured from it), else the players' middle.

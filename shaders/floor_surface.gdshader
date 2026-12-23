@@ -61,6 +61,9 @@ void fragment() {
 
 	// The normal stays straight up (see the top). The pulse's light takes the
 	// sand's own shade, so a furrow shows in it as a darker groove.
-	vec3 pulse = albedo * wave_color * wave_energy * sonar_light(world_pos, vec3(0.0, 1.0, 0.0));
+	float turned;
+	float clear;
+	float lit = sonar_light(world_pos, vec3(0.0, 1.0, 0.0), turned, clear);
+	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * lit;
 	EMISSION = pulse + world_ambient(world_pos, albedo);
 }

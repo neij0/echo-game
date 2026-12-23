@@ -164,7 +164,11 @@ void fragment() {
 	SPECULAR = 0.2;
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 
-	vec3 pulse = albedo * wave_color * wave_energy * pulse_share * sonar_light(world_pos, world_normal);
+	float turned;
+	float clear;
+	float lit = sonar_light(world_pos, world_normal, turned, clear);
+	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * pulse_share * lit;
+	pulse += life_color * (life_glow * moss * pulse_share * lit * clear);
 	float from_above = mix(ambient_side_share, 1.0, clamp(world_normal.y, 0.0, 1.0));
 	EMISSION = pulse + cut_rim_color * cut.y * cut_rim_energy + world_ambient(world_pos, albedo) * from_above;
 }

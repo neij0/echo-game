@@ -25,3 +25,6 @@ __pycache__/
 # Blender backups (art/): the .blend itself stays in git while under 50 MB
 *.blend1
 *.blend2
+
+# Look-dev videos: large, made again with tools/lookdev_world.tscn
+/docs/lookdev_world/motion/

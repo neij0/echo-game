@@ -193,6 +193,27 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   and no oxygen drain): K = classic / natural look, H = silt haze, plus the level-test
   keys. `-- look <folder> [level] [pictures]`: old / new pictures (dark, pulse front,
   afterglow, close, lit) + FPS of both looks.
+- **Atmosphere looks** (Ocean look-dev 2026-12-23, **waiting for the user's pick, none is
+  active**; report, sheets and numbers in `docs/lookdev_world/README.md`). An
+  `AtmosphereLook` (`worlds/ocean/atmosphere/`: `deep_calm`, `cinematic_abyss`,
+  `bioluminescent`) changes only colour and mood through the systems that exist:
+  `Atmosphere` (a node in `game.tscn`) sends it to the "atmosphere_listeners" group
+  (`apply_atmosphere(look)`: `Darkness`, `Sonar`, `LevelBuilder`); **null = every system uses
+  its own values, the look the game had before**. Rules: tints are hue only
+  (`match_luminance`), the grade (`Environment.adjustment_color_correction`, 1024 float steps
+  stored linear) never lifts the dark, the pulse's extras (`mist_glow` in the silt haze,
+  `life_glow` on moss + sand) are multiplied by the pulse's light and its rock shadows, no
+  extra pass, no auto-exposure; the base fog density is not exposed (it sets the brightness of
+  the whole picture). `vignette` / `grain` are 0 (`atmosphere_screen.gdshader`, built only
+  while used). **Zones**: `AtmosphereZone` (a rectangle in rooms + a look) in
+  `Atmosphere.zones`; the shared camera's focus picks it, `transition_time` 2.2 s,
+  `hysteresis` 1.5; a new level snaps. Tools: `tools/lookdev_room.tscn` keys V (next look),
+  Z (two zones), X (vignette + grain), `-- atmosphere [rounds]` = the benchmark of every look
+  (alone, with a window); `tools/lookdev_world.tscn` (window, `--fixed-fps 60`,
+  `-- <folder> [quick] [pulse players creatures passages combat boss zones]`: matched pictures
+  of one paused frame per look + `visibility_log.txt`; `-- <folder> preview <0-3>` with
+  `--fixed-fps 30 --write-movie`); `tools/test_atmosphere.tscn` (headless):
+  `godot --headless --path . --fixed-fps 60 res://tools/test_atmosphere.tscn`.
 - **Combat feel — Guardian melee** (first pass, review pending; `docs/vfx_style_guide.md`:
   one tuning Resource per effect, its values in a `.tres` under `vfx/`).
   **Every landed hit** goes through `CombatFeel` (built by `SwordAbility`) with the values

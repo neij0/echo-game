@@ -60,6 +60,9 @@ void fragment() {
 	SPECULAR = 0.1;
 
 	vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	vec3 pulse = albedo * wave_color * wave_energy * pulse_share * sonar_light(world_pos, world_normal);
+	float turned;
+	float clear;
+	float lit = sonar_light(world_pos, world_normal, turned, clear);
+	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * pulse_share * lit;
 	EMISSION = pulse + cut_rim_color * cut.y * cut_rim_energy + world_ambient(world_pos, albedo);
 }

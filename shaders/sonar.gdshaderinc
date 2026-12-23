@@ -50,6 +50,17 @@ uniform float wave_lead = 0.5;
 uniform float wave_tail = 1.3;
 uniform float wave_wrap = 0.55;
 uniform float wave_rest = 0.7;
+// AtmosphereLook (all off by default): the hue the light turns into as it
+// ages and with the distance from the origin; the water glowing in it (the
+// silt haze) and the small life answering it (moss, glints in the sand).
+uniform vec3 wave_rest_color : source_color = vec3(0.65, 0.82, 0.95);
+uniform float wave_rest_by_age = 0.0;
+uniform float wave_rest_by_distance = 0.0;
+uniform vec3 mist_color : source_color = vec3(0.0);
+uniform float mist_glow = 0.0;
+uniform float mist_linger = 0.5;
+uniform vec3 life_color : source_color = vec3(0.0);
+uniform float life_glow = 0.0;
 // Marine snow: how far the front pushes a particle outward (units) and the
 // seconds it takes to drift back.
 uniform float push_distance = 0.5;
@@ -119,12 +130,16 @@ float sonar_front(vec3 world) {
 	return result;
 }
 
-// How much of the pulses' light falls here (times albedo, wave_color and
-// wave_energy): the soft bright front band, then the light it leaves behind
+// How much of the pulses' light falls here (times albedo, sonar_hue and
+// wave_energy; turned = how far its hue has gone from wave_color to
+// wave_rest_color, clear = in the pulse's own sight, not in a rock's shadow;
+// both 0-1): the soft bright front band, then the light it leaves behind
 // fading slowly; shaded by the surface's facing towards a point above the
 // origin; soft shadows behind rock.
-float sonar_light(vec3 world, vec3 normal) {
+float sonar_light(vec3 world, vec3 normal, out float turned, out float clear) {
 	float result = 0.0;
+	turned = 0.0;
+	clear = 0.0;
 	for (int i = 0; i < PULSE_SLOTS; i++) {
 		float visible;
 		float behind;
@@ -142,15 +157,55 @@ float sonar_light(vec3 world, vec3 normal) {
 		float wrapped = mix(lambert, 1.0, wave_wrap);
 		float band;
 		float rest = 0.0;
+		float aged = 0.0;
 		if (along < 0.0) {
 			band = exp(along / wave_lead);
 		} else {
 			float t = clamp(since / max(wave_fade, 0.01), 0.0, 1.0);
 			band = exp(-along / wave_tail);
 			rest = (1.0 - band) * (1.0 - t) * (1.0 - t);
+			aged = (1.0 - band) * smoothstep(0.0, 0.5, t);
 		}
 		float falloff = 1.0 / (1.0 + dot(to_light, to_light) * wave_falloff);
-		result = max(result, light * falloff * (wave_peak * band * wrapped + wave_rest * rest * lambert));
+		float amount = light * falloff * (wave_peak * band * wrapped + wave_rest * rest * lambert);
+		if (amount > result) {
+			result = amount;
+			clear = visible;
+			float far = clamp(length((world - pulse_origin[i]).xz) / max(pulse_radius[i], 0.01), 0.0, 1.0);
+			turned = clamp(aged * wave_rest_by_age + far * wave_rest_by_distance, 0.0, 1.0);
+		}
+	}
+	return result;
+}
+
+vec3 sonar_hue(float turned) {
+	return mix(wave_color, wave_rest_color, turned);
+}
+
+// The light of the pulses in the water itself (the silt haze): the front,
+// then a glow fading with the lit surfaces. One occlusion tap: the haze is
+// far too coarse to show a penumbra. Nothing in a rock's shadow.
+float sonar_mist(vec3 world) {
+	float result = 0.0;
+	for (int i = 0; i < PULSE_SLOTS; i++) {
+		float age = pulse_age[i];
+		if (age < 0.0) {
+			continue;
+		}
+		vec3 offset = world - pulse_origin[i];
+		float dist = length(offset.xz);
+		float since = age - dist / max(pulse_speed[i], 0.01);
+		if (since < 0.0 || dist > pulse_radius[i]) {
+			continue;
+		}
+		float angle = atan(offset.z, offset.x) / TAU + 0.5;
+		float row = (float(i) + 0.5) / float(PULSE_SLOTS);
+		float blocker = textureLod(occlusion_map, vec2(angle, row), 0.0).r;
+		float visible = (1.0 - smoothstep(blocker - occlusion_soft, blocker, dist))
+			* (1.0 - smoothstep(pulse_radius[i] * 0.6, pulse_radius[i], dist));
+		float t = clamp(since / max(wave_fade, 0.01), 0.0, 1.0);
+		float band = exp(-since * pulse_speed[i] / wave_tail);
+		result = max(result, visible * (band + mist_linger * (1.0 - band) * (1.0 - t) * (1.0 - t)) / (1.0 + dist * dist * wave_falloff));
 	}
 	return result;
 }

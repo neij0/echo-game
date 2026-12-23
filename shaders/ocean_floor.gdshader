@@ -124,7 +124,10 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 
 	vec3 pulse_normal = normalize(mix(vec3(0.0, 1.0, 0.0), world_normal, pulse_relief));
-	vec3 pulse = albedo * wave_color * wave_energy * sonar_light(world_pos, pulse_normal)
-		* (1.0 + glint * sparkle_pulse);
+	float turned;
+	float clear;
+	float lit = sonar_light(world_pos, pulse_normal, turned, clear);
+	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * lit * (1.0 + glint * sparkle_pulse);
+	pulse += life_color * (life_glow * glint * lit * clear);
 	EMISSION = pulse + world_ambient(world_pos, albedo);
 }

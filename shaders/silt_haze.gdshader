@@ -10,6 +10,10 @@ shader_type fog;
 // drops to nothing between clouds (that was why it read as too faint).
 // Densest at the floor, gone at `height`, in slow clouds that drift with
 // `drift` (world units per second).
+// With an AtmosphereLook the haze can also glow by itself where a pulse has
+// just passed (mist_glow; 0 = never, the default).
+
+#include "res://shaders/sonar.gdshaderinc"
 
 uniform float density = 0.16;
 uniform float height = 1.8;
@@ -43,4 +47,7 @@ void fog() {
 	float pattern = mix(base_share, 1.0, smoothstep(0.25, 0.8, cloud));
 	DENSITY = density * layer * pattern;
 	ALBEDO = color;
+	if (mist_glow > 0.0 && layer > 0.0) {
+		EMISSION = mist_color * mist_glow * layer * pattern * sonar_mist(WORLD_POSITION);
+	}
 }

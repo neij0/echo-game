@@ -17,6 +17,8 @@ extends Node3D
 ## and an over-bright glow), a refraction ripple travelling with the front
 ## (pulse_ripple.gdshader), the marine snow pushed outward by it; the deep
 ## thump is SonarAudio's, the camera shake SharedCamera's.
+## An AtmosphereLook (apply_atmosphere) changes the hue of the light, how it
+## ages, and what glows in it; never its reach, strength or timing.
 
 signal pulse_started(origin: Vector3, max_radius: float)
 ## The wave front has just reached rock; distance_ratio 0 = at the origin,
@@ -105,6 +107,8 @@ const FLASH_SHADER: Shader = preload("res://shaders/pulse_flash.gdshader")
 @export var push_settle: float = 1.4
 
 var _materials: Array[ShaderMaterial] = []
+## The AtmosphereLook shown (null = none).
+var _look: AtmosphereLook
 var _ripple_material: ShaderMaterial
 var _ripple: MeshInstance3D
 var _origins: PackedVector3Array = PackedVector3Array()
@@ -129,6 +133,7 @@ static func find(tree: SceneTree) -> Sonar:
 
 func _ready() -> void:
 	add_to_group("sonar")
+	add_to_group("atmosphere_listeners")
 	for i: int in SLOTS:
 		_origins.append(Vector3.ZERO)
 		_ages.append(-1.0)
@@ -309,7 +314,7 @@ func _push_look(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("shadow_light_near", shadow_light_near)
 	material.set_shader_parameter("shadow_light_far", shadow_light_far)
 	material.set_shader_parameter("shadow_fade", shadow_fade)
-	material.set_shader_parameter("wave_color", wave_color)
+	_push_atmosphere(material)
 	material.set_shader_parameter("wave_energy", wave_energy)
 	material.set_shader_parameter("wave_height", wave_height)
 	material.set_shader_parameter("wave_fade", wave_fade)
@@ -321,6 +326,32 @@ func _push_look(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("wave_rest", wave_rest)
 	material.set_shader_parameter("push_distance", push_distance)
 	material.set_shader_parameter("push_settle", push_settle)
+
+
+## Called (via the "atmosphere_listeners" group) by Atmosphere; null = none.
+func apply_atmosphere(look: AtmosphereLook) -> void:
+	_look = look
+	for material: ShaderMaterial in _materials:
+		_push_atmosphere(material)
+
+
+## Writes this node's own values into a look (Atmosphere.own_look).
+func describe_atmosphere(own: AtmosphereLook) -> void:
+	own.wave_tint = wave_color
+	own.rest_tint = wave_color
+
+
+## The hues of the light: always as bright as wave_color.
+func _push_atmosphere(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("wave_color", AtmosphereLook.match_luminance(_look.wave_tint, wave_color) if _look else wave_color)
+	material.set_shader_parameter("wave_rest_color", AtmosphereLook.match_luminance(_look.rest_tint, wave_color) if _look else wave_color)
+	material.set_shader_parameter("wave_rest_by_age", _look.rest_by_age if _look else 0.0)
+	material.set_shader_parameter("wave_rest_by_distance", _look.rest_by_distance if _look else 0.0)
+	material.set_shader_parameter("mist_color", _look.mist_color if _look else Color.BLACK)
+	material.set_shader_parameter("mist_glow", _look.mist_glow if _look else 0.0)
+	material.set_shader_parameter("mist_linger", _look.mist_linger if _look else 0.0)
+	material.set_shader_parameter("life_color", _look.life_color if _look else Color.BLACK)
+	material.set_shader_parameter("life_glow", _look.life_glow if _look else 0.0)
 
 
 ## The flash at the origin: a strong light (real shadows) that dies quickly and

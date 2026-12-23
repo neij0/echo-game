@@ -271,10 +271,13 @@ var _natural_registered: bool = false
 var _look_rooms: Array[Dictionary] = []
 var _outer_instance: MeshInstance3D
 var _haze: FogVolume
+## The AtmosphereLook shown (null = none): the haze's hue and density.
+var _atmosphere: AtmosphereLook
 
 
 func _ready() -> void:
 	add_to_group("level")
+	add_to_group("atmosphere_listeners")
 	_large_map = NavigationServer3D.map_create()
 	NavigationBaker.apply_to_map(_large_map, navigation_cell_size, navigation_cell_height)
 	NavigationServer3D.map_set_active(_large_map, true)
@@ -884,15 +887,33 @@ func _update_haze(natural: bool) -> void:
 		material.shader = HAZE_SHADER
 		_haze.material = material
 		add_child(_haze)
+		# The haze can glow in a pulse (AtmosphereLook.mist_glow).
+		var sonar: Sonar = Sonar.find(get_tree())
+		if sonar:
+			sonar.register_material(material)
 	var look: WorldLook = world.look
 	var haze_material := _haze.material as ShaderMaterial
-	haze_material.set_shader_parameter("density", look.haze_density)
+	haze_material.set_shader_parameter("density", look.haze_density * (_atmosphere.haze_share if _atmosphere else 1.0))
 	haze_material.set_shader_parameter("height", look.haze_height)
 	haze_material.set_shader_parameter("cloud_size", look.haze_cloud_size)
 	haze_material.set_shader_parameter("drift", look.haze_drift)
-	haze_material.set_shader_parameter("color", look.haze_color)
+	haze_material.set_shader_parameter("color",
+		AtmosphereLook.match_luminance(_atmosphere.haze_tint, look.haze_color) if _atmosphere else look.haze_color)
 	haze_material.set_shader_parameter("base_share", look.haze_base_share)
 	_haze.visible = true
+
+
+## Called (via the "atmosphere_listeners" group) by Atmosphere; null = none.
+func apply_atmosphere(look: AtmosphereLook) -> void:
+	_atmosphere = look
+	if _haze:
+		_update_haze(_uses_natural_look())
+
+
+## Writes the haze's own values into a look (Atmosphere.own_look).
+func describe_atmosphere(own: AtmosphereLook) -> void:
+	if world and world.look:
+		own.haze_tint = world.look.haze_color
 
 
 func _surface_material(shader: Shader, color: Color) -> ShaderMaterial:

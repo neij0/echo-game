@@ -31,11 +31,15 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/music_boss.wav" id="31_boss"]
 [ext_resource type="Script" path="res://scripts/skill_choice_screen.gd" id="32_skills"]
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="33_pause"]
+[ext_resource type="Script" path="res://scripts/atmosphere.gd" id="34_atmosphere"]
 
 [node name="Game" type="Node3D"]
 
 [node name="Darkness" type="WorldEnvironment" parent="."]
 script = ExtResource("13_darkness")
+
+[node name="Atmosphere" type="Node" parent="."]
+script = ExtResource("34_atmosphere")
 
 [node name="AudioDirector" type="Node" parent="."]
 script = ExtResource("25_audio")

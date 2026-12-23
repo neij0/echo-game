@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AtmosphereZone" format=3]
+
+[ext_resource type="Script" path="res://scripts/atmosphere_zone.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/cinematic_abyss.tres" id="2_look"]
+
+[resource]
+script = ExtResource("1_zone")
+zone_name = "Rock tunnels"
+level_index = 0
+area = Rect2(0, 1, 1, 1)
+look = ExtResource("2_look")
