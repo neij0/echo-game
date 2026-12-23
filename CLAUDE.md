@@ -273,7 +273,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   afterglow, swing, moving) (`docs/character_blockouts/final/`; the first review's
   pictures are in `docs/character_blockouts/`). `tools/test_characters.tscn` (headless:
   rig, shader, colours, feet, pose, chains drift / trail / settle, the moves; and the
-  hand-made Echo's Idle: it plays by itself, loops without a seam, floats her and lets
+  hand-made Echo's Idle: it plays by itself, lasts `idle_min_length`-`idle_max_length`
+  (6 s), loops without a seam in pose or speed (`idle_seam_accel_ratio`), floats her and lets
   the soft parts follow through; her swim run: blends, Stop, reversal, bank, no pops; her
   face: one painted eye mesh, eyes, brows + mouth in the face shader (no depth writes, no rim), the glow
   mask, the compressed 1024 x 512 texture with white corners, drawn after the body, the mouth's keys):
@@ -343,24 +344,47 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   (`tools/character_test.tscn -- pictures <folder> refine`, in `<before|after>/game/`).
   **Idle animation** (`tools/blender/make_echo_idle.py`, re-runnable, every value tunable
   at the top of the file; technical work only, no shape is touched): the action **"Idle"**
-  on `EchoRig`, frames 1-80 at 24 fps, **every frame baked** so the curves can be edited
-  by hand in the Graph Editor, frame 80 repeating frame 1 (seamless). Its base pose is the
+  on `EchoRig`, frames 1-145 at 24 fps (6 s), **every bone keyed on every frame** so the
+  curves can be edited by hand in the Graph Editor, frame 145 copying frame 1 (pose and
+  speed continuous across the seam: `seam_speed` prints the step / acceleration change
+  there beside the largest elsewhere). Its base pose is the
   user's own drawing `docs/ref/echo_idle_pose.png` (the top-left pair) measured onto the
   rig: floating upright (posture pass 2026-12-20: the body turned back 3.5 degrees at the
-  Hips so the line hips -> neck is vertical, the head's net turn zero (level, no roll),
-  the low leg plumb; backup `art/echo/backup/echo_model_before_face.blend`), arms down / out /
-  swept back with soft elbows and
-  open fingers, her left leg straighter and lower, her right knee bent with the foot drawn
-  back, toes pointed, head level. Over it: a float bob (+/- 25 mm), breathing by rotation
-  (**never bone scale**: Blender bones pass scale to their children, so an expanding chest
-  would swell the head and arms), the arms drifting after the bob, a lazy leg sway, and
-  every soft chain (tails, skirt leaves, ears, antennae + lanterns, cheek tufts) following
-  through with a later phase and a softer swing per joint. The script also checks that the
-  loop closes, that nothing new clips, and renders the review pictures to `docs/anim/idle/`
-  (`-- pictures <folder>`; `-- no-save` tries a change without saving). In the game:
+  Hips so the line hips -> neck is vertical, the low leg plumb; backup
+  `art/echo/backup/echo_model_before_face.blend`), her left leg straighter and lower, her
+  right knee bent with the foot drawn back, toes pointed, the head level with a 1 degree
+  tilt. **Arm pass (2026-12-21**, backup `art/echo/backup/echo_model_before_idle_v2.blend`):
+  the old arms (51 degrees from vertical, near-straight, swept back) read as a T from the
+  game camera, which foreshortens the downward part. The arms are now aimed in the
+  UpperChest's frame (`ARMS`, per side: shoulder `drop` / `shoulder_forward`, upper arm
+  `out` 18-21 degrees from the body and `forward` 12-18, `elbow` 18-22, `forearm_out`,
+  the wrist bent out / back, `hand_twist`), the fingers relaxed with their own curl and fan
+  each (`IDLE_FINGERS`, turns in each finger's rest frame, carried with the hand), and
+  left / right differ everywhere. Over it, layered with whole cycles per loop: a float bob
+  (42.8 mm travel, 1 cycle) with a small drift, breathing by rotation (2 cycles; **never
+  bone scale**: Blender bones pass scale to their children, so an expanding chest would
+  swell the head and arms), a hips balance, a curious head yaw, the arm balance
+  (`ARM_MOTION`: the wrists and fingers later than the upper arm, the right side on its own
+  timing), a lazy leg sway, and every soft chain (tails, skirt leaves, ears, antennae +
+  lanterns, cheek tufts) on its own cycles (`CHAIN_CYCLES`) with a later phase and a softer
+  swing per joint. `CHECK_FRAMES` (every 4th frame) and `PICTURE_FRAMES` (every 18th) cover
+  the whole loop. The script also checks that the loop closes, that nothing new clips (0 over
+  the loop), and renders the review pictures + strips to `docs/anim/idle/`
+  (`-- pictures <folder>`; `-- no-save` tries a change without saving). After a change, run
+  `make_echo_swim.py` again (its Stop is rebuilt to end on the new Idle frame 1; Swim and
+  Dart come out identical). In the game:
   `export_to_godot.py` carries the action into `echo.glb`, the loop mode is set in
   `echo.glb.import`, and `CharacterModel.idle_animation` (`&"Idle"` in `echo_final.tscn`)
-  plays it as soon as the model is shown.
+  plays it as soon as the model is shown. Validation in the real game:
+  **`tools/echo_pose_fix.tscn`** (needs a window, `--fixed-fps 60`; extends
+  `echo_in_game.gd`; `-- <folder> [before_after directions close strip regressions]`, or
+  `video` with `--fixed-fps 30 --write-movie <file.avi>`): before / after (the old animation
+  library is `tools/echo_pose_fix_before.res`, swapped onto the same model in the same
+  scene), the Idle facing 8 ways at four loop phases and the moment each arm reads widest on
+  screen (angle from her body line, every frame of a loop), close-ups with the real camera
+  framing her alone, the Idle strip, and the transitions round the Idle tracked for pops;
+  pictures + `motion_log.txt` in `docs/echo_pose_fix/` (widest arm: before 96-122 degrees,
+  after at most 61, the back view).
   **The face** (applied 2026-12-20: face option **B**'s mouth + the **wide eyes** the user
   asked for after B+ read tall, narrow, close-set and cross-eyed: proportions of their
   reference picture, never copied: 38.0 x 27.2 mm seen from the front (1.40 : 1), 28 mm

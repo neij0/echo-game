@@ -42,6 +42,13 @@ const HUMANOID: Array[String] = ["Hips", "Spine", "Chest", "Neck", "Head",
 @export var idle_steps: int = 40
 @export var idle_min_bob: float = 0.02
 @export var idle_max_seam: float = 0.0005
+## Its length (s): a 6 s loop since the pose pass (2026-12-21).
+@export var idle_min_length: float = 5.5
+@export var idle_max_length: float = 6.5
+## The speed across the seam: the change of speed there (one 24 fps frame
+## either side) may be at most this many times the largest change of speed
+## anywhere in the loop (a smooth loop: about 1).
+@export var idle_seam_accel_ratio: float = 1.5
 ## The swim run: bones watched for pops (a spike = a frame's acceleration
 ## above pop_ratio x the largest of the frames 2-4 away, plus pop_floor metres
 ## per frame squared), and how soon the start reaches full swim (s).
@@ -231,7 +238,8 @@ func _check_final_echo_idle() -> void:
 	if idle == null:
 		model.free()
 		return
-	_check(idle.length > 2.5 and idle.length < 4.0, "final Echo: \"Idle\" is %.2f s long" % idle.length)
+	_check(idle.length > idle_min_length and idle.length < idle_max_length,
+		"final Echo: \"Idle\" is %.2f s long" % idle.length)
 	var watched: Array[String] = ["Root", "Head", "TailMid_6", "Lantern.L"]
 	var travel: Dictionary[String, Vector3] = {}
 	var low: Dictionary[String, Vector3] = {}
@@ -265,6 +273,34 @@ func _check_final_echo_idle() -> void:
 		if first.has(bone_name):
 			seam = maxf(seam, first[bone_name].distance_to(last[bone_name]))
 	_check(seam < idle_max_seam, "final Echo: the loop closes (%.3f mm between its ends)" % (seam * 1000.0))
+	# The speed carries on across the seam: the change of speed over one frame
+	# either side of it, against the largest anywhere in the loop.
+	var frame: float = 1.0 / 24.0
+	var seam_accel: float = 0.0
+	var largest_accel: float = 0.0
+	var seam_bones: Array[String] = ["Root", "Head", "LeftHand", "RightHand", "TailMid_6", "Lantern.L", "Skirt3_end.L"]
+	var samples: int = roundi(idle.length / frame)
+	var at: Dictionary[String, Array] = {}
+	for step: int in samples + 2:
+		player.seek(fposmod(frame * float(step - 1), idle.length), true)
+		await get_tree().process_frame
+		for bone_name: String in seam_bones:
+			var bone: int = skeleton.find_bone(bone_name)
+			if bone >= 0:
+				if not at.has(bone_name):
+					at[bone_name] = []
+				at[bone_name].append(skeleton.get_bone_global_pose(bone).origin)
+	for bone_name: String in at:
+		var points: Array = at[bone_name]
+		for i: int in range(1, points.size() - 1):
+			var accel: float = ((points[i + 1] as Vector3) - 2.0 * (points[i] as Vector3) + (points[i - 1] as Vector3)).length()
+			if i == 1:
+				seam_accel = maxf(seam_accel, accel)
+			else:
+				largest_accel = maxf(largest_accel, accel)
+	_check(seam_accel <= largest_accel * idle_seam_accel_ratio,
+		"final Echo: the speed carries on across the loop's seam (change of speed there %.3f mm/f2, largest in the loop %.3f)" % [
+			seam_accel * 1000.0, largest_accel * 1000.0])
 	model.queue_free()
 	await get_tree().process_frame
 

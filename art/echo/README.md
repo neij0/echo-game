@@ -96,7 +96,7 @@ follows the Hand.L bone. The pictures from before the refinement pass are in
 `docs/character_blockouts/final_echo/rig_poses/`.)
 
 ## The idle animation
-The action **"Idle"** on `EchoRig` (frames 1-80 at 24 fps, frame 80 repeats frame 1) is
+The action **"Idle"** on `EchoRig` (frames 1-145 at 24 fps = 6 s, frame 145 repeats frame 1) is
 made by:
 ```
 blender --background art/echo/echo_model.blend --python tools/blender/make_echo_idle.py
@@ -108,8 +108,9 @@ pair), adds the idle motion on top of it (float bob, breathing, the arms driftin
 the bob, and the tails, skirt leaves, ears, antennae and cheek tufts following through),
 bakes **every frame** so the curves can be edited by hand, checks the posed mesh for new
 clipping, and **saves the file** (`--no-save` tries it without saving). With
-`--pictures <folder>` it also renders the front, side and game views of frames 1, 20, 40
-and 60 plus the comparison with your drawing.
+`--pictures <folder>` it also renders the front, side and game views of frames 1, 19, 37,
+55, 73, 91, 109 and 127, a strip per view (`idle_strip_<view>.jpg`) and the comparison with
+your drawing.
 
 **Every value is tunable at the top of the script** (pose angles per bone, bob height,
 phases and delays, how far each soft chain swings), and a run replaces the "Idle" action,
@@ -135,6 +136,23 @@ leg hangs plumb, the right one softly bent with the knee a little forward and th
 drawn back. After a change to the Idle, run `make_echo_swim.py` again: its Stop is
 rebuilt to end exactly on the new Idle frame 1. The file from before the pass:
 `backup/echo_model_before_face.blend`.
+
+**Arm pose + 6 s loop (2026-12-21)**: from the game camera (high, looking down) the old
+arms read as a T: angled down 51 degrees from vertical, nearly straight and swept back, so
+from above only the sideways spread showed. Only the animation changed (no shape, no face,
+no new triangles): the arms are aimed in the chest's frame (`ARMS`, per side: shoulder
+lowered `drop`, upper arm `out` from the body and `forward`, `elbow` bend, the forearm a
+little out, the wrist softly bent out and back, the hand turned), the fingers relaxed with
+a different curl and fan per finger (`IDLE_FINGERS`, turns in each finger's own frame), and
+left and right differ everywhere (arms, hands, legs; the head tilts 1 degree). The loop is
+now 6 s with layered cycles: the float once a loop, breathing twice, the arm balance with
+the wrists and fingers later, each side on its own timing, and every soft chain with its
+own cycles (`CHAIN_CYCLES`) and a later phase per joint. Every bone is keyed on every frame
+and the last frame copies the first, so pose and speed are continuous across the seam (the
+script prints the seam's speed and acceleration change beside the largest elsewhere). In
+the game the widest arm on screen went from 96-122 degrees from the body line to at most
+61 (`docs/echo_pose_fix/`). The file from before the pass:
+`backup/echo_model_before_idle_v2.blend`.
 
 ## Face options (pictures for the pick, 2026-12-20)
 ```

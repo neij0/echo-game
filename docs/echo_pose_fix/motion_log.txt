@@ -1,0 +1,43 @@
+Echo pose pass validation; seed 4242; Idle now 6.00 s, before 3.29 s; camera held at size 14.00
+01_before_after
+  01_before_after: before (left) / after (right); a and b facing the camera after 2 s, c 0.5 s after the Stop ended (she swam to screen right)
+02_eight_directions
+  before (Idle 3.29 s): arm angle on screen from her body line, widest moment per direction (screen right, then every 45 degrees clockwise):
+    0: widest 122 deg (left arm, 1.30 s into the loop; again one loop later: 96)
+    45: widest 117 deg (left arm, 1.40 s into the loop; again one loop later: 95)
+    90: widest 80 deg (left arm, 1.40 s into the loop; again one loop later: 70)
+    135: widest 117 deg (right arm, 1.40 s into the loop; again one loop later: 95)
+    180: widest 122 deg (right arm, 1.30 s into the loop; again one loop later: 96)
+    225: widest 82 deg (right arm, 1.30 s into the loop; again one loop later: 70)
+    270: widest 52 deg (right arm, 1.35 s into the loop; again one loop later: 46)
+    315: widest 82 deg (left arm, 1.30 s into the loop; again one loop later: 70)
+  before: WIDEST over every direction and the whole loop: 122 deg
+  after (Idle 6.00 s): arm angle on screen from her body line, widest moment per direction (screen right, then every 45 degrees clockwise):
+    0: widest 51 deg (left arm, 3.97 s into the loop; again one loop later: 51)
+    45: widest 47 deg (left arm, 3.28 s into the loop; again one loop later: 47)
+    90: widest 31 deg (left arm, 2.88 s into the loop; again one loop later: 31)
+    135: widest 46 deg (right arm, 4.55 s into the loop; again one loop later: 46)
+    180: widest 57 deg (right arm, 4.55 s into the loop; again one loop later: 57)
+    225: widest 40 deg (left arm, 4.03 s into the loop; again one loop later: 40)
+    270: widest 61 deg (right arm, 4.55 s into the loop; again one loop later: 61)
+    315: widest 47 deg (right arm, 4.68 s into the loop; again one loop later: 47)
+  after: WIDEST over every direction and the whole loop: 61 deg
+  02: <label>_phase_<n> = 8 directions at n/4 of the loop (from Idle frame 1, after a Stop), <label>_widest = the moment the arms read widest; before_vs_after_widest: top row before, bottom row after
+03_close
+  03_close: the game camera at size 3.2, framing her alone; before (left) / after (right), 1.0 s into the Idle after a Stop
+04_idle_strip
+  idle_loop_game_distance: 361 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.168 above the floor, pops 0
+  idle_loop_close: 361 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.168 above the floor, pops 0
+  04_idle_strip: every 0.5 s of the 6.0 s loop from Idle frame 1 (the last picture = the first again)
+05_regressions
+  a_stop_to_idle: 90 frames, blend 0.00-1.00, Stop on 45 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.170 above the floor, pops 0
+    (a: the Stop then the Idle: the Idle runs)
+  b_idle_to_swim: 48 frames, blend 0.00-0.95, Stop on 0 frames, largest turn step 7.6 deg/frame, turn side changes 0, facing error at the end 0.5 deg, lowest foot 0.194 above the floor, pops 0
+  c_interrupted_stop: 72 frames, blend 0.14-1.00, Stop on 39 frames, largest turn step 6.7 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.170 above the floor, pops 0
+  d_rapid_restarts: 210 frames, blend 0.00-0.35, Stop on 0 frames, largest turn step 6.7 deg/frame, turn side changes 4, facing error at the end 0.0 deg, lowest foot 0.168 above the floor, pops 0
+  e_sonar_stationary: 60 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot 0.190 above the floor, pops 0
+    (e: materials 2 s after: 17 surfaces, all back to their rest values)
+  f_downed_from_idle: 60 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot -0.046 above the floor, pops 0
+    (f: downed: feet -0.046 above the floor, body middle 0.140 from her position)
+  g_revive_back_to_idle: 240 frames, blend 0.00-0.00, Stop on 0 frames, largest turn step 0.0 deg/frame, turn side changes 0, facing error at the end 0.0 deg, lowest foot -0.065 above the floor, pops 0
+    (g: revived true, swim blend 0.00, stopping false, feet 0.196 above the floor)
