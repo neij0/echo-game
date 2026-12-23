@@ -4,23 +4,27 @@ extends "res://tools/echo_in_game.gd"
 ## game camera, darkness and lights. Run with --fixed-fps 60:
 ## godot --path . --fixed-fps 60 res://tools/echo_pose_fix.tscn -- <folder> [section ...]
 ## Sections (default: all but video): before_after, directions, close, strip,
-## regressions; video (alone: a short square preview for --write-movie, see
+## regressions; video (alone: a short preview for --write-movie, see
 ## below).
 ## "Before" is the first Idle (its animations, saved from the echo.glb of
 ## before the pass, in tools/echo_pose_fix_before.res) put onto the same model
 ## (the AnimationPlayer's library swapped), "after" the Idle the model has now:
 ## both really played by the game, one after the other, with the same
 ## inputs. Pairs are before on the left, after on the right.
+## With the extra word v2 (e.g. "v2 directions close") "before" is the approved
+## Idle of commit b30ef7a instead (tools/echo_pose_fix_before_v2.res).
 ## The camera's zoom is held at its closest gameplay size (min_size: the
 ## players together) so every picture is framed the same.
 ## The arm reading from the game camera is measured on every frame: the angle
 ## on screen between her body's line (head -> hips) and each arm (shoulder ->
 ## middle fingertip): 0 = along the body, 90 = straight out (a T).
 ## Video: godot --path . --fixed-fps 30 --write-movie <file.avi> res://tools/echo_pose_fix.tscn -- <folder> video
-## (a 600 x 600 window, the HUD hidden, the camera close: her Idle loop facing
+## (a 1280 x 720 window, the HUD hidden, the camera close: her Idle loop facing
 ## three ways; the first second or so is the level loading).
 
 const BEFORE_LIBRARY: String = "res://tools/echo_pose_fix_before.res"
+## The approved Idle of commit b30ef7a (before the hands-off-the-petals tweak).
+const BEFORE_V2_LIBRARY: String = "res://tools/echo_pose_fix_before_v2.res"
 ## Crop round her for the sequences (pixels at 1080p), and the enlargement.
 const CROP: int = 220
 const CLOSE_SIZE: float = 3.2
@@ -41,7 +45,7 @@ func _run() -> void:
 	_rest_params = _material_params()
 	var player: AnimationPlayer = _model().get_animation_player()
 	_new_library = player.get_animation_library(&"")
-	_old_library = load(BEFORE_LIBRARY) as AnimationLibrary
+	_old_library = load(BEFORE_V2_LIBRARY if _sections.has("v2") else BEFORE_LIBRARY) as AnimationLibrary
 	_note("Echo pose pass validation; seed %d; Idle now %.2f s, before %.2f s; camera held at size %.2f" % [
 		SEED, _idle_length(_new_library), _idle_length(_old_library), _camera.min_size])
 	_camera.max_size = _camera.min_size

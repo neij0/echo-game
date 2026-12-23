@@ -136,12 +136,18 @@ POSE = {
 #     it; hand_twist: the hand turned about its own length (+ = the palm turns
 #     forward).
 # Seen from the front the arms hang in a soft A, seen from above they stay
-# in front of / beside the body (no T).
+# in front of / beside the body (no T). The left arm hangs relaxed at her
+# side, the right one reaches a little forward with the elbow more bent: from
+# the game camera the forward hand sits lower on screen, so the two read as
+# different (bending the elbow alone lifts that hand back level with the
+# other). Forward + elbow above ~50 points the arm straight at the camera when
+# she faces it at an angle. The hands keep a clear gap to the outer petals
+# from the front and from the game camera over the whole loop.
 ARMS = {
-    "L": {"drop": 9.0, "shoulder_forward": 4.0, "out": 21.0, "forward": 12.0, "elbow": 18.0,
-          "forearm_out": 9.0, "wrist_out": 14.0, "wrist_back": 9.0, "hand_twist": 8.0},
-    "R": {"drop": 11.0, "shoulder_forward": 6.0, "out": 18.0, "forward": 18.0, "elbow": 22.0,
-          "forearm_out": 12.0, "wrist_out": 10.0, "wrist_back": 15.0, "hand_twist": 16.0},
+    "L": {"drop": 9.0, "shoulder_forward": 4.0, "out": 28.0, "forward": 9.0, "elbow": 12.0,
+          "forearm_out": 10.0, "wrist_out": 24.0, "wrist_back": 4.0, "hand_twist": 8.0},
+    "R": {"drop": 11.0, "shoulder_forward": 6.0, "out": 20.0, "forward": 24.0, "elbow": 24.0,
+          "forearm_out": 15.0, "wrist_out": 16.0, "wrist_back": 17.0, "hand_twist": 16.0},
 }
 # The bone whose turn the arms ride on (her chest: they breathe with it).
 ARM_BODY_BONE = "UpperChest"
@@ -217,23 +223,23 @@ ARM_MOTION = [
     ("L", "out", 2.4, 1, 0.25),
     ("L", "forward", 2.0, 1, 0.55),
     ("L", "elbow", 2.5, 1, 0.32),
-    ("L", "wrist_out", 3.5, 1, 0.40),
-    ("L", "wrist_back", 3.0, 2, 0.30),
-    ("L", "hand_twist", 3.0, 1, 0.45),
+    ("L", "wrist_out", 5.0, 1, 0.44),
+    ("L", "wrist_back", 5.0, 2, 0.34),
+    ("L", "hand_twist", 4.0, 1, 0.49),
     ("R", "out", 2.0, 1, 0.33),
     ("R", "out", 0.8, 3, 0.10),
     ("R", "forward", 2.5, 1, 0.70),
     ("R", "elbow", 3.0, 1, 0.45),
     ("R", "elbow", 1.0, 2, 0.15),
-    ("R", "wrist_out", 3.0, 1, 0.55),
-    ("R", "wrist_back", 3.5, 1, 0.62),
-    ("R", "hand_twist", 4.0, 1, 0.70),
+    ("R", "wrist_out", 4.5, 1, 0.59),
+    ("R", "wrist_back", 5.5, 1, 0.66),
+    ("R", "hand_twist", 5.0, 1, 0.74),
 ]
 # The fingers' follow-through, per side: each finger curls and opens a little
 # after the wrist, the next finger a little later: (degrees, cycles per loop,
 # phase of the index, delay per finger, delay per joint). The thumb follows
 # the index.
-FINGER_WAVE = {"L": (2.5, 1, 0.46, 0.04, 0.03), "R": (2.5, 1, 0.68, 0.05, 0.03)}
+FINGER_WAVE = {"L": (3.2, 1, 0.51, 0.04, 0.03), "R": (3.2, 1, 0.73, 0.05, 0.03)}
 
 # Soft parts. Per chain: how far it swings sideways (about z), how far it
 # lifts (about x), a smaller ripple (about x), the phase of the chain, how

@@ -154,6 +154,12 @@ the game the widest arm on screen went from 96-122 degrees from the body line to
 61 (`docs/echo_pose_fix/`). The file from before the pass:
 `backup/echo_model_before_idle_v2.blend`.
 
+**Petal gap tweak (2026-12-23), then locked**: only numbers in `make_echo_idle.py`. The
+upper arms open a little and the wrists bend outward, so the fingers never merge with the
+outer petals; the left arm hangs relaxed, the right one reaches forward with its elbow more
+bent; the wrists and fingers follow later and further. The Idle before it is in git
+(b30ef7a). Pictures: `docs/echo_pose_fix/06_petal_gap/`.
+
 ## Face options (pictures for the pick, 2026-12-20)
 ```
 blender --background art/echo/echo_model.blend --python tools/blender/make_echo_face_options.py

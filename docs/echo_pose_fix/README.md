@@ -1,5 +1,9 @@
 # Echo Idle pose pass: validation (2026-12-21)
 
+**Two comparisons are kept here.** Folders `01`-`05` compare the original T-like Idle with
+the first new Idle (commit b30ef7a). Folder `06_petal_gap/` compares b30ef7a with the final,
+locked Idle; see "Petal gap tweak" at the end. The numbers up to there describe b30ef7a.
+
 The Idle's arms read as a T-pose from the game camera. The fix changes only the animation:
 the arm pose, the hands, more asymmetry, and a new 6 s layered loop. No shape, no face and no
 triangle changed. The script is `tools/blender/make_echo_idle.py` (see `art/echo/README.md`,
@@ -103,3 +107,37 @@ on every frame of a whole loop, for each of 8 facings.
   known `downed_height` issue, which this pass does not change.
 - **File sizes:** `echo_model.blend` grew from 2.4 to 3.7 MB, and `echo.glb` from 1.56 to
   1.77 MB, because every bone is keyed on all 145 frames.
+
+## Petal gap tweak (2026-12-23): b30ef7a -> final, locked
+Numbers only, in `make_echo_idle.py`. Same loop length, legs, torso, shoulders and head.
+Made by (the picture sections may run separately):
+
+```
+godot --path . --fixed-fps 60 res://tools/echo_pose_fix.tscn -- docs/echo_pose_fix/06_petal_gap v2
+```
+
+| pose values, degrees | left, before | left, final | right, before | right, final |
+|---|---|---|---|---|
+| upper arm out | 21 | 28 | 18 | 20 |
+| upper arm forward | 12 | 9 | 18 | 24 |
+| elbow | 18 | 12 | 22 | 24 |
+| forearm out | 9 | 10 | 12 | 15 |
+| wrist out / back | 14 / 9 | 24 / 4 | 10 / 15 | 16 / 17 |
+
+The wrist swings are 1.4-1.7 times larger and later, the finger waves 1.3 times.
+
+| measured in Blender every 3rd frame of the loop (model size, x1.3 in the game) | before | final |
+|---|---|---|
+| hand to petals seen from the front, smallest: left / right | 0 / 0 mm | 29 / 17 mm |
+| hand to petals seen from the game camera, facing it, smallest: left / right | 18 / 24 mm | 14 / 28 mm |
+| left hand higher than right on screen, game camera, facing it | 13-20 mm | 35-50 mm |
+
+- **Widest arm** (in the game, every frame): 74 degrees (was 61), the back view.
+- **The 176 degrees in `motion_log.txt`** (facing 225) is not a wide arm. The right arm
+  points straight into the screen there and is only 4-37 mm long on screen, so its angle
+  means nothing.
+- **Unavoidable overlap:** facing diagonally towards the camera, the near arm passes in
+  front of the skirt.
+- **Checks:** 0 clipping in Idle, Swim, Dart and Stop; the Stop ends exactly on Idle frame 1;
+  Swim and Dart unchanged; 0 pops in every transition; `check_model.py`, `test_characters`,
+  `test_echo_model` and `check_scripts` pass.

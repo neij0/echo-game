@@ -357,8 +357,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   the old arms (51 degrees from vertical, near-straight, swept back) read as a T from the
   game camera, which foreshortens the downward part. The arms are now aimed in the
   UpperChest's frame (`ARMS`, per side: shoulder `drop` / `shoulder_forward`, upper arm
-  `out` 18-21 degrees from the body and `forward` 12-18, `elbow` 18-22, `forearm_out`,
-  the wrist bent out / back, `hand_twist`), the fingers relaxed with their own curl and fan
+  `out` 28 / 20 degrees from the body (left / right) and `forward` 9 / 24, `elbow` 12 / 24,
+  `forearm_out`, the wrist bent out / back, `hand_twist`), the fingers relaxed with their own curl and fan
   each (`IDLE_FINGERS`, turns in each finger's rest frame, carried with the hand), and
   left / right differ everywhere. Over it, layered with whole cycles per loop: a float bob
   (42.8 mm travel, 1 cycle) with a small drift, breathing by rotation (2 cycles; **never
@@ -384,7 +384,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   screen (angle from her body line, every frame of a loop), close-ups with the real camera
   framing her alone, the Idle strip, and the transitions round the Idle tracked for pops;
   pictures + `motion_log.txt` in `docs/echo_pose_fix/` (widest arm: before 96-122 degrees,
-  after at most 61, the back view).
+  after at most 61, the back view). **Petal gap tweak (2026-12-23): the Idle is LOCKED**
+  (numbers only, against b30ef7a; the extra word `v2` makes that Idle the "before":
+  `tools/echo_pose_fix_before_v2.res`, pictures in `docs/echo_pose_fix/06_petal_gap/`): the
+  hands keep a clear gap to the outer petals over the whole loop (front at least 17 mm, was
+  0; game camera, facing it, at least 14), the left arm relaxed at her side and the right
+  one reaching forward with the elbow more bent, more and later wrist / finger
+  follow-through; widest arm 74 degrees. An arm pointing straight along the view reads any
+  angle (the log's 176 at facing 225: 4-37 mm long on screen), not a wide silhouette.
   **The face** (applied 2026-12-20: face option **B**'s mouth + the **wide eyes** the user
   asked for after B+ read tall, narrow, close-set and cross-eyed: proportions of their
   reference picture, never copied: 38.0 x 27.2 mm seen from the front (1.40 : 1), 28 mm
