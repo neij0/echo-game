@@ -12,6 +12,23 @@
 
 **الأرقام:** كلها بالمتر، ومقاسة من v5. لا تحتاج دقة بالمليمتر. فرق 1 سم ما يضر.
 
+> **هذي النسخة المحسّنة.** لو كنت بديت بالأرقام القديمة، هذا اللي تغيّر:
+>
+> | القسم | وش تغيّر |
+> |---|---|
+> | 5.1 | الخوذة أكبر 12%، والرأس من فوق باقي على 2.02 |
+> | 5.3 و 5.4 | صدر أعرض وأبرز، وعليه درع أمامي و V ذهبي. والخصر أعلى |
+> | 5.5 و 5.6 | الساق والركبة والجزمة أعرض |
+> | 5.7 و 5.8 | الذراع أعرض (الحين أنحف من v5 بحوالي 9% بس)، واليد أكبر |
+> | 5.9 | درع الكتف طريقته جديدة: صفائح مايلة لبرّا بدل القبّة |
+> | 5.10 | ثلاث صفائح كل جهة، وصفيحتين V في النص. القماش الأزرق انشال |
+> | 5.11 | الوشاح أخف من قدام |
+> | 5.12 | أطراف القرون أسمك شوي. الحجم نفسه |
+> | 5.13 | V ذهبي على الظهر |
+> | 5.14 | مقبض السيف أطول |
+> | 7 | مفصل جديد <code dir="ltr">apron</code>، وأماكن <code dir="ltr">spine</code> و <code dir="ltr">chest</code> و <code dir="ltr">tasset</code> تغيّرت |
+> | 8 | كل أرقام الوضعيات جديدة، ومعها وقفة مرتاحة <code dir="ltr">relaxed</code> |
+
 ## المحتوى
 
 1. [فكرة الـ Blockout](#s1)
@@ -40,7 +57,7 @@
 
 هذا ترتيب البناء. البرتقالي هو الجديد في كل خطوة:
 
-![ترتيب البناء](m1/steps/steps_order.jpg)
+![ترتيب البناء](m1r/steps/steps_order.jpg)
 
 <a id="s2"></a>
 
@@ -99,7 +116,7 @@
 
 أكثر من نص الحارس ينبني بهذي الطريقة. **أتقنها على الخوذة، والباقي تكرار.**
 
-![خطوات الخوذة](m1/steps/steps_helmet.jpg)
+![خطوات الخوذة](m1r/steps/steps_helmet.jpg)
 
 1. **أسطوانة.** في Object Mode: <code dir="ltr">Shift+A &gt; Mesh &gt; Cylinder</code>. افتح <code dir="ltr">F9</code> واكتب Vertices = <code dir="ltr">12</code> و Radius = <code dir="ltr">0.1</code>.
    - *ليش 0.1؟* عشان الحساب سهل: <code dir="ltr">S X 1.5</code> يعني نص عرض 0.15.
@@ -128,17 +145,19 @@
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.148</code> | <code dir="ltr">1.772</code> | <code dir="ltr">S X 0.16</code> | <code dir="ltr">S Y 0.16</code> |
-| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.114</code> | <code dir="ltr">1.797</code> | <code dir="ltr">S X 0.50</code> | <code dir="ltr">S Y 0.55</code> |
-| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.090</code> | <code dir="ltr">1.835</code> | <code dir="ltr">S X 0.84</code> | <code dir="ltr">S Y 0.94</code> |
-| 4 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.080</code> | <code dir="ltr">1.885</code> | <code dir="ltr">S X 1.00</code> | <code dir="ltr">S Y 1.07</code> |
-| 5 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.075</code> | <code dir="ltr">1.935</code> | <code dir="ltr">S X 1.01</code> | <code dir="ltr">S Y 1.05</code> |
-| 6 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.070</code> | <code dir="ltr">1.978</code> | <code dir="ltr">S X 0.84</code> | <code dir="ltr">S Y 0.86</code> |
-| 7 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.066</code> | <code dir="ltr">2.006</code> | <code dir="ltr">S X 0.52</code> | <code dir="ltr">S Y 0.55</code> |
-| 8 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.064</code> | <code dir="ltr">2.020</code> | <code dir="ltr">S X 0.14</code> | <code dir="ltr">S Y 0.16</code> |
+| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.160</code> | <code dir="ltr">1.742</code> | <code dir="ltr">S X 0.18</code> | <code dir="ltr">S Y 0.18</code> |
+| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.122</code> | <code dir="ltr">1.770</code> | <code dir="ltr">S X 0.56</code> | <code dir="ltr">S Y 0.62</code> |
+| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.095</code> | <code dir="ltr">1.813</code> | <code dir="ltr">S X 0.94</code> | <code dir="ltr">S Y 1.05</code> |
+| 4 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.084</code> | <code dir="ltr">1.869</code> | <code dir="ltr">S X 1.12</code> | <code dir="ltr">S Y 1.20</code> |
+| 5 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.078</code> | <code dir="ltr">1.925</code> | <code dir="ltr">S X 1.13</code> | <code dir="ltr">S Y 1.18</code> |
+| 6 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.072</code> | <code dir="ltr">1.973</code> | <code dir="ltr">S X 0.94</code> | <code dir="ltr">S Y 0.96</code> |
+| 7 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.068</code> | <code dir="ltr">2.004</code> | <code dir="ltr">S X 0.58</code> | <code dir="ltr">S Y 0.62</code> |
+| 8 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.066</code> | <code dir="ltr">2.020</code> | <code dir="ltr">S X 0.16</code> | <code dir="ltr">S Y 0.18</code> |
 
-- **حافة الوجه:** من <code dir="ltr">Numpad 1</code> حدد نقاط العمود اللي في النص من قدام، بدون أول وآخر حلقة. ثم <code dir="ltr">G Y -0.008</code>.
-- **العيون <code dir="ltr">Eyes</code>:** <code dir="ltr">Shift+A &gt; Mesh &gt; Plane</code> عند <code dir="ltr">0.049, -0.176, 1.884</code>، عرضها 4.4 سم وارتفاعها 2 سم. ارفع الطرف الخارجي سنتيمتر عشان النظرة تكون هادية وحازمة. الثانية نسخة على <code dir="ltr">-0.049</code>.
+الأرقام فوق فيها تكبير الـ 12% من البداية. **لا تكبّرها مرة ثانية.**
+
+- **حافة الوجه:** من <code dir="ltr">Numpad 1</code> حدد نقاط العمود اللي في النص من قدام، بدون أول وآخر حلقة. ثم <code dir="ltr">G Y -0.009</code>.
+- **العيون <code dir="ltr">Eyes</code>:** <code dir="ltr">Shift+A &gt; Mesh &gt; Plane</code> عند <code dir="ltr">0.055, -0.191, 1.868</code>، عرضها 4.9 سم وارتفاعها 2.2 سم. ارفع الطرف الخارجي سنتيمتر عشان النظرة تكون هادية وحازمة. الثانية نسخة على <code dir="ltr">-0.055</code>.
 - **تأكد:** ما فيه فم. والخوذة ملساء.
 
 ### 5.2 الرقبة <code dir="ltr">Neck</code>: أسطوانة 8، بدون قصّات
@@ -148,22 +167,51 @@
 | 1 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.660</code> | <code dir="ltr">S X 0.75</code> | <code dir="ltr">S Y 0.80</code> |
 | 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.050</code> | <code dir="ltr">1.820</code> | <code dir="ltr">S X 0.62</code> | <code dir="ltr">S Y 0.66</code> |
 
-### 5.3 الصدر <code dir="ltr">Chest</code>: أسطوانة 12، و 5 قصّات
+### 5.3 الصدر <code dir="ltr">Chest</code>: أسطوانة 12، و 6 قصّات
 
-![خطوات الصدر](m1/steps/steps_chest.jpg)
+![خطوات الصدر](m1r/steps/steps_chest.jpg)
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.032</code> | <code dir="ltr">1.145</code> | <code dir="ltr">S X 1.44</code> | <code dir="ltr">S Y 1.30</code> |
-| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.040</code> | <code dir="ltr">1.235</code> | <code dir="ltr">S X 1.52</code> | <code dir="ltr">S Y 1.42</code> |
-| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.040</code> | <code dir="ltr">1.360</code> | <code dir="ltr">S X 1.86</code> | <code dir="ltr">S Y 1.66</code> |
-| 4 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.030</code> | <code dir="ltr">1.470</code> | <code dir="ltr">S X 2.32</code> | <code dir="ltr">S Y 1.90</code> |
-| 5 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.012</code> | <code dir="ltr">1.570</code> | <code dir="ltr">S X 2.46</code> | <code dir="ltr">S Y 1.84</code> |
-| 6 | <code dir="ltr">0.000</code> | <code dir="ltr">0.006</code> | <code dir="ltr">1.655</code> | <code dir="ltr">S X 1.90</code> | <code dir="ltr">S Y 1.45</code> |
-| 7 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.700</code> | <code dir="ltr">S X 1.10</code> | <code dir="ltr">S Y 1.00</code> |
+| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.022</code> | <code dir="ltr">1.225</code> | <code dir="ltr">S X 1.48</code> | <code dir="ltr">S Y 1.24</code> |
+| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.038</code> | <code dir="ltr">1.285</code> | <code dir="ltr">S X 1.61</code> | <code dir="ltr">S Y 1.43</code> |
+| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.045</code> | <code dir="ltr">1.375</code> | <code dir="ltr">S X 1.90</code> | <code dir="ltr">S Y 1.68</code> |
+| 4 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.043</code> | <code dir="ltr">1.465</code> | <code dir="ltr">S X 2.28</code> | <code dir="ltr">S Y 1.95</code> |
+| 5 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.030</code> | <code dir="ltr">1.545</code> | <code dir="ltr">S X 2.48</code> | <code dir="ltr">S Y 2.03</code> |
+| 6 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.008</code> | <code dir="ltr">1.615</code> | <code dir="ltr">S X 2.34</code> | <code dir="ltr">S Y 1.84</code> |
+| 7 | <code dir="ltr">0.000</code> | <code dir="ltr">0.008</code> | <code dir="ltr">1.675</code> | <code dir="ltr">S X 1.82</code> | <code dir="ltr">S Y 1.45</code> |
+| 8 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.710</code> | <code dir="ltr">S X 1.10</code> | <code dir="ltr">S Y 1.00</code> |
 
-- زي الخوذة: حرّك العمود الأمامي <code dir="ltr">G Y -0.014</code> في الحلقات من 2 إلى 5.
-- **تأكد:** من قدام الشكل V، عريض فوق وضيق عند الخصر. لو طلع زي البرميل، صغّر الحلقتين 1 و 2.
+- زي الخوذة: حرّك العمود الأمامي <code dir="ltr">G Y -0.012</code>، بس للحلقات اللي ارتفاعها بين 1.25 و 1.6.
+- **تأكد:** من قدام الشكل مثلث مقلوب، عريض فوق ويدخل للخصر بنعومة. لو الخصر صار رفيع زي الدبور، كبّر الحلقتين 1 و 2.
+
+**الدرع الأمامي <code dir="ltr">BreastPlate</code>** (الصورة 4):
+1. <code dir="ltr">Shift+A &gt; Mesh &gt; Grid</code>، ومن <code dir="ltr">F9</code>: X Subdivisions = <code dir="ltr">6</code> و Y Subdivisions = <code dir="ltr">3</code>. بعدها <code dir="ltr">R X 90</code>، وحطه قدام الصدر عند <code dir="ltr">Y = -0.35</code>.
+2. خل العرض من <code dir="ltr">X -0.205</code> إلى <code dir="ltr">0.205</code>، والحافة العليا كلها على <code dir="ltr">Z = 1.600</code>.
+3. نزّل الحافة السفلى على شكل V:
+
+| مكان العمود <code dir="ltr">X</code> | ارتفاع الحافة السفلى <code dir="ltr">Z</code> |
+|---|---|
+| <code dir="ltr">0</code> (النص) | <code dir="ltr">1.335</code> |
+| <code dir="ltr">±0.070</code> | <code dir="ltr">1.398</code> |
+| <code dir="ltr">±0.140</code> | <code dir="ltr">1.446</code> |
+| <code dir="ltr">±0.205</code> | <code dir="ltr">1.485</code> |
+
+4. وزّع الصفّين اللي في النص بالتساوي بين فوق وتحت.
+5. لصّقه على الصدر: **Add Modifier > Deform > Shrinkwrap**، و Target = <code dir="ltr">Chest</code>، و Wrap Method = **Project**، و Axis = **Y** بس مع **Positive**، و Snap Mode = **Above Surface**، و Offset = <code dir="ltr">0.005</code>. بعدها **Apply**.
+   - *ليش Project؟* الخيار العادي (Nearest Surface Point) يسحب الأطراف لداخل حتى 8 سم ويخرّب الشكل. جربته.
+6. Solidify <code dir="ltr">0.012</code>.
+
+**شعار الصدر <code dir="ltr">Emblem</code>** (الصورة 5): V ذهبي بسيط، كتلة مؤقتة بس. Plane طويل عليه 5 قصّات، وعدّل أعمدته:
+
+| مكان العمود <code dir="ltr">X</code> | فوق <code dir="ltr">Z</code> | تحت <code dir="ltr">Z</code> |
+|---|---|---|
+| <code dir="ltr">0</code> (النص) | <code dir="ltr">1.533</code> | <code dir="ltr">1.468</code> |
+| <code dir="ltr">±0.045</code> | <code dir="ltr">1.560</code> | <code dir="ltr">1.520</code> |
+| <code dir="ltr">±0.085</code> | <code dir="ltr">1.584</code> | <code dir="ltr">1.566</code> |
+| <code dir="ltr">±0.118</code> (الطرف) | <code dir="ltr">1.604</code> | <code dir="ltr">1.599</code> |
+
+حطه عند <code dir="ltr">Y = -0.35</code>، ولصّقه بنفس إعدادات Shrinkwrap على <code dir="ltr">BreastPlate</code>، بس Offset = <code dir="ltr">0.012</code>. ثم Solidify <code dir="ltr">0.012</code>.
 
 ### 5.4 الخصر <code dir="ltr">Waist</code> والحوض <code dir="ltr">Pelvis</code>: أسطوانة 12، وقصّة وحدة لكل واحد
 
@@ -171,9 +219,9 @@
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.000</code> | <code dir="ltr">S X 1.50</code> | <code dir="ltr">S Y 1.18</code> |
-| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.005</code> | <code dir="ltr">1.100</code> | <code dir="ltr">S X 1.45</code> | <code dir="ltr">S Y 1.12</code> |
-| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.012</code> | <code dir="ltr">1.200</code> | <code dir="ltr">S X 1.48</code> | <code dir="ltr">S Y 1.12</code> |
+| 1 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.040</code> | <code dir="ltr">S X 1.56</code> | <code dir="ltr">S Y 1.20</code> |
+| 2 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.010</code> | <code dir="ltr">1.160</code> | <code dir="ltr">S X 1.53</code> | <code dir="ltr">S Y 1.18</code> |
+| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">-0.026</code> | <code dir="ltr">1.290</code> | <code dir="ltr">S X 1.55</code> | <code dir="ltr">S Y 1.24</code> |
 
 الحوض:
 
@@ -181,48 +229,51 @@
 |---|---|---|---|---|---|
 | 1 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">0.860</code> | <code dir="ltr">S X 0.85</code> | <code dir="ltr">S Y 0.95</code> |
 | 2 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">0.930</code> | <code dir="ltr">S X 1.65</code> | <code dir="ltr">S Y 1.25</code> |
-| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.040</code> | <code dir="ltr">S X 1.60</code> | <code dir="ltr">S Y 1.22</code> |
+| 3 | <code dir="ltr">0.000</code> | <code dir="ltr">0.000</code> | <code dir="ltr">1.100</code> | <code dir="ltr">S X 1.60</code> | <code dir="ltr">S Y 1.24</code> |
 
 ### 5.5 الرجل: <code dir="ltr">Thigh.L</code> و <code dir="ltr">Greave.L</code> و <code dir="ltr">KneePlate.L</code>
 
-![خطوات الرجل](m1/steps/steps_leg.jpg)
+![خطوات الرجل](m1r/steps/steps_leg.jpg)
 
 **الفخذ**، أسطوانة 10، و 3 قصّات:
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.545</code> | <code dir="ltr">S X 0.78</code> | <code dir="ltr">S Y 0.82</code> |
-| 2 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.600</code> | <code dir="ltr">S X 0.84</code> | <code dir="ltr">S Y 0.92</code> |
-| 3 | <code dir="ltr">0.135</code> | <code dir="ltr">-0.005</code> | <code dir="ltr">0.700</code> | <code dir="ltr">S X 0.97</code> | <code dir="ltr">S Y 1.12</code> |
+| 1 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.545</code> | <code dir="ltr">S X 0.82</code> | <code dir="ltr">S Y 0.86</code> |
+| 2 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.600</code> | <code dir="ltr">S X 0.90</code> | <code dir="ltr">S Y 0.97</code> |
+| 3 | <code dir="ltr">0.135</code> | <code dir="ltr">-0.005</code> | <code dir="ltr">0.700</code> | <code dir="ltr">S X 1.01</code> | <code dir="ltr">S Y 1.15</code> |
 | 4 | <code dir="ltr">0.135</code> | <code dir="ltr">-0.017</code> | <code dir="ltr">0.850</code> | <code dir="ltr">S X 1.12</code> | <code dir="ltr">S Y 1.34</code> |
 | 5 | <code dir="ltr">0.135</code> | <code dir="ltr">-0.010</code> | <code dir="ltr">0.960</code> | <code dir="ltr">S X 1.05</code> | <code dir="ltr">S Y 1.22</code> |
 
-**الساق**، أسطوانة 8، و 4 قصّات:
+**الساق**، أسطوانة 8، و 5 قصّات:
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.145</code> | <code dir="ltr">S X 1.00</code> | <code dir="ltr">S Y 1.00</code> |
-| 2 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.175</code> | <code dir="ltr">S X 0.98</code> | <code dir="ltr">S Y 0.98</code> |
-| 3 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.225</code> | <code dir="ltr">S X 0.76</code> | <code dir="ltr">S Y 0.80</code> |
-| 4 | <code dir="ltr">0.135</code> | <code dir="ltr">0.017</code> | <code dir="ltr">0.360</code> | <code dir="ltr">S X 0.90</code> | <code dir="ltr">S Y 1.00</code> |
-| 5 | <code dir="ltr">0.135</code> | <code dir="ltr">0.015</code> | <code dir="ltr">0.470</code> | <code dir="ltr">S X 1.00</code> | <code dir="ltr">S Y 1.08</code> |
-| 6 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.560</code> | <code dir="ltr">S X 0.88</code> | <code dir="ltr">S Y 0.94</code> |
+| 1 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.145</code> | <code dir="ltr">S X 1.06</code> | <code dir="ltr">S Y 1.07</code> |
+| 2 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.180</code> | <code dir="ltr">S X 1.03</code> | <code dir="ltr">S Y 1.05</code> |
+| 3 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.235</code> | <code dir="ltr">S X 0.80</code> | <code dir="ltr">S Y 0.85</code> |
+| 4 | <code dir="ltr">0.135</code> | <code dir="ltr">0.017</code> | <code dir="ltr">0.340</code> | <code dir="ltr">S X 0.90</code> | <code dir="ltr">S Y 0.97</code> |
+| 5 | <code dir="ltr">0.135</code> | <code dir="ltr">0.015</code> | <code dir="ltr">0.450</code> | <code dir="ltr">S X 1.09</code> | <code dir="ltr">S Y 1.13</code> |
+| 6 | <code dir="ltr">0.135</code> | <code dir="ltr">0.008</code> | <code dir="ltr">0.530</code> | <code dir="ltr">S X 1.09</code> | <code dir="ltr">S Y 1.11</code> |
+| 7 | <code dir="ltr">0.135</code> | <code dir="ltr">0.005</code> | <code dir="ltr">0.585</code> | <code dir="ltr">S X 0.93</code> | <code dir="ltr">S Y 0.97</code> |
 
 **درع الركبة:** <code dir="ltr">Shift+A &gt; Mesh &gt; Circle</code>، والأضلاع 6، و Fill Type = **Triangle Fan**. حرّك النقاط لهذي الأماكن من <code dir="ltr">N &gt; Item &gt; Global</code>:
 
 | النقطة | <code dir="ltr">X, Y, Z</code> |
 |---|---|
-| فوق | <code dir="ltr">0.135, -0.155, 0.775</code> |
-| يمين ويسار فوق | <code dir="ltr">0.240, -0.045, 0.690</code> و <code dir="ltr">0.030, -0.045, 0.690</code> |
-| يمين ويسار تحت | <code dir="ltr">0.210, -0.085, 0.555</code> و <code dir="ltr">0.060, -0.085, 0.555</code> |
-| تحت | <code dir="ltr">0.135, -0.125, 0.480</code> |
-| النص (بارزة لقدام) | <code dir="ltr">0.135, -0.180, 0.655</code> |
+| فوق | <code dir="ltr">0.135, -0.156, 0.785</code> |
+| يمين ويسار فوق | <code dir="ltr">0.247, -0.050, 0.688</code> و <code dir="ltr">0.023, -0.050, 0.688</code> |
+| يمين ويسار تحت | <code dir="ltr">0.219, -0.092, 0.560</code> و <code dir="ltr">0.051, -0.092, 0.560</code> |
+| تحت | <code dir="ltr">0.135, -0.120, 0.470</code> |
+| النص (بارزة لقدام) | <code dir="ltr">0.135, -0.174, 0.650</code> |
+
+**الجناحين:** حدد الحافة الجانبية (بين فوق وتحت)، واضغط <code dir="ltr">E</code> لورا. حط النقطتين الجديدة على <code dir="ltr">0.251, 0.030, 0.705</code> و <code dir="ltr">0.247, 0.026, 0.632</code>. الجهة الثانية: <code dir="ltr">0.019</code> و <code dir="ltr">0.023</code> على X، والباقي نفسه.
 
 بعدها أضف **Modifier Properties (أيقونة المفتاح) > Add Modifier > Generate > Solidify**، والسماكة <code dir="ltr">0.018</code>.
 
 ### 5.6 الجزمة <code dir="ltr">Boot.L</code>: مكعب
 
-![خطوات الجزمة](m1/steps/steps_boot.jpg)
+![خطوات الجزمة](m1r/steps/steps_boot.jpg)
 
 1. <code dir="ltr">Shift+A &gt; Mesh &gt; Cube</code>، وخله صندوق طويل على Y.
 2. حدد الحافتين الطويلتين من فوق، ثم <code dir="ltr">Ctrl+B</code> عشان الـ Bevel. لازم المقطع يصير زي الصورة 1.
@@ -231,118 +282,157 @@
 
 | المقطع (من الأصابع للكعب) | مكانه على Y | العرض الكامل | الارتفاع |
 |---|---|---|---|
-| 1 | <code dir="ltr">-0.262</code> | <code dir="ltr">0.164</code> | <code dir="ltr">0.072</code> |
-| 2 | <code dir="ltr">-0.240</code> | <code dir="ltr">0.212</code> | <code dir="ltr">0.104</code> |
-| 3 | <code dir="ltr">-0.165</code> | <code dir="ltr">0.240</code> | <code dir="ltr">0.132</code> |
-| 4 | <code dir="ltr">-0.080</code> | <code dir="ltr">0.232</code> | <code dir="ltr">0.150</code> |
-| 5 | <code dir="ltr">-0.015</code> | <code dir="ltr">0.208</code> | <code dir="ltr">0.195</code> |
-| 6 | <code dir="ltr">0.090</code> | <code dir="ltr">0.196</code> | <code dir="ltr">0.190</code> |
-| 7 | <code dir="ltr">0.135</code> | <code dir="ltr">0.160</code> | <code dir="ltr">0.150</code> |
+| 1 | <code dir="ltr">-0.268</code> | <code dir="ltr">0.184</code> | <code dir="ltr">0.080</code> |
+| 2 | <code dir="ltr">-0.244</code> | <code dir="ltr">0.232</code> | <code dir="ltr">0.112</code> |
+| 3 | <code dir="ltr">-0.165</code> | <code dir="ltr">0.258</code> | <code dir="ltr">0.142</code> |
+| 4 | <code dir="ltr">-0.080</code> | <code dir="ltr">0.250</code> | <code dir="ltr">0.164</code> |
+| 5 | <code dir="ltr">-0.010</code> | <code dir="ltr">0.224</code> | <code dir="ltr">0.206</code> |
+| 6 | <code dir="ltr">0.094</code> | <code dir="ltr">0.212</code> | <code dir="ltr">0.202</code> |
+| 7 | <code dir="ltr">0.142</code> | <code dir="ltr">0.176</code> | <code dir="ltr">0.158</code> |
 
 - أسفل الجزمة عند <code dir="ltr">Z = -0.017</code>. يعني نازلة شوي تحت الأرض وهو واقف مستقيم.
 - *ليش؟* لما يفتح رجوله، القدم ترتفع. في أول محاولة عندي طارت الجزمة 2 سم فوق الأرض.
 
 ### 5.7 الذراع: <code dir="ltr">UpperArm.L</code> و <code dir="ltr">Gauntlet.L</code>
 
-![خطوات الذراع](m1/steps/steps_arm.jpg)
+![خطوات الذراع](m1r/steps/steps_arm.jpg)
 
 **العضد**، أسطوانة 10، و 3 قصّات:
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.290</code> | <code dir="ltr">S X 0.66</code> | <code dir="ltr">S Y 0.68</code> |
-| 2 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.380</code> | <code dir="ltr">S X 0.80</code> | <code dir="ltr">S Y 0.84</code> |
-| 3 | <code dir="ltr">0.304</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.480</code> | <code dir="ltr">S X 0.92</code> | <code dir="ltr">S Y 0.98</code> |
-| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.580</code> | <code dir="ltr">S X 0.84</code> | <code dir="ltr">S Y 0.88</code> |
-| 5 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.630</code> | <code dir="ltr">S X 0.60</code> | <code dir="ltr">S Y 0.62</code> |
+| 1 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.290</code> | <code dir="ltr">S X 0.79</code> | <code dir="ltr">S Y 0.83</code> |
+| 2 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.380</code> | <code dir="ltr">S X 0.95</code> | <code dir="ltr">S Y 1.02</code> |
+| 3 | <code dir="ltr">0.304</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.480</code> | <code dir="ltr">S X 1.05</code> | <code dir="ltr">S Y 1.11</code> |
+| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.580</code> | <code dir="ltr">S X 0.93</code> | <code dir="ltr">S Y 1.00</code> |
+| 5 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.630</code> | <code dir="ltr">S X 0.64</code> | <code dir="ltr">S Y 0.68</code> |
 
 **الساعد**، أسطوانة 8، و 4 قصّات:
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.015</code> | <code dir="ltr">S X 0.72</code> | <code dir="ltr">S Y 0.72</code> |
-| 2 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.038</code> | <code dir="ltr">S X 0.74</code> | <code dir="ltr">S Y 0.74</code> |
-| 3 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.075</code> | <code dir="ltr">S X 0.60</code> | <code dir="ltr">S Y 0.62</code> |
-| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.170</code> | <code dir="ltr">S X 0.77</code> | <code dir="ltr">S Y 0.79</code> |
-| 5 | <code dir="ltr">0.300</code> | <code dir="ltr">0.037</code> | <code dir="ltr">1.270</code> | <code dir="ltr">S X 0.87</code> | <code dir="ltr">S Y 0.88</code> |
-| 6 | <code dir="ltr">0.304</code> | <code dir="ltr">0.039</code> | <code dir="ltr">1.315</code> | <code dir="ltr">S X 0.80</code> | <code dir="ltr">S Y 0.82</code> |
+| 1 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.015</code> | <code dir="ltr">S X 0.80</code> | <code dir="ltr">S Y 0.81</code> |
+| 2 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.042</code> | <code dir="ltr">S X 0.81</code> | <code dir="ltr">S Y 0.82</code> |
+| 3 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.078</code> | <code dir="ltr">S X 0.68</code> | <code dir="ltr">S Y 0.71</code> |
+| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.170</code> | <code dir="ltr">S X 0.82</code> | <code dir="ltr">S Y 0.85</code> |
+| 5 | <code dir="ltr">0.303</code> | <code dir="ltr">0.039</code> | <code dir="ltr">1.265</code> | <code dir="ltr">S X 1.11</code> | <code dir="ltr">S Y 1.15</code> |
+| 6 | <code dir="ltr">0.306</code> | <code dir="ltr">0.041</code> | <code dir="ltr">1.318</code> | <code dir="ltr">S X 1.02</code> | <code dir="ltr">S Y 1.07</code> |
 
-- **رأس الكوع:** حدد أعلى 3 نقاط من برّا في آخر حلقة. ارفع الوسطى <code dir="ltr">G Z 0.055</code>، واللي جنبها <code dir="ltr">G Z 0.03</code>.
-- الذراع هنا **أنحف من v5 بحوالي 17%**، وهذا مقصود: "عريض بس نبيل".
+- **رأس الكوع:** حدد أعلى 3 نقاط من برّا في آخر حلقة. ارفع الوسطى <code dir="ltr">G Z 0.07</code>، واللي جنبها <code dir="ltr">G Z 0.035</code>. وحرّك الثلاث <code dir="ltr">G X 0.008</code> لبرّا.
+- الذراع هنا **أنحف من v5 بحوالي 9%**، وهذا مقصود: "عريض بس نبيل".
 
 ### 5.8 اليد <code dir="ltr">Hand.L</code>
 
-![خطوات اليد](m1/steps/steps_hand.jpg)
+![خطوات اليد](m1r/steps/steps_hand.jpg)
 
 **1. الكف**، أسطوانة 8، وقصّتين:
 
 | الحلقة (من الأسفل) | Median X | Median Y | Median Z | اكتب للعرض | اكتب للعمق |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.302</code> | <code dir="ltr">0.035</code> | <code dir="ltr">0.888</code> | <code dir="ltr">S X 0.30</code> | <code dir="ltr">S Y 0.66</code> |
-| 2 | <code dir="ltr">0.302</code> | <code dir="ltr">0.035</code> | <code dir="ltr">0.933</code> | <code dir="ltr">S X 0.34</code> | <code dir="ltr">S Y 0.68</code> |
-| 3 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.000</code> | <code dir="ltr">S X 0.37</code> | <code dir="ltr">S Y 0.49</code> |
-| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.024</code> | <code dir="ltr">S X 0.34</code> | <code dir="ltr">S Y 0.44</code> |
+| 1 | <code dir="ltr">0.303</code> | <code dir="ltr">0.035</code> | <code dir="ltr">0.873</code> | <code dir="ltr">S X 0.34</code> | <code dir="ltr">S Y 0.75</code> |
+| 2 | <code dir="ltr">0.303</code> | <code dir="ltr">0.035</code> | <code dir="ltr">0.924</code> | <code dir="ltr">S X 0.39</code> | <code dir="ltr">S Y 0.77</code> |
+| 3 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.000</code> | <code dir="ltr">S X 0.41</code> | <code dir="ltr">S Y 0.55</code> |
+| 4 | <code dir="ltr">0.300</code> | <code dir="ltr">0.035</code> | <code dir="ltr">1.028</code> | <code dir="ltr">S X 0.39</code> | <code dir="ltr">S Y 0.50</code> |
 
-**2. الأصابع:** مكعبات، وكل إصبع 3 قطع بطول <code dir="ltr">0.049</code> ثم <code dir="ltr">0.039</code> ثم <code dir="ltr">0.032</code>، والعرض <code dir="ltr">0.030</code>.
+**2. الأصابع:** مكعبات، وكل إصبع 3 قطع بطول <code dir="ltr">0.055</code> ثم <code dir="ltr">0.044</code> ثم <code dir="ltr">0.036</code>، والعرض <code dir="ltr">0.036</code>.
 
-- يبدأ كل إصبع من <code dir="ltr">Z = 0.890</code>، وأماكنها على Y هي <code dir="ltr">-0.049</code> و <code dir="ltr">-0.016</code> و <code dir="ltr">0.016</code> و <code dir="ltr">0.049</code>.
+- يبدأ كل إصبع من <code dir="ltr">X = 0.306</code> و <code dir="ltr">Z = 0.876</code>، وأماكنها على Y هي <code dir="ltr">-0.022</code> و <code dir="ltr">0.016</code> و <code dir="ltr">0.054</code> و <code dir="ltr">0.092</code>.
 - اثنِ القطع باتجاه الكف (الكف يناظر الفخذ): 12 درجة، ثم 20، ثم 16.
 
-**3. الإبهام:** قطعتين من قدام الكف (جهة <code dir="ltr">-Y</code>)، نازلة ومايلة.
+**3. الإبهام:** قطعتين من قدام الكف (جهة <code dir="ltr">-Y</code>). الأولى من <code dir="ltr">0.283, -0.027, 0.959</code> إلى <code dir="ltr">0.237, -0.051, 0.909</code>، والثانية تكمل إلى <code dir="ltr">0.220, -0.045, 0.856</code>. العرض 4 سم.
 
 **4. القبضة:** <code dir="ltr">Shift+D</code> لليد، وسمّها <code dir="ltr">HandFist.L</code>، واثنِ الأصابع 62 ثم 82 ثم 60 درجة. خلها مخفية (<code dir="ltr">H</code>) لين نحتاج السيف.
 
 ### 5.9 درع الكتف: <code dir="ltr">PauldronTop.L</code> و <code dir="ltr">PauldronLow.L</code>
 
-![خطوات درع الكتف](m1/steps/steps_pauldron.jpg)
+![خطوات درع الكتف](m1r/steps/steps_pauldron.jpg)
 
-1. <code dir="ltr">Shift+A &gt; Mesh &gt; UV Sphere</code>، ثم <code dir="ltr">F9</code>: Segments = <code dir="ltr">14</code> و Rings = <code dir="ltr">10</code> و Radius = <code dir="ltr">0.2</code>.
-2. <code dir="ltr">Tab</code> ثم <code dir="ltr">Numpad 1</code> ثم <code dir="ltr">Alt+Z</code>. حدد النص السفلي بـ <code dir="ltr">B</code> وامسحه <code dir="ltr">X &gt; Faces</code>. لا تمسح حلقة النص.
-3. ارجع Object Mode: <code dir="ltr">S X 0.98</code>، <code dir="ltr">S Y 1.10</code>، <code dir="ltr">S Z 1.07</code>. الموقع <code dir="ltr">0.322, 0.035, 1.560</code>، ثم <code dir="ltr">R Y 7</code>. بعدها <code dir="ltr">Ctrl+A &gt; Rotation & Scale</code>.
-4. في Edit Mode شغّل **Proportional Editing** (<code dir="ltr">O</code>)، ونزّل طرف الحافة الخارجي حوالي 2 سم.
-5. أضف Solidify بسماكة <code dir="ltr">0.016</code>.
-6. القطعة السفلية: <code dir="ltr">Shift+D</code>، ثم صغّرها <code dir="ltr">S 0.87</code>، والموقع <code dir="ltr">0.348, 0.035, 1.482</code>، والسماكة <code dir="ltr">0.014</code>.
+الفكرة: صفائح تطلع من الرقبة وتميل لبرّا، مو كورة على الكتف.
 
-**تأكد:** من قدام لازم يبان مثل قبّة مايلة لبرّا، مو كورة. لو كانت كورة، زوّد ميلان الحافة الخارجية.
+**القطعة العليا <code dir="ltr">PauldronTop.L</code>:**
+1. أسطوانة Vertices = <code dir="ltr">16</code>، و Radius = <code dir="ltr">0.1</code>، و Cap Fill Type = **Nothing**، ومن <code dir="ltr">F9</code> خل Rotation Y = <code dir="ltr">90</code>. بعدها <code dir="ltr">Ctrl+A &gt; Rotation</code>. كذا هي نايمة على X.
+2. <code dir="ltr">Ctrl+R</code>، 3 قصّات. صار عندك 5 حلقات.
+3. من <code dir="ltr">Numpad 3</code> و <code dir="ltr">Alt+Z</code> حدد النص السفلي بـ <code dir="ltr">B</code>، **بدون** صفّين النقاط اللي على خط النص. احفظه: **Object Data Properties > Vertex Groups > +** ثم **Assign**. بنمسحه بعدين.
+4. شكّل كل حلقة كاملة من الجدول. الترتيب مهم: المكان، ثم <code dir="ltr">S Y</code>، ثم <code dir="ltr">S Z</code>، وآخر شي الميلان <code dir="ltr">R Y</code>.
+
+| الحلقة (من جهة الرقبة) | Median X | Median Y | Median Z | العمق | الارتفاع | الميلان |
+|---|---|---|---|---|---|---|
+| 1 | <code dir="ltr">0.158</code> | <code dir="ltr">0.022</code> | <code dir="ltr">1.622</code> | <code dir="ltr">S Y 1.80</code> | <code dir="ltr">S Z 1.82</code> | <code dir="ltr">R Y 31</code> |
+| 2 | <code dir="ltr">0.215</code> | <code dir="ltr">0.024</code> | <code dir="ltr">1.600</code> | <code dir="ltr">S Y 1.98</code> | <code dir="ltr">S Z 2.12</code> | <code dir="ltr">R Y 38</code> |
+| 3 | <code dir="ltr">0.300</code> | <code dir="ltr">0.026</code> | <code dir="ltr">1.580</code> | <code dir="ltr">S Y 2.07</code> | <code dir="ltr">S Z 1.72</code> | <code dir="ltr">R Y 47</code> |
+| 4 | <code dir="ltr">0.372</code> | <code dir="ltr">0.028</code> | <code dir="ltr">1.566</code> | <code dir="ltr">S Y 2.12</code> | <code dir="ltr">S Z 1.24</code> | <code dir="ltr">R Y 72</code> |
+| 5 | <code dir="ltr">0.408</code> | <code dir="ltr">0.028</code> | <code dir="ltr">1.548</code> | <code dir="ltr">S Y 2.16</code> | <code dir="ltr">S Z 1.12</code> | <code dir="ltr">R Y 80</code> |
+
+5. الحين امسح النص السفلي: <code dir="ltr">Alt+A</code>، ثم **Select** من نفس مكان الـ Vertex Group، ثم <code dir="ltr">X &gt; Vertices</code>. الباقي زي الصورة 3.
+6. Solidify <code dir="ltr">0.014</code>.
+
+- *ليش نمسح في الآخر؟* لو مسحته قبل، مركز الحلقة يتغير، والأرقام تطلع غلط. الصورة 2 توضح لك بس أي نص يبقى.
+
+**القطعة السفلى <code dir="ltr">PauldronLow.L</code>:** نفس الطريقة، بس قصّتين (4 حلقات)، و Solidify <code dir="ltr">0.012</code>:
+
+| الحلقة (من جهة الرقبة) | Median X | Median Y | Median Z | العمق | الارتفاع | الميلان |
+|---|---|---|---|---|---|---|
+| 1 | <code dir="ltr">0.300</code> | <code dir="ltr">0.030</code> | <code dir="ltr">1.585</code> | <code dir="ltr">S Y 1.60</code> | <code dir="ltr">S Z 1.30</code> | <code dir="ltr">R Y 62</code> |
+| 2 | <code dir="ltr">0.315</code> | <code dir="ltr">0.030</code> | <code dir="ltr">1.560</code> | <code dir="ltr">S Y 1.70</code> | <code dir="ltr">S Z 1.50</code> | <code dir="ltr">R Y 92</code> |
+| 3 | <code dir="ltr">0.318</code> | <code dir="ltr">0.030</code> | <code dir="ltr">1.535</code> | <code dir="ltr">S Y 1.76</code> | <code dir="ltr">S Z 1.83</code> | <code dir="ltr">R Y 109</code> |
+| 4 | <code dir="ltr">0.318</code> | <code dir="ltr">0.030</code> | <code dir="ltr">1.514</code> | <code dir="ltr">S Y 1.80</code> | <code dir="ltr">S Z 1.95</code> | <code dir="ltr">R Y 113</code> |
+
+**تأكد:** من قدام، الخط ينزل من الرقبة لبرّا وينتهي بطرف واضح. لو مالت لجوا، اكتب الميلان بالسالب.
 
 ### 5.10 الحزام <code dir="ltr">Belt</code> والتنورة المعدنية <code dir="ltr">Tasset</code>
 
-![خطوات الحزام](m1/steps/steps_belt.jpg)
+![خطوات الحزام](m1r/steps/steps_belt.jpg)
 
 **الحزام:**
-1. أسطوانة Vertices = <code dir="ltr">24</code>، و Cap Fill Type = **Nothing**، وقصّة وحدة.
-2. الحلقة العليا: Z = <code dir="ltr">1.165</code> و <code dir="ltr">S X 1.66</code> و <code dir="ltr">S Y 1.50</code>. السفلى: Z = <code dir="ltr">1.105</code> و <code dir="ltr">S X 1.78</code> و <code dir="ltr">S Y 1.65</code>. مركزهم Y = <code dir="ltr">-0.022</code>.
-3. اختر النقطة الأمامية السفلى، ومع Proportional Editing نزّلها <code dir="ltr">G Z -0.085</code> عشان يطلع حرف V.
+1. أسطوانة Vertices = <code dir="ltr">24</code>، و Cap Fill Type = **Nothing**، بدون قصّات.
+2. الحلقة العليا: Z = <code dir="ltr">1.275</code> و <code dir="ltr">S X 1.74</code> و <code dir="ltr">S Y 1.58</code>. السفلى: Z = <code dir="ltr">1.210</code> و <code dir="ltr">S X 1.82</code> و <code dir="ltr">S Y 1.68</code>. مركزهم Y = <code dir="ltr">-0.028</code>.
+3. مع Proportional Editing نزّل النقطة الأمامية العليا <code dir="ltr">G Z -0.055</code>، والسفلى <code dir="ltr">G Z -0.095</code>، عشان يطلع حرف V.
 4. Solidify <code dir="ltr">0.012</code>.
 
-**التنورة اليسار (<code dir="ltr">TassetLow.L</code>):**
-1. أسطوانة ثانية 24 بدون أغطية، وقصّتين. فوق: Z = <code dir="ltr">1.085</code> و <code dir="ltr">S X 1.66</code> و <code dir="ltr">S Y 1.54</code>. تحت: Z = <code dir="ltr">0.868</code> و <code dir="ltr">S X 3.0</code> و <code dir="ltr">S Y 2.3</code>. المركز Y = <code dir="ltr">-0.02</code>.
-2. من <code dir="ltr">Numpad 7</code> امسح كل الأوجه، وخل 7 أعمدة على جهة يساره، تبدأ بعد السرّة بشوي وتنتهي خلف الفخذ.
-3. ارفع الزاوية الأمامية السفلى لين <code dir="ltr">Z = 0.995</code>، وقرّبها للجسم.
-4. Solidify <code dir="ltr">0.012</code>.
-5. القطعة العليا <code dir="ltr">TassetTop.L</code>: نسخة أقصر. فوقها عند <code dir="ltr">1.110</code>، وأسفلها عند <code dir="ltr">0.955</code>.
+**التنورة اليسار: ثلاث صفائح فوق بعض.** كل وحدة بنفس الخطوات:
+1. أسطوانة 24 بدون أغطية، وقصّة وحدة. الحلقة العليا <code dir="ltr">S X 1.80</code> و <code dir="ltr">S Y 1.66</code>، ومركزها Y = <code dir="ltr">-0.026</code>. باقي الأرقام من الجدول، والمركز Y = <code dir="ltr">-0.022</code>.
+2. من <code dir="ltr">Numpad 7</code> امسح كل الأوجه، وخل 7 أعمدة على جهة يساره: تبدأ بعد نص البطن بعمودين تقريباً، وتنتهي خلف الفخذ.
+3. شكّل الحافة السفلى زي ورقة شجر: الطرف الأمامي عالي، والرأس (بعد 60% من المشوار) هو أنزل نقطة، والطرف الخلفي يرتفع شوي.
+4. قرّب الطرف الأمامي السفلي للجسم، ثم Solidify <code dir="ltr">0.012</code>.
 
-**قماش الوسط <code dir="ltr">Loincloth</code>:** Plane عرضه 10 سم من فوق (<code dir="ltr">Y = -0.182</code>, <code dir="ltr">Z = 1.075</code>)، و 15 سم عند <code dir="ltr">Z = 0.90</code>، ورأسه عند <code dir="ltr">0, -0.226, 0.775</code>.
+| الصفيحة | فوق <code dir="ltr">Z</code> | الحلقة الوسطى | الحلقة السفلى | أمام <code dir="ltr">Z</code> | الرأس <code dir="ltr">Z</code> | خلف <code dir="ltr">Z</code> |
+|---|---|---|---|---|---|---|
+| <code dir="ltr">TassetLow.L</code> | <code dir="ltr">1.195</code> | <code dir="ltr">S X 2.48</code>، <code dir="ltr">S Y 2.01</code> | <code dir="ltr">S X 3.15</code>، <code dir="ltr">S Y 2.35</code> | <code dir="ltr">1.120</code> | <code dir="ltr">0.872</code> | <code dir="ltr">1.010</code> |
+| <code dir="ltr">TassetMid.L</code> | <code dir="ltr">1.215</code> | <code dir="ltr">S X 2.41</code>، <code dir="ltr">S Y 1.98</code> | <code dir="ltr">S X 3.02</code>، <code dir="ltr">S Y 2.30</code> | <code dir="ltr">1.150</code> | <code dir="ltr">1.000</code> | <code dir="ltr">1.095</code> |
+| <code dir="ltr">TassetTop.L</code> | <code dir="ltr">1.235</code> | <code dir="ltr">S X 2.19</code>، <code dir="ltr">S Y 1.90</code> | <code dir="ltr">S X 2.58</code>، <code dir="ltr">S Y 2.14</code> | <code dir="ltr">1.185</code> | <code dir="ltr">1.118</code> | <code dir="ltr">1.160</code> |
+
+**صفيحتين الوسط (بدل القماش الأزرق):** كل وحدة Plane بـ 7 نقاط: صفّين من 3 نقاط، ورأس تحت.
+
+| | <code dir="ltr">FrontTop</code> | <code dir="ltr">FrontLow</code> |
+|---|---|---|
+| الصف الأعلى، الطرفين | <code dir="ltr">±0.092, -0.196, 1.165</code> | <code dir="ltr">±0.074, -0.196, 1.080</code> |
+| الصف الأعلى، النص | <code dir="ltr">0, -0.210, 1.165</code> | <code dir="ltr">0, -0.210, 1.080</code> |
+| الصف الأسفل، الطرفين | <code dir="ltr">±0.080, -0.212, 1.090</code> | <code dir="ltr">±0.076, -0.212, 0.965</code> |
+| الصف الأسفل، النص | <code dir="ltr">0, -0.226, 1.090</code> | <code dir="ltr">0, -0.226, 0.965</code> |
+| الرأس | <code dir="ltr">0, -0.242, 0.965</code> | <code dir="ltr">0, -0.226, 0.845</code> |
+
+Solidify <code dir="ltr">0.012</code> لكل وحدة.
 
 ### 5.11 الوشاح <code dir="ltr">Scarf</code>
 
-![خطوات الوشاح](m1/steps/steps_scarf.jpg)
+![خطوات الوشاح](m1r/steps/steps_scarf.jpg)
 
 ثلاث حلقات: <code dir="ltr">Shift+A &gt; Mesh &gt; Torus</code>، ومن <code dir="ltr">F9</code> خل Major Segments = <code dir="ltr">20</code> و Minor Segments = <code dir="ltr">8</code>.
 
-| الحلقة | Major / Minor Radius | Scale <code dir="ltr">X, Y, Z</code> | Location | Rotation <code dir="ltr">X, Y</code> |
-|---|---|---|---|---|
-| فوق | <code dir="ltr">0.118</code> / <code dir="ltr">0.042</code> | <code dir="ltr">0.98, 1.02, 1.05</code> | <code dir="ltr">0, -0.008, 1.785</code> | <code dir="ltr">14, 5</code> |
-| النص | <code dir="ltr">0.160</code> / <code dir="ltr">0.046</code> | <code dir="ltr">1.10, 1.02, 1.10</code> | <code dir="ltr">0, 0.006, 1.742</code> | <code dir="ltr">15, -7</code> |
-| تحت | <code dir="ltr">0.180</code> / <code dir="ltr">0.044</code> | <code dir="ltr">1.22, 0.98, 1.15</code> | <code dir="ltr">0, 0.006, 1.708</code> | <code dir="ltr">15, 5</code> |
+| الحلقة | Major / Minor Radius | Scale Y | Location | نزّل المقدمة | المؤخرة | سماكة المقدمة |
+|---|---|---|---|---|---|---|
+| فوق | <code dir="ltr">0.128</code> / <code dir="ltr">0.036</code> | <code dir="ltr">1.11</code> | <code dir="ltr">0, -0.012, 1.822</code> | <code dir="ltr">G Z -0.118</code> | <code dir="ltr">G Z 0.020</code> | <code dir="ltr">0.024</code> |
+| النص | <code dir="ltr">0.166</code> / <code dir="ltr">0.038</code> | <code dir="ltr">0.98</code> | <code dir="ltr">0, 0, 1.790</code> | <code dir="ltr">G Z -0.122</code> | <code dir="ltr">G Z 0.002</code> | <code dir="ltr">0.026</code> |
+| تحت | <code dir="ltr">0.192</code> / <code dir="ltr">0.036</code> | <code dir="ltr">0.94</code> | <code dir="ltr">0, 0.010, 1.752</code> | <code dir="ltr">G Z -0.116</code> | <code dir="ltr">G Z -0.010</code> | <code dir="ltr">0.026</code> |
 
+- نزّل المقدمة ومعها Proportional Editing، عشان يصير V ناعم.
+- **نحّف المقدمة:** حدد الحلقة الصغيرة اللي قدام، ثم <code dir="ltr">Alt+S</code> لين توصل للسماكة اللي في الجدول.
+- *ليش؟* في النسخة الأولى كان الوشاح سميك من قدام وغطّى أسفل القناع.
 - دمجهم: حدد الثلاثة ثم <code dir="ltr">Ctrl+J</code>.
-- مع Proportional Editing اسحب مقدمة الحلقتين السفلى لتحت 5 و 8 سم، عشان يصير V ناعم.
-- *ليش الميلان المختلف؟* بدونه يطلع الوشاح زي كفرات فوق بعض. صارت لي بأول محاولة.
 
 ### 5.12 القرون <code dir="ltr">Antler.L</code>
 
-![خطوات القرون](m1/steps/steps_antler.jpg)
+![خطوات القرون](m1r/steps/steps_antler.jpg)
 
 1. <code dir="ltr">Shift+A &gt; Curve &gt; Bezier</code>، ثم <code dir="ltr">Tab</code>. زيد نقاط بـ <code dir="ltr">E</code> لين يكون العدد مثل الجدول.
 2. حدد كل نقطة واكتب مكانها من <code dir="ltr">N &gt; Item &gt; Global</code>.
@@ -353,25 +443,26 @@
 
 | المنحنى | Bevel Depth | النقاط بالترتيب <code dir="ltr">X, Y, Z</code> وبعدها Radius |
 |---|---|---|
-| الفرع الأساسي (beam) | <code dir="ltr">0.0260</code> | <code dir="ltr">0.043, -0.059, 1.982</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.088, -0.016, 2.036</code> ← <code dir="ltr">0.77</code><br><code dir="ltr">0.151, 0.040, 2.071</code> ← <code dir="ltr">0.62</code><br><code dir="ltr">0.223, 0.112, 2.079</code> ← <code dir="ltr">0.49</code><br><code dir="ltr">0.272, 0.175, 2.114</code> ← <code dir="ltr">0.36</code><br><code dir="ltr">0.287, 0.199, 2.154</code> ← <code dir="ltr">0.25</code><br><code dir="ltr">0.256, 0.193, 2.194</code> ← <code dir="ltr">0.13</code> |
-| الفرع العلوي | <code dir="ltr">0.0200</code> | <code dir="ltr">0.178, 0.072, 2.074</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.212, 0.132, 2.135</code> ← <code dir="ltr">0.70</code><br><code dir="ltr">0.223, 0.164, 2.206</code> ← <code dir="ltr">0.49</code><br><code dir="ltr">0.201, 0.139, 2.262</code> ← <code dir="ltr">0.31</code><br><code dir="ltr">0.145, 0.084, 2.299</code> ← <code dir="ltr">0.15</code> |
-| الفرع الأوسط | <code dir="ltr">0.0175</code> | <code dir="ltr">0.148, 0.038, 2.071</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.178, 0.067, 2.132</code> ← <code dir="ltr">0.64</code><br><code dir="ltr">0.164, 0.056, 2.195</code> ← <code dir="ltr">0.39</code><br><code dir="ltr">0.112, 0.005, 2.233</code> ← <code dir="ltr">0.17</code> |
-| الفرع الداخلي | <code dir="ltr">0.0140</code> | <code dir="ltr">0.097, -0.008, 2.042</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.116, 0.005, 2.087</code> ← <code dir="ltr">0.64</code><br><code dir="ltr">0.112, -0.011, 2.135</code> ← <code dir="ltr">0.39</code><br><code dir="ltr">0.081, -0.040, 2.167</code> ← <code dir="ltr">0.18</code> |
-| النتوء السفلي | <code dir="ltr">0.0110</code> | <code dir="ltr">0.123, 0.016, 2.058</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.151, 0.040, 2.047</code> ← <code dir="ltr">0.54</code><br><code dir="ltr">0.178, 0.064, 2.036</code> ← <code dir="ltr">0.23</code> |
+| الفرع الأساسي (beam) | <code dir="ltr">0.0260</code> | <code dir="ltr">0.043, -0.059, 1.982</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.088, -0.016, 2.036</code> ← <code dir="ltr">0.87</code><br><code dir="ltr">0.151, 0.040, 2.071</code> ← <code dir="ltr">0.73</code><br><code dir="ltr">0.223, 0.112, 2.079</code> ← <code dir="ltr">0.60</code><br><code dir="ltr">0.272, 0.175, 2.114</code> ← <code dir="ltr">0.46</code><br><code dir="ltr">0.287, 0.199, 2.154</code> ← <code dir="ltr">0.33</code><br><code dir="ltr">0.256, 0.193, 2.194</code> ← <code dir="ltr">0.19</code> |
+| الفرع العلوي | <code dir="ltr">0.0205</code> | <code dir="ltr">0.178, 0.072, 2.074</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.212, 0.132, 2.135</code> ← <code dir="ltr">0.84</code><br><code dir="ltr">0.223, 0.164, 2.206</code> ← <code dir="ltr">0.65</code><br><code dir="ltr">0.201, 0.139, 2.262</code> ← <code dir="ltr">0.45</code><br><code dir="ltr">0.145, 0.084, 2.299</code> ← <code dir="ltr">0.24</code> |
+| الفرع الأوسط | <code dir="ltr">0.0185</code> | <code dir="ltr">0.148, 0.038, 2.071</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.178, 0.067, 2.132</code> ← <code dir="ltr">0.78</code><br><code dir="ltr">0.164, 0.056, 2.195</code> ← <code dir="ltr">0.53</code><br><code dir="ltr">0.112, 0.005, 2.233</code> ← <code dir="ltr">0.27</code> |
+| الفرع الداخلي | <code dir="ltr">0.0160</code> | <code dir="ltr">0.097, -0.008, 2.042</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.116, 0.005, 2.087</code> ← <code dir="ltr">0.79</code><br><code dir="ltr">0.112, -0.011, 2.135</code> ← <code dir="ltr">0.56</code><br><code dir="ltr">0.081, -0.040, 2.167</code> ← <code dir="ltr">0.31</code> |
+| النتوء السفلي | <code dir="ltr">0.0130</code> | <code dir="ltr">0.123, 0.016, 2.058</code> ← <code dir="ltr">1.00</code><br><code dir="ltr">0.151, 0.040, 2.047</code> ← <code dir="ltr">0.69</code><br><code dir="ltr">0.178, 0.064, 2.036</code> ← <code dir="ltr">0.35</code> |
 
-**تكبيرها 10%:** هذي الأرقام بحجم v5. بعد التحويل لـ Mesh:
+**تكبيرها 10%:** هذي الأرقام بحجم v5، والتكبير مرة وحدة بس. بعد التحويل لـ Mesh:
 1. <code dir="ltr">Shift+S &gt; Cursor to World Origin</code>، ثم من <code dir="ltr">N &gt; View &gt; 3D Cursor</code> اكتب الموقع <code dir="ltr">0.043, -0.059, 1.982</code> (جذر القرن).
 2. من فوق خل **Pivot Point** = **3D Cursor**.
 3. <code dir="ltr">S 1.1</code>. كذا القرن يكبر وجذره يبقى مكانه.
-4. **رجّع Pivot Point إلى Median Point**، وإلا كل شيء بعده بيتكبر من مكان غلط.
+4. الخوذة صارت أكبر، فحرّك القرن مع جذره: <code dir="ltr">G X 0.005</code>، ثم <code dir="ltr">G Y -0.001</code>، ثم <code dir="ltr">G Z -0.005</code>.
+5. **رجّع Pivot Point إلى Median Point**، وإلا كل شيء بعده بيتكبر من مكان غلط.
 
-![القرنين](m1/steps/steps_antler_pair.jpg)
+![القرنين](m1r/steps/steps_antler_pair.jpg)
 
-**درس من اللعبة:** أطراف القرون هنا سماكتها 0.6 سم، يعني نص بكسل على الشاشة، فتتقطع. في الموديل النهائي خلها 1.8 سم على الأقل.
+**درس من اللعبة:** الأطراف كانت 0.6 سم، والحين 1.1 سم، يعني بكسل واحد تقريباً على الشاشة. صارت أوضح، بس للحين تتقطع أحياناً. في الموديل النهائي جرّب 1.8 سم، وخل الرأس مدبب.
 
 ### 5.13 الكيب <code dir="ltr">Cape</code>
 
-![خطوات الكيب](m1/steps/steps_cape.jpg)
+![خطوات الكيب](m1r/steps/steps_cape.jpg)
 
 عندي الشبكة 40 × 13 وجه، وهذا **ثقيل زيادة**. لك أسهل وأخف: نص أسطوانة.
 
@@ -389,15 +480,34 @@
 
 3. من <code dir="ltr">Numpad 7</code> امسح النص الأمامي (جهة <code dir="ltr">-Y</code>).
    - *ليش بعد التشكيل؟* لو مسحته قبل، مركز الحلقة يتغير و <code dir="ltr">S</code> يخرّب المكان.
+   - الحافة العليا تغطي الظهر بس: قرّب طرفيها العلويين لين <code dir="ltr">±0.21, 0.10</code>، عشان ما تدخل تحت درع الكتف.
 4. **الطيات:** حدد عمود وخلِّ عمود، وحركهم <code dir="ltr">G Y 0.02</code> من تحت بس.
 5. **التمزق:** من <code dir="ltr">Numpad 1</code> حرّك نقاط الحافة السفلى فوق وتحت بشكل غير منتظم، بين 2 و 15 سم. خلّ أطوال القطع مختلفة.
 6. Solidify <code dir="ltr">0.008</code>.
 
-**لوحة الظهر <code dir="ltr">BackPlate</code>:** Plane بخمس زوايا: <code dir="ltr">±0.185, 0.205, 1.665</code> و <code dir="ltr">±0.150, 0.225, 1.530</code> ورأس تحت <code dir="ltr">0, 0.268, 1.390</code>. نقطة النص بارزة لورا <code dir="ltr">0, 0.272, 1.560</code>. Solidify <code dir="ltr">0.012</code>.
+**لوحة الظهر <code dir="ltr">BackPlate</code>:** ابدأ بـ Grid فيه 4 أعمدة وصفّين، وزِد رأس تحت:
+
+| الصف | الطرفين | النص (بارز لورا) |
+|---|---|---|
+| فوق | <code dir="ltr">±0.175, 0.191, 1.695</code> | <code dir="ltr">0, 0.242, 1.695</code> |
+| النص | <code dir="ltr">±0.178, 0.203, 1.610</code> | <code dir="ltr">0, 0.258, 1.610</code> |
+| تحت | <code dir="ltr">±0.095, 0.252, 1.500</code> | <code dir="ltr">0, 0.281, 1.500</code> |
+| الرأس | | <code dir="ltr">0, 0.298, 1.385</code> |
+
+العمودين الباقيين في نص المسافة. Solidify <code dir="ltr">0.012</code>.
+
+**شعار الظهر <code dir="ltr">BackEmblem</code>:** نفس V الصدر، بهذي الارتفاعات. حطه ورا الظهر عند <code dir="ltr">Y = 0.45</code>، و Shrinkwrap على <code dir="ltr">BackPlate</code> بنفس الإعدادات، بس اختر **Negative** بدل Positive:
+
+| مكان العمود <code dir="ltr">X</code> | فوق <code dir="ltr">Z</code> | تحت <code dir="ltr">Z</code> |
+|---|---|---|
+| <code dir="ltr">0</code> | <code dir="ltr">1.572</code> | <code dir="ltr">1.500</code> |
+| <code dir="ltr">±0.045</code> | <code dir="ltr">1.600</code> | <code dir="ltr">1.556</code> |
+| <code dir="ltr">±0.085</code> | <code dir="ltr">1.626</code> | <code dir="ltr">1.606</code> |
+| <code dir="ltr">±0.118</code> | <code dir="ltr">1.648</code> | <code dir="ltr">1.642</code> |
 
 ### 5.14 السيف: <code dir="ltr">SwordBlade</code> و <code dir="ltr">SwordGuard</code> و <code dir="ltr">SwordGrip</code>
 
-![خطوات السيف](m1/steps/steps_sword.jpg)
+![خطوات السيف](m1r/steps/steps_sword.jpg)
 
 ابنِه **عند نقطة الصفر** ورأسه لفوق. نقطة الصفر هي نص قبضة اليد اليمين.
 
@@ -405,17 +515,18 @@
 
 | الحلقة | Median Z | العرض الكامل | السماكة الكاملة | اكتب للعرض | اكتب للسماكة |
 |---|---|---|---|---|---|
-| 1 | <code dir="ltr">0.085</code> | 10.0 سم | 4.0 سم | <code dir="ltr">S X 0.50</code> | <code dir="ltr">S Y 0.23</code> |
-| 2 | <code dir="ltr">0.115</code> | 16.4 سم | 4.4 سم | <code dir="ltr">S X 0.82</code> | <code dir="ltr">S Y 0.25</code> |
-| 3 | <code dir="ltr">0.200</code> | 15.2 سم | 4.2 سم | <code dir="ltr">S X 0.76</code> | <code dir="ltr">S Y 0.24</code> |
+| 1 | <code dir="ltr">0.105</code> | 10.0 سم | 4.0 سم | <code dir="ltr">S X 0.50</code> | <code dir="ltr">S Y 0.23</code> |
+| 2 | <code dir="ltr">0.135</code> | 16.4 سم | 4.4 سم | <code dir="ltr">S X 0.82</code> | <code dir="ltr">S Y 0.25</code> |
+| 3 | <code dir="ltr">0.220</code> | 15.2 سم | 4.2 سم | <code dir="ltr">S X 0.76</code> | <code dir="ltr">S Y 0.24</code> |
 | 4 | <code dir="ltr">0.840</code> | 16.8 سم | 3.4 سم | <code dir="ltr">S X 0.84</code> | <code dir="ltr">S Y 0.20</code> |
 | 5 | <code dir="ltr">0.900</code> | 18.0 سم | 3.2 سم | <code dir="ltr">S X 0.90</code> | <code dir="ltr">S Y 0.18</code> |
 | 6 | <code dir="ltr">1.085</code> | 0.8 سم | 0.6 سم | <code dir="ltr">S X 0.04</code> | <code dir="ltr">S Y 0.03</code> |
 
 - بعد ما تخلص: حدد الأعمدة الأربعة اللي في النص (مو الحدّين) ثم <code dir="ltr">S X 1.48</code>. كذا يصير الحدّ الذهبي ضيق.
-- **الواقي:** مكعب عرضه <code dir="ltr">0.33</code>، ونصه سميك وأطرافه رفيعة ومنحنية لجهة النصل، عند <code dir="ltr">Z = 0.075</code>.
-- **المقبض:** أسطوانة 8، نصف قطرها <code dir="ltr">0.0175</code>، من <code dir="ltr">Z = -0.215</code> إلى <code dir="ltr">0.075</code>.
-- **الكرة تحت:** أسطوانة 8 صغيرة، نصف قطرها <code dir="ltr">0.03</code>، من <code dir="ltr">Z = -0.262</code> إلى <code dir="ltr">-0.205</code>.
+- **الواقي:** مكعب عرضه <code dir="ltr">0.33</code>، ونصه سميك وأطرافه رفيعة ومنحنية لجهة النصل، عند <code dir="ltr">Z = 0.100</code>.
+- **المقبض:** أسطوانة 8، نصف قطرها <code dir="ltr">0.021</code>، من <code dir="ltr">Z = -0.255</code> إلى <code dir="ltr">0.100</code>.
+- *ليش المقبض أطول؟* اليد كبرت، ولازم اليدين تدخل جنب بعض في الهجوم.
+- **الكرة تحت:** أسطوانة 8 صغيرة، نصف قطرها <code dir="ltr">0.03</code>، من <code dir="ltr">Z = -0.307</code> إلى <code dir="ltr">-0.248</code>.
 
 <a id="s6"></a>
 
@@ -440,7 +551,7 @@
 
 ما نحتاج Armature الحين. كل مفصل = Empty، والقطع تتبعه.
 
-![أماكن المفاصل](m1/steps/pivots.jpg)
+![أماكن المفاصل](m1r/steps/pivots.jpg)
 
 1. لكل صف: <code dir="ltr">Shift+A &gt; Empty &gt; Arrows</code>، واكتب الموقع والاسم. من Object Data Properties خل Size = <code dir="ltr">0.08</code>.
 2. اليمين: نفس الأرقام، بس **X بالسالب**، والاسم <code dir="ltr">.R</code>.
@@ -450,9 +561,9 @@
 | Empty | Parent (الأب) | الموقع <code dir="ltr">X, Y, Z</code> | القطع اللي تنربط فيه |
 |---|---|---|---|
 | <code dir="ltr">root</code> | <code dir="ltr">—</code> | <code dir="ltr">0.000, 0.000, 0.000</code> | — |
-| <code dir="ltr">hips</code> | <code dir="ltr">root</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | Pelvis, Belt, Loincloth |
-| <code dir="ltr">spine</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.000, 0.010, 1.120</code> | Waist |
-| <code dir="ltr">chest</code> | <code dir="ltr">spine</code> | <code dir="ltr">0.000, 0.010, 1.300</code> | Chest, Scarf, Cape, BackPlate |
+| <code dir="ltr">hips</code> | <code dir="ltr">root</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | Pelvis, Belt |
+| <code dir="ltr">spine</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.000, 0.010, 1.160</code> | Waist |
+| <code dir="ltr">chest</code> | <code dir="ltr">spine</code> | <code dir="ltr">0.000, 0.010, 1.330</code> | Chest, BreastPlate, Emblem, Scarf, Cape, BackPlate, BackEmblem |
 | <code dir="ltr">neck</code> | <code dir="ltr">chest</code> | <code dir="ltr">0.000, 0.000, 1.700</code> | Neck |
 | <code dir="ltr">head</code> | <code dir="ltr">neck</code> | <code dir="ltr">0.000, -0.045, 1.800</code> | Helmet, Eyes, Antlers |
 | <code dir="ltr">clavicle.L</code> | <code dir="ltr">chest</code> | <code dir="ltr">0.100, 0.020, 1.620</code> | — |
@@ -460,7 +571,8 @@
 | <code dir="ltr">shoulder.L</code> | <code dir="ltr">clavicle.L</code> | <code dir="ltr">0.300, 0.035, 1.580</code> | UpperArm |
 | <code dir="ltr">elbow.L</code> | <code dir="ltr">shoulder.L</code> | <code dir="ltr">0.300, 0.035, 1.300</code> | Gauntlet |
 | <code dir="ltr">wrist.L</code> | <code dir="ltr">elbow.L</code> | <code dir="ltr">0.300, 0.035, 1.000</code> | Hand |
-| <code dir="ltr">tasset.L</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.165, -0.020, 1.090</code> | TassetTop, TassetLow |
+| <code dir="ltr">apron</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.000, -0.160, 1.170</code> | FrontTop, FrontLow |
+| <code dir="ltr">tasset.L</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.165, -0.020, 1.170</code> | TassetTop, TassetMid, TassetLow |
 | <code dir="ltr">hip.L</code> | <code dir="ltr">hips</code> | <code dir="ltr">0.135, 0.005, 0.970</code> | Thigh |
 | <code dir="ltr">knee.L</code> | <code dir="ltr">hip.L</code> | <code dir="ltr">0.135, 0.005, 0.605</code> | Greave, KneePlate |
 | <code dir="ltr">ankle.L</code> | <code dir="ltr">knee.L</code> | <code dir="ltr">0.135, 0.005, 0.113</code> | Boot |
@@ -468,9 +580,10 @@
 
 **تأكد:** دوّر <code dir="ltr">shoulder.L</code> بـ <code dir="ltr">R X -45</code>. لازم الذراع كلها تروح لقدام: العضد والساعد واليد. درع الكتف ما يتحرك، لأنه على <code dir="ltr">pad.L</code>. بعدها <code dir="ltr">Alt+R</code> عشان ترجع للصفر.
 
-**درسين طلعوا من التجربة:**
+**ثلاث دروس طلعت من التجربة:**
 - **درع الكتف** يتبع 70% من دوران العضد على الأقل. لو أقل، العضد يخترقه.
 - **التنورة** تتبع حوالي 55% من دوران الفخذ. لو كانت ثابتة على الحوض، تدخل 9 سم في الفخذ وهو راكع.
+- **صفيحتين الوسط** (<code dir="ltr">apron</code>) تتبع 45% من الفخذ الأعلى، عشان ما يخترقها وهو راكع.
 
 <a id="s8"></a>
 
@@ -487,68 +600,81 @@
 
 جربت هذي الأرقام المقرّبة: أكبر فرق عن الوضعية الأصلية 1.1 سم.
 
-**وضعيات السيف:**
+**وضعيات السيف:** ابدأ بـ <code dir="ltr">relaxed</code>، وقفته المرتاحة جنب إيكو:
 
-| Empty | v5 | ready | two_hand_guard | overhead_wide | swing_end |
+- الوزن على رجله اليمين، واليسار قدام شوي ومرتاحة.
+- الكوع مثني شوي، ورأس السيف على الأرض، فالأرض تشيل وزنه.
+- الرأس مايل لجهة إيكو.
+
+![الوقفة المرتاحة](m1r/06_relaxed_vs_ready.jpg)
+
+| Empty | relaxed | ready | two_hand_guard | overhead_wide | swing_end |
 |---|---|---|---|---|---|
-| <code dir="ltr">hips</code> | 0 | 0 | 0 | 0 | <code dir="ltr">8, 0, 0</code> |
-| <code dir="ltr">spine</code> | 0 | 0 | <code dir="ltr">4, 0, -10</code> | <code dir="ltr">-6, 0, 0</code> | <code dir="ltr">12, 0, 6</code> |
-| <code dir="ltr">chest</code> | 0 | <code dir="ltr">0, 0, -8</code> | <code dir="ltr">2, 0, -10</code> | <code dir="ltr">-8, 0, 0</code> | <code dir="ltr">10, 0, 8</code> |
-| <code dir="ltr">head</code> | 0 | <code dir="ltr">-6, 0, 8</code> | <code dir="ltr">-4, 0, 16</code> | <code dir="ltr">-4, 0, 0</code> | <code dir="ltr">-8, 0, -8</code> |
-| <code dir="ltr">clavicle.R</code> | 0 | 0 | 0 | <code dir="ltr">0, 16, 0</code> | 0 |
-| <code dir="ltr">shoulder.R</code> | <code dir="ltr">0, 19, 0</code> | <code dir="ltr">-1, 31, 45</code> | <code dir="ltr">-28, 42, 71</code> | <code dir="ltr">-143, 59, -52</code> | <code dir="ltr">-22, 48, 46</code> |
-| <code dir="ltr">pad.R</code> | 0 | <code dir="ltr">-7, 5, 0</code> | <code dir="ltr">-19, -13, 2</code> | <code dir="ltr">-68, -3, 2</code> | <code dir="ltr">-24, 2, 0</code> |
-| <code dir="ltr">elbow.R</code> | <code dir="ltr">-6, 0, 0</code> | <code dir="ltr">-5, 0, 0</code> | <code dir="ltr">-31, 0, 0</code> | <code dir="ltr">-29, 0, 0</code> | <code dir="ltr">-46, 0, 0</code> |
-| <code dir="ltr">wrist.R</code> | 0 | <code dir="ltr">48, -5, -62</code> | <code dir="ltr">0, 0, -53</code> | <code dir="ltr">0, 0, -96</code> | <code dir="ltr">29, -1, -117</code> |
+| <code dir="ltr">hips</code> | <code dir="ltr">0, -3, 8</code> | 0 | 0 | 0 | <code dir="ltr">8, 0, 0</code> |
+| <code dir="ltr">apron</code> | <code dir="ltr">-9, 0, 0</code> | <code dir="ltr">-2, 0, 0</code> | <code dir="ltr">-11, 0, 0</code> | <code dir="ltr">-11, 0, 0</code> | <code dir="ltr">-21, 0, 0</code> |
+| <code dir="ltr">spine</code> | <code dir="ltr">-1, 3, -3</code> | 0 | <code dir="ltr">4, 0, -5</code> | <code dir="ltr">-6, 0, 0</code> | <code dir="ltr">12, 0, 6</code> |
+| <code dir="ltr">chest</code> | <code dir="ltr">-2, 2, -7</code> | <code dir="ltr">0, 0, -8</code> | <code dir="ltr">2, 0, -5</code> | <code dir="ltr">-8, 0, 0</code> | <code dir="ltr">10, 0, 8</code> |
+| <code dir="ltr">neck</code> | <code dir="ltr">2, 0, 0</code> | 0 | 0 | 0 | 0 |
+| <code dir="ltr">head</code> | <code dir="ltr">5, -3, 24</code> | <code dir="ltr">-6, 0, 8</code> | <code dir="ltr">-4, 0, 8</code> | <code dir="ltr">-4, 0, 0</code> | <code dir="ltr">-8, 0, -8</code> |
+| <code dir="ltr">clavicle.R</code> | <code dir="ltr">0, -3, 0</code> | 0 | 0 | <code dir="ltr">0, 16, 0</code> | 0 |
+| <code dir="ltr">shoulder.R</code> | <code dir="ltr">34, 10, 22</code> | <code dir="ltr">35, 17, 27</code> | <code dir="ltr">-8, 48, 77</code> | <code dir="ltr">-137, 58, -52</code> | <code dir="ltr">-21, 49, 45</code> |
+| <code dir="ltr">pad.R</code> | <code dir="ltr">24, 1, 0</code> | <code dir="ltr">22, 7, 1</code> | <code dir="ltr">-21, -1, 0</code> | <code dir="ltr">-66, 2, -2</code> | <code dir="ltr">-24, 3, -1</code> |
+| <code dir="ltr">elbow.R</code> | <code dir="ltr">-38, 0, 0</code> | <code dir="ltr">-42, 0, 0</code> | <code dir="ltr">-54, 0, 0</code> | <code dir="ltr">-40, 0, 0</code> | <code dir="ltr">-46, 0, 0</code> |
+| <code dir="ltr">wrist.R</code> | <code dir="ltr">32, 0, -16</code> | <code dir="ltr">24, 0, -18</code> | <code dir="ltr">0, 0, -66</code> | <code dir="ltr">0, -1, -97</code> | <code dir="ltr">30, -1, -118</code> |
 | <code dir="ltr">clavicle.L</code> | 0 | 0 | 0 | <code dir="ltr">0, -16, 0</code> | 0 |
-| <code dir="ltr">shoulder.L</code> | <code dir="ltr">0, -19, 0</code> | <code dir="ltr">0, -17, 0</code> | <code dir="ltr">-13, -17, -51</code> | <code dir="ltr">-129, -69, 35</code> | <code dir="ltr">-7, -49, -82</code> |
-| <code dir="ltr">pad.L</code> | 0 | <code dir="ltr">0, 1, 0</code> | <code dir="ltr">-4, 8, 0</code> | <code dir="ltr">-59, 6, -3</code> | <code dir="ltr">-21, 2, 0</code> |
-| <code dir="ltr">elbow.L</code> | <code dir="ltr">-6, 0, 0</code> | <code dir="ltr">-14, 0, 0</code> | <code dir="ltr">-42, 0, 0</code> | <code dir="ltr">-34, 0, 0</code> | <code dir="ltr">-57, 0, 0</code> |
-| <code dir="ltr">wrist.L</code> | 0 | 0 | <code dir="ltr">-2, 0, 50</code> | <code dir="ltr">0, 0, 92</code> | <code dir="ltr">13, 0, 126</code> |
-| <code dir="ltr">tasset.R</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">-7, 6, 0</code> |
-| <code dir="ltr">hip.R</code> | <code dir="ltr">-7, 10, -7</code> | <code dir="ltr">-7, 10, -7</code> | <code dir="ltr">0, 15, -24</code> | <code dir="ltr">2, 16, -24</code> | <code dir="ltr">-18, 16, -22</code> |
-| <code dir="ltr">knee.R</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">13, 0, 0</code> | <code dir="ltr">15, 0, 0</code> | <code dir="ltr">54, 0, 0</code> |
-| <code dir="ltr">ankle.R</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-11, -17, -7</code> | <code dir="ltr">-14, -18, -6</code> | <code dir="ltr">-21, -21, 5</code> |
-| <code dir="ltr">tasset.L</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-13, -2, 0</code> | <code dir="ltr">-14, -2, 0</code> | <code dir="ltr">-25, -2, 1</code> |
-| <code dir="ltr">hip.L</code> | <code dir="ltr">-7, -10, 7</code> | <code dir="ltr">-7, -10, 7</code> | <code dir="ltr">-24, -6, 6</code> | <code dir="ltr">-25, -6, 6</code> | <code dir="ltr">-46, -5, 6</code> |
-| <code dir="ltr">knee.L</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">17, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">30, 0, 0</code> |
-| <code dir="ltr">ankle.L</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">7, 6, 0</code> | <code dir="ltr">14, 6, 1</code> | <code dir="ltr">8, 6, 0</code> |
-| **موقع** <code dir="ltr">hips</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.946</code> | <code dir="ltr">0.000, 0.000, 0.934</code> | <code dir="ltr">0.000, -0.040, 0.900</code> |
-| **موقع** <code dir="ltr">sword</code> | بدون سيف | <code dir="ltr">-0.47, -0.11, 0.96</code> | <code dir="ltr">-0.05, -0.40, 1.17</code> | <code dir="ltr">-0.02, -0.33, 1.98</code> | <code dir="ltr">0.02, -0.56, 0.98</code> |
-| **دوران** <code dir="ltr">sword</code> | — | <code dir="ltr">49, 159, -44</code> | <code dir="ltr">-6, 33, -90</code> | <code dir="ltr">0, 22, 90</code> | <code dir="ltr">-5, 116, -89</code> |
+| <code dir="ltr">shoulder.L</code> | <code dir="ltr">2, -15, 0</code> | <code dir="ltr">0, -17, 0</code> | <code dir="ltr">-3, -25, -64</code> | <code dir="ltr">-120, -70, 33</code> | <code dir="ltr">-3, -49, -82</code> |
+| <code dir="ltr">pad.L</code> | <code dir="ltr">1, 3, 0</code> | <code dir="ltr">0, 1, 0</code> | <code dir="ltr">-5, 0, 0</code> | <code dir="ltr">-57, 1, -1</code> | <code dir="ltr">-21, -1, 0</code> |
+| <code dir="ltr">elbow.L</code> | <code dir="ltr">-20, 0, 0</code> | <code dir="ltr">-14, 0, 0</code> | <code dir="ltr">-53, 0, 0</code> | <code dir="ltr">-44, 0, 0</code> | <code dir="ltr">-62, 0, 0</code> |
+| <code dir="ltr">wrist.L</code> | <code dir="ltr">-4, 4, 0</code> | 0 | <code dir="ltr">0, 0, 57</code> | <code dir="ltr">0, 1, 92</code> | <code dir="ltr">12, 0, 126</code> |
+| <code dir="ltr">tasset.R</code> | <code dir="ltr">-10, 3, 0</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">-7, 6, 0</code> |
+| <code dir="ltr">hip.R</code> | <code dir="ltr">-21, 6, -17</code> | <code dir="ltr">-6, 10, -7</code> | <code dir="ltr">0, 15, -24</code> | <code dir="ltr">2, 16, -24</code> | <code dir="ltr">-18, 16, -22</code> |
+| <code dir="ltr">knee.R</code> | <code dir="ltr">41, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">13, 0, 0</code> | <code dir="ltr">15, 0, 0</code> | <code dir="ltr">54, 0, 0</code> |
+| <code dir="ltr">ankle.R</code> | <code dir="ltr">-21, -3, -2</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-11, -17, -7</code> | <code dir="ltr">-14, -18, -6</code> | <code dir="ltr">-21, -21, 5</code> |
+| <code dir="ltr">tasset.L</code> | <code dir="ltr">-9, -3, 0</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-13, -2, 0</code> | <code dir="ltr">-14, -2, 0</code> | <code dir="ltr">-25, -2, 1</code> |
+| <code dir="ltr">hip.L</code> | <code dir="ltr">-19, -6, 15</code> | <code dir="ltr">-6, -10, 7</code> | <code dir="ltr">-24, -6, 6</code> | <code dir="ltr">-25, -6, 6</code> | <code dir="ltr">-46, -5, 6</code> |
+| <code dir="ltr">knee.L</code> | <code dir="ltr">10, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">17, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">30, 0, 0</code> |
+| <code dir="ltr">ankle.L</code> | <code dir="ltr">10, 9, 5</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">7, 6, 0</code> | <code dir="ltr">14, 6, 1</code> | <code dir="ltr">8, 6, 0</code> |
+| **موقع** <code dir="ltr">hips</code> | <code dir="ltr">-0.055, 0.010, 0.939</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.946</code> | <code dir="ltr">0.000, 0.000, 0.934</code> | <code dir="ltr">0.000, -0.040, 0.900</code> |
+| **موقع** <code dir="ltr">sword</code> | <code dir="ltr">-0.47, 0.11, 0.80</code> | <code dir="ltr">-0.47, 0.17, 0.94</code> | <code dir="ltr">-0.01, -0.39, 1.21</code> | <code dir="ltr">-0.02, -0.33, 1.98</code> | <code dir="ltr">0.02, -0.56, 0.98</code> |
+| **دوران** <code dir="ltr">sword</code> | <code dir="ltr">33, 151, -43</code> | <code dir="ltr">53, 148, -30</code> | <code dir="ltr">-6, 33, -90</code> | <code dir="ltr">0, 22, 90</code> | <code dir="ltr">-5, 116, -89</code> |
 
-![وضعيات السيف](m1/09_poses_sword.jpg)
+![وضعيات السيف](m1r/10_poses_sword.jpg)
 
 **وضعيات الجسم:**
 
-| Empty | a_pose | torso_turn | bend | kneel | downed |
-|---|---|---|---|---|---|
-| <code dir="ltr">hips</code> | 0 | <code dir="ltr">0, 0, 10</code> | <code dir="ltr">14, 0, 0</code> | <code dir="ltr">8, 0, 0</code> | <code dir="ltr">10, 0, 0</code> |
-| <code dir="ltr">spine</code> | 0 | <code dir="ltr">0, 0, 22</code> | <code dir="ltr">13, 0, 0</code> | <code dir="ltr">20, 0, 0</code> | <code dir="ltr">14, 0, 0</code> |
-| <code dir="ltr">chest</code> | 0 | <code dir="ltr">0, 0, 22</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">15, 0, 0</code> | <code dir="ltr">14, 0, 0</code> |
-| <code dir="ltr">neck</code> | 0 | <code dir="ltr">0, 0, 8</code> | <code dir="ltr">4, 0, 0</code> | <code dir="ltr">2, 0, 0</code> | <code dir="ltr">12, 0, 0</code> |
-| <code dir="ltr">head</code> | 0 | <code dir="ltr">0, 0, 18</code> | <code dir="ltr">4, 0, 0</code> | <code dir="ltr">6, 0, 0</code> | <code dir="ltr">16, 0, 0</code> |
-| <code dir="ltr">shoulder.R</code> | <code dir="ltr">0, 40, 0</code> | <code dir="ltr">0, 24, 0</code> | <code dir="ltr">-34, 20, 0</code> | <code dir="ltr">30, 42, 25</code> | <code dir="ltr">-12, 68, 25</code> |
-| <code dir="ltr">pad.R</code> | <code dir="ltr">0, 15, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">-22, -2, 0</code> | <code dir="ltr">14, 20, 2</code> | <code dir="ltr">-24, 26, -6</code> |
-| <code dir="ltr">elbow.R</code> | 0 | <code dir="ltr">-22, 0, 0</code> | <code dir="ltr">-16, 0, 0</code> | <code dir="ltr">-84, 0, 0</code> | <code dir="ltr">-69, 0, 0</code> |
-| <code dir="ltr">wrist.R</code> | 0 | 0 | 0 | <code dir="ltr">20, 0, -110</code> | <code dir="ltr">47, -3, -136</code> |
-| <code dir="ltr">shoulder.L</code> | <code dir="ltr">0, -40, 0</code> | <code dir="ltr">0, -24, 0</code> | <code dir="ltr">-77, -57, -8</code> | <code dir="ltr">-89, -70, -13</code> | <code dir="ltr">-44, -12, 0</code> |
-| <code dir="ltr">pad.L</code> | <code dir="ltr">0, -15, 0</code> | <code dir="ltr">0, -4, 0</code> | <code dir="ltr">-47, 6, -2</code> | <code dir="ltr">-49, 14, -6</code> | <code dir="ltr">-29, 7, -2</code> |
-| <code dir="ltr">elbow.L</code> | 0 | <code dir="ltr">-22, 0, 0</code> | <code dir="ltr">-26, 0, 0</code> | <code dir="ltr">-5, 0, 0</code> | <code dir="ltr">-24, 0, 0</code> |
-| <code dir="ltr">wrist.L</code> | 0 | 0 | <code dir="ltr">19, -15, 9</code> | <code dir="ltr">14, -11, -7</code> | 0 |
-| <code dir="ltr">tasset.R</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-19, 3, -1</code> | <code dir="ltr">-6, 1, 0</code> | <code dir="ltr">-29, 4, -1</code> |
-| <code dir="ltr">hip.R</code> | <code dir="ltr">-7, 10, -7</code> | <code dir="ltr">-7, 10, -7</code> | <code dir="ltr">-35, 6, -13</code> | <code dir="ltr">-11, 5, 1</code> | <code dir="ltr">-54, 14, -6</code> |
-| <code dir="ltr">knee.R</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">38, 0, 0</code> | <code dir="ltr">107, 0, 0</code> | <code dir="ltr">128, 0, 0</code> |
-| <code dir="ltr">ankle.R</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-16, -11, -6</code> | <code dir="ltr">-36, -4, 6</code> | <code dir="ltr">77, -4, 15</code> |
-| <code dir="ltr">tasset.L</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-24, -2, 0</code> | <code dir="ltr">-60, -3, 2</code> | <code dir="ltr">-29, -4, 1</code> |
-| <code dir="ltr">hip.L</code> | <code dir="ltr">-7, -10, 7</code> | <code dir="ltr">-7, -10, 7</code> | <code dir="ltr">-44, -4, 7</code> | <code dir="ltr">-110, 0, 7</code> | <code dir="ltr">-54, -14, 6</code> |
-| <code dir="ltr">knee.L</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">24, 0, 0</code> | <code dir="ltr">96, 0, 0</code> | <code dir="ltr">128, 0, 0</code> |
-| <code dir="ltr">ankle.L</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">6, 6, 3</code> | <code dir="ltr">6, 1, 0</code> | <code dir="ltr">77, 4, -15</code> |
-| **موقع** <code dir="ltr">hips</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.100, 0.930</code> | <code dir="ltr">0.000, 0.040, 0.545</code> | <code dir="ltr">0.000, 0.200, 0.410</code> |
-| **موقع** <code dir="ltr">sword</code> | بدون سيف | بدون سيف | بدون سيف | <code dir="ltr">-0.46, -0.22, 0.60</code> | <code dir="ltr">-0.30, -0.36, 0.56</code> |
-| **دوران** <code dir="ltr">sword</code> | — | — | — | <code dir="ltr">118, -1, -52</code> | <code dir="ltr">120, 1, -3</code> |
+| Empty | v5 | a_pose | torso_turn | bend | kneel | downed |
+|---|---|---|---|---|---|---|
+| <code dir="ltr">hips</code> | 0 | 0 | <code dir="ltr">0, 0, 10</code> | <code dir="ltr">14, 0, 0</code> | <code dir="ltr">16, 0, 0</code> | <code dir="ltr">18, 0, 0</code> |
+| <code dir="ltr">apron</code> | <code dir="ltr">-2, 0, 0</code> | <code dir="ltr">-2, 0, 0</code> | <code dir="ltr">-2, 0, 0</code> | <code dir="ltr">-20, 0, 0</code> | <code dir="ltr">-28, 0, 0</code> | <code dir="ltr">-27, 0, 0</code> |
+| <code dir="ltr">spine</code> | 0 | 0 | <code dir="ltr">0, 0, 22</code> | <code dir="ltr">13, 0, 0</code> | <code dir="ltr">17, 0, 0</code> | <code dir="ltr">14, 0, 0</code> |
+| <code dir="ltr">chest</code> | 0 | 0 | <code dir="ltr">0, 0, 22</code> | <code dir="ltr">12, 0, 0</code> | <code dir="ltr">12, 0, -12</code> | <code dir="ltr">12, 3, 0</code> |
+| <code dir="ltr">neck</code> | 0 | 0 | <code dir="ltr">0, 0, 8</code> | <code dir="ltr">4, 0, 0</code> | <code dir="ltr">2, 0, 0</code> | <code dir="ltr">12, 0, 0</code> |
+| <code dir="ltr">head</code> | 0 | 0 | <code dir="ltr">0, 0, 18</code> | <code dir="ltr">4, 0, 0</code> | <code dir="ltr">6, 0, 4</code> | <code dir="ltr">18, 0, 0</code> |
+| <code dir="ltr">shoulder.R</code> | <code dir="ltr">0, 19, 0</code> | <code dir="ltr">0, 40, 0</code> | <code dir="ltr">0, 24, 0</code> | <code dir="ltr">-34, 20, 0</code> | <code dir="ltr">4, -9, -99</code> | <code dir="ltr">-115, 28, -55</code> |
+| <code dir="ltr">pad.R</code> | 0 | <code dir="ltr">0, 15, 0</code> | <code dir="ltr">0, 4, 0</code> | <code dir="ltr">-22, -2, 0</code> | <code dir="ltr">-20, 0, 0</code> | <code dir="ltr">-69, 24, -17</code> |
+| <code dir="ltr">elbow.R</code> | <code dir="ltr">-6, 0, 0</code> | 0 | <code dir="ltr">-22, 0, 0</code> | <code dir="ltr">-16, 0, 0</code> | <code dir="ltr">-109, 0, 0</code> | <code dir="ltr">-54, 0, 0</code> |
+| <code dir="ltr">wrist.R</code> | 0 | 0 | 0 | 0 | <code dir="ltr">12, -16, -39</code> | <code dir="ltr">1, 0, -67</code> |
+| <code dir="ltr">shoulder.L</code> | <code dir="ltr">0, -19, 0</code> | <code dir="ltr">0, -40, 0</code> | <code dir="ltr">0, -24, 0</code> | <code dir="ltr">-88, -57, -7</code> | <code dir="ltr">-69, -68, -1</code> | <code dir="ltr">-44, -12, 0</code> |
+| <code dir="ltr">pad.L</code> | 0 | <code dir="ltr">0, -15, 0</code> | <code dir="ltr">0, -4, 0</code> | <code dir="ltr">-50, 13, -6</code> | <code dir="ltr">-45, -8, 3</code> | <code dir="ltr">-29, 7, -2</code> |
+| <code dir="ltr">elbow.L</code> | <code dir="ltr">-6, 0, 0</code> | 0 | <code dir="ltr">-22, 0, 0</code> | <code dir="ltr">-5, 0, 0</code> | <code dir="ltr">-18, 0, 0</code> | <code dir="ltr">-24, 0, 0</code> |
+| <code dir="ltr">wrist.L</code> | 0 | 0 | 0 | <code dir="ltr">9, -13, 12</code> | <code dir="ltr">3, -16, -6</code> | 0 |
+| <code dir="ltr">tasset.R</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-3, 3, 0</code> | <code dir="ltr">-19, 3, -1</code> | <code dir="ltr">-14, 1, 0</code> | <code dir="ltr">-33, 4, -1</code> |
+| <code dir="ltr">hip.R</code> | <code dir="ltr">-6, 10, -7</code> | <code dir="ltr">-6, 10, -7</code> | <code dir="ltr">-6, 10, -7</code> | <code dir="ltr">-35, 6, -13</code> | <code dir="ltr">-26, 5, 0</code> | <code dir="ltr">-61, 12, -8</code> |
+| <code dir="ltr">knee.R</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">38, 0, 0</code> | <code dir="ltr">113, 0, 0</code> | <code dir="ltr">124, 0, 0</code> |
+| <code dir="ltr">ankle.R</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-4, -10, -2</code> | <code dir="ltr">-16, -11, -6</code> | <code dir="ltr">-41, -4, 6</code> | <code dir="ltr">80, -4, 14</code> |
+| <code dir="ltr">tasset.L</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-3, -3, 0</code> | <code dir="ltr">-24, -2, 0</code> | <code dir="ltr">-65, -3, 2</code> | <code dir="ltr">-33, -4, 1</code> |
+| <code dir="ltr">hip.L</code> | <code dir="ltr">-6, -10, 7</code> | <code dir="ltr">-6, -10, 7</code> | <code dir="ltr">-6, -10, 7</code> | <code dir="ltr">-44, -4, 7</code> | <code dir="ltr">-118, 0, 7</code> | <code dir="ltr">-61, -12, 8</code> |
+| <code dir="ltr">knee.L</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">11, 0, 0</code> | <code dir="ltr">24, 0, 0</code> | <code dir="ltr">98, 0, 0</code> | <code dir="ltr">124, 0, 0</code> |
+| <code dir="ltr">ankle.L</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">-4, 10, 2</code> | <code dir="ltr">6, 6, 3</code> | <code dir="ltr">4, 1, 0</code> | <code dir="ltr">80, 4, -14</code> |
+| **موقع** <code dir="ltr">hips</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.000, 0.970</code> | <code dir="ltr">0.000, 0.100, 0.930</code> | <code dir="ltr">0.000, 0.020, 0.545</code> | <code dir="ltr">0.000, 0.200, 0.410</code> |
+| **موقع** <code dir="ltr">sword</code> | بدون سيف | بدون سيف | بدون سيف | بدون سيف | <code dir="ltr">-0.68, -0.09, 1.02</code> | <code dir="ltr">-0.35, -0.73, 1.02</code> |
+| **دوران** <code dir="ltr">sword</code> | — | — | — | — | <code dir="ltr">-174, -1, 0</code> | <code dir="ltr">-174, -3, 0</code> |
 
-![وضعيات الجسم](m1/10_poses_body.jpg)
+![وضعيات الجسم](m1r/11_poses_body.jpg)
+
+**الركوع لإنعاش إيكو:** السيف مغروس في الرمل جنبه وبعيد عن رأسها، ويده اليسار تمتد لكريستالتها.
+
+![الركوع لإيكو](m1r/12_kneel_to_echo.jpg)
 
 **الكيب:** عندي تحرّك بمحاكاة قماش بسيطة. عندك بيبقى ثابت مع الصدر، وهذا يكفي هنا. لو تبي تعدله في وضعية، استخدم Proportional Editing على نسخة منه.
 
@@ -556,11 +682,13 @@
 
 | السؤال | اللي طلع عندي |
 |---|---|
-| هل الدرع يخترق الصدر؟ | نعم، 6 إلى 8 سم في كل الوضعيات. ينحل في المرحلة 2 |
-| هل القرون تلمس الدرع أو السيف؟ | لا. أقرب مسافة للسيف 14 سم |
-| هل الذراع توصل وهي مثنية شوي؟ | فوق الرأس تقريباً مستقيمة. ما فيه مجال زيادة |
-| هل المعصم مثني زيادة؟ | نعم في ready و downed، حوالي 48 درجة. الحد المريح 35 |
-| هل الجزمة تطلع من الكيب؟ | نعم وهو راكع. ينحل في المرحلة 5 |
+| هل درع الكتف يخترق الصدر؟ | شوي، من 0 إلى 2.8 سم. كان 6 إلى 8 |
+| هل درع الكتف يخترق الوشاح؟ | من 0 إلى 2.5 سم. كان 3 إلى 4 |
+| هل الصدر يدخل في الحزام؟ | نعم لما ينحني: 1.6 إلى 3.3 سم. **أسوأ من قبل**، لأن الحزام صار أعلى. ينحل في المرحلة 2 |
+| هل القرون تلمس الدرع أو السيف؟ | لا. أقرب مسافة للسيف 13 سم |
+| هل الذراع توصل وهي مثنية شوي؟ | في <code dir="ltr">bend</code> و <code dir="ltr">kneel</code> مستقيمة تقريباً. ما فيه مجال زيادة |
+| هل المعصم مثني زيادة؟ | لا. <code dir="ltr">ready</code> صار 24 درجة بدل 48، و <code dir="ltr">downed</code> صار 1 بدل 47. الحد المريح 35 |
+| هل الجزمة تطلع من الكيب؟ | لا، انحلت. الكيب الحين ينفرش وراها |
 
 ### درس الـ Edge Loops (للمراحل الجاية)
 
@@ -587,11 +715,11 @@
 2. Lighting = **Flat**، و Color = **Single** ولونه أسود، و Background = **Viewport** ولونه أبيض.
 3. من Overlays أطفئ كل شيء (<code dir="ltr">Shift+Alt+Z</code>).
 
-![النتيجة](m1/07_silhouettes_game_camera.jpg)
+![النتيجة](m1r/04_silhouettes_game_camera.jpg)
 
 **اسأل نفسك في كل اتجاه:** هل أعرف إنه الحارس؟ وين القرون؟ وين الأكتاف؟ وين السيف؟ وين الكيب؟
 
-**اللي طلع عندي:** الأكتاف واضحة دايم. الرأس يضيع في الوشاح من قدام. وفي اتجاهين مايلين قرن واحد يصير زي الشوكة.
+**اللي طلع عندي:** الأكتاف واضحة دايم. القناع صار أوضح من قدام في الإضاءة، بس في الأسود الكامل الرأس للحين قريب من الوشاح. وفي اتجاهين مايلين قرن واحد يصير زي الشوكة.
 
 **قارنه بإيكو:** في ملف **منفصل** اعمل **File > Import > glTF** لـ <code dir="ltr">assets/models/characters/final/echo.glb</code>، وخل Scale = <code dir="ltr">1.3</code> وارفعها <code dir="ltr">Z = 0.2</code>. لا تحفظها داخل ملف الحارس.
 
@@ -611,9 +739,9 @@
 | أوجه مقلوبة (أحمر) | <code dir="ltr">A</code> ثم <code dir="ltr">Shift+N</code> | يصير أزرق |
 | Scale | <code dir="ltr">N &gt; Item</code> | <code dir="ltr">1, 1, 1</code>، وإلا <code dir="ltr">Ctrl+A &gt; Scale</code> |
 
-**المثلثات:** عندي 8,832. لو طلع عندك بين 6,000 و 10,000 فأنت تمام. هذا مو من ميزانية الـ 16,000، لأن الـ Blockout للقياس فقط.
+**المثلثات:** عندي 9,108. لو طلع عندك بين 6,000 و 10,000 فأنت تمام. هذا مو من ميزانية الـ 16,000، لأن الـ Blockout للقياس فقط.
 
-![الشبكة](m1/03_wireframe.jpg)
+![الشبكة](m1r/14_wireframe.jpg)
 
 <a id="s11"></a>
 
@@ -642,6 +770,8 @@
 - [ ] كل الأسماء صح، وكل Scale = 1
 - [ ] فحص النظافة كامل
 - [ ] 8 اتجاهات أسود على أبيض
+- [ ] V ذهبي على الصدر والظهر، كتلة بسيطة بس
+- [ ] وقفة مرتاحة جنب إيكو
 - [ ] 6 وضعيات على الأقل، ومكتوب عندك وين التصادم
 - [ ] نسخة محفوظة باسم مختلف: **File > Save Copy**، مثل <code dir="ltr">guardian_m1.blend</code>
 

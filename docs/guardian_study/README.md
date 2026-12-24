@@ -9,7 +9,10 @@ Guardian is modelled by hand, with these as notes.
 - Beside v5: [comparison](../ref/guardian_study_v5_compare.jpg), [outline overlay](../ref/guardian_study_overlay.jpg)
   (in `docs/ref/`, because they contain the reference picture)
 
-**Status: waiting for your approval. Nothing of milestone 2 has been started.**
+**Status: you approved the decisions below and asked for one refinement round. It is done and waits for
+your approval: [refinement.md](refinement.md). Milestone 2 has not been started.**
+
+Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 
 ## Verdict
 

@@ -67,15 +67,22 @@ weave, a finer face mask) goes into that version only.
 - **Materials**: flat placeholder colours.
 - **Budget**: not counted against the 16,000.
 - **Done when**: you approve size, antlers, head and arms ([README.md](README.md), "Your decisions").
+- **Approved**: 1.7x Echo (2.02 m without antlers), antlers at +10 % and no larger, helmet +12 % (a
+  departure from v5), arms 8-10 % slimmer than v5, the present shoulder width, the sword carried in one
+  hand and swung with two.
+- **Refinement round**: done, waiting for approval ([refinement.md](refinement.md)).
 
 ## Milestone 2: hard-surface armour (chest, back, shoulders, arms, belt, legs)
 
 - **Topology**: every plate is its own shell with real thickness (12-16 mm), a clean outer border loop,
   and a bevel only on edges that catch light (2 segments, 3-6 mm). Flat faces stay flat: weighted
   normals. The cloth body under the plates is a separate mesh with 3 loops at each joint.
-- **Gaps**: 8-15 mm between plates that move against each other. From milestone 1: the pauldrons sit
-  6-8 cm inside the chest and 3-4 cm inside the scarf, so the chest must get narrower under them.
-- **Rig thinking**: a hinge for each tasset following about 55 % of the thigh; the pauldron follows at
+- **Gaps**: 8-15 mm between plates that move against each other. Left over from the refined blockout: the
+  pauldrons still sit up to 2.8 cm inside the chest and 2.5 cm inside the scarf, and **the chest cuts
+  1.6-3.3 cm into the belt when he bends**. The chest's lower edge needs a bevel or a sliding waist plate.
+- **Emblems**: the gold V on chest and back gets its real, thinner shape here (rough blocks now).
+- **Rig thinking**: a hinge for each tasset following about 55 % of the thigh and one for the front plates
+  following about 45 % of the higher thigh; the pauldron follows at
   least 70 % of the arm; the lower pauldron plate gets its own small lag so the pauldron never looks hollow.
 - **Clearance tests**: the milestone 1 poses again, with gaps in mm.
 - **Materials**: smooth / flat shading only; marked sharp edges.
@@ -88,21 +95,22 @@ weave, a finer face mask) goes into that version only.
   joined to the beam with a clean ring, never just pushed in.
 - **Rig**: antlers follow the Head bone, no bones of their own.
 - **Clearance**: head turn ±60°, nod ±25° against scarf and pauldrons; antlers against the raised sword.
-- **Game camera**: tine tips at least 1.8 cm thick (about 1.4 pixels). Now they are 0.6 cm, half a
-  pixel, so they break up into dots.
+- **Game camera**: tine tips are now 1.1 cm thick (were 0.6), just under one pixel, and still break up at
+  times. Test 1.8 cm (about 1.4 pixels), tapered at the very end, without enlarging the antlers.
 - **Materials**: warm gold eyes, dim; antlers aged gold.
 - **Budget**: 1,400 + 1,200 = **2,600**.
 
 ## Milestone 4: hands and sword, designed together
 
-- **Decision from milestone 1**: a longsword carried in one hand, swung with two. Grip 29 cm, hands
-  15 cm apart.
+- **Decision from milestone 1**: a longsword carried in one hand, swung with two. The grip
+  is 4 cm longer since the refinement round, for the larger hands.
 - **Topology**: fingers 6-sided, 3 loops a joint, the thumb set on the side of the palm; armour plates
   on the back of the hand as separate shells. The sword is its own object with its origin at the right
   hand's grip centre.
 - **Rig**: the sword on a `Sword` bone under the right hand; the left hand reaches the grip by IK.
 - **Clearance**: fist closed round the grip with 0-2 mm of gap; ready, overhead, swing end, kneel.
-  Wrists bent more than 35° must be fixed in the pose (now: ready 48°, downed 47°).
+  Wrists bent more than 35° must be fixed in the pose (refined blockout: ready 24°, downed 1°, swing
+  end 30°, relaxed 32°).
 - **Materials**: dark blade, glowing gold edge, faint gold cracks (painted, in the emission texture).
 - **Budget**: 1,800 + 950 = **2,750**.
 
@@ -113,11 +121,26 @@ weave, a finer face mask) goes into that version only.
 - **Rig**: 5 chains x 5 bones, moved by springs like Echo's soft parts, with capsules on thighs, shins
   and back. Top row fixed to the chest.
 - **Clearance**: walk, turn, swing, kneel, fall. The cape must hang behind the heels when he kneels
-  (now the back boot pokes through it).
+  (fixed in the refined blockout; keep it).
+- **Scarf**: thin in front so the mask stays clear, but draped onto the pauldrons at the sides (the blockout
+  leaves a small gap there).
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
 ## Milestone 6: materials
+
+**Requirement (yours, from the refinement round): his body must read clearly away from Echo's light.**
+
+- It comes from **his own gold details and a faint rim of his own**, never from a brighter world.
+- **The sword must never read stronger than the body.** Today it does: its glowing edge is the brightest
+  thing on him, and the gold on chest and back barely shows.
+- **Sonar rules**: the rim and the gold light only himself. They must not light floor, rock, creatures or
+  Echo, and not reveal the layout; the pulse stays the way to see. No pulse-like ring or flash.
+- **Five worlds**: no Ocean colour in the material. It has to work in Caves, Forest, Desert and Snow too,
+  on dark and on bright ground.
+- **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
+  beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
+
 
 - Dark navy-charcoal metal, aged gold with calm reflections, matte cloth, dim gold eyes, glowing edge.
 - Colour ownership: **gold is his, cyan is Echo's.** No cyan on him, not even in the rim light.
