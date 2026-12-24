@@ -342,6 +342,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   face: one painted eye mesh, eyes, brows + mouth in the face shader (no depth writes, no rim), the glow
   mask, the compressed 1024 x 512 texture with white corners, drawn after the body, the mouth's keys):
   `godot --headless --path . --fixed-fps 60 res://tools/test_characters.tscn [-- log]`.
+- **Guardian v5 study (educational, must NEVER ship)**: an AI-built prototype that tests
+  proportions and problems early and teaches the user to model the final Guardian by hand. All its
+  meshes, .blend / .glb files, scripts and its own test copy of the game stay outside the repo in
+  `C:\Users\NEIJ0\echo-studies\guardian_v5\`; nothing from it may be imported, copied, traced
+  or re-topologised into the game. The repo only holds its documents and review pictures:
+  `docs/guardian_study/` (`README.md` = the milestone 1 report, `plan.md` = the 7 milestones,
+  `guide_ar_m1.md` = the Arabic guide); pictures that contain the reference are
+  `docs/ref/guardian_study_*.jpg`. One milestone at a time, each waits for the user's approval.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
   see below): `art/echo/echo_model.blend` (front / side / back pictures from
