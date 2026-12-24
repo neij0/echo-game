@@ -70,23 +70,31 @@ weave, a finer face mask) goes into that version only.
 - **Approved**: 1.7x Echo (2.02 m without antlers), antlers at +10 % and no larger, helmet +12 % (a
   departure from v5), arms 8-10 % slimmer than v5, the present shoulder width, the sword carried in one
   hand and swung with two.
-- **Refinement round**: done, waiting for approval ([refinement.md](refinement.md)).
+- **Refinement round**: approved ([refinement.md](refinement.md)).
 
 ## Milestone 2: hard-surface armour (chest, back, shoulders, arms, belt, legs)
 
-- **Topology**: every plate is its own shell with real thickness (12-16 mm), a clean outer border loop,
-  and a bevel only on edges that catch light (2 segments, 3-6 mm). Flat faces stay flat: weighted
-  normals. The cloth body under the plates is a separate mesh with 3 loops at each joint.
-- **Gaps**: 8-15 mm between plates that move against each other. Left over from the refined blockout: the
-  pauldrons still sit up to 2.8 cm inside the chest and 2.5 cm inside the scarf, and **the chest cuts
-  1.6-3.3 cm into the belt when he bends**. The chest's lower edge needs a bevel or a sliding waist plate.
-- **Emblems**: the gold V on chest and back gets its real, thinner shape here (rough blocks now).
-- **Rig thinking**: a hinge for each tasset following about 55 % of the thigh and one for the front plates
-  following about 45 % of the higher thigh; the pauldron follows at
-  least 70 % of the arm; the lower pauldron plate gets its own small lag so the pauldron never looks hollow.
-- **Clearance tests**: the milestone 1 poses again, with gaps in mm.
-- **Materials**: smooth / flat shading only; marked sharp edges.
-- **Budget**: chest + back 2,000, shoulders 1,200, arms 1,200, hips 850, legs + feet 2,000 = **7,250**.
+**Built, waiting for approval ([milestone2.md](milestone2.md)).** What it settled:
+
+- **Topology**: every plate is one open sheet, then Mirror, Solidify inwards (10 mm, pauldrons 11-12), Bevel by
+  edge weight (3.5 mm, 2 segments, visible borders only) and Weighted Normal. A lip of 1.2-2.6 cm along the visible
+  border catches the light. Only pauldrons, knee plates and vambraces have a real inside.
+- **Flexible body**: a separate mesh with 3 loops at each joint. Plates carry no joint loops.
+- **Hinges and shares** (the start for milestone 7):
+
+| Plate | Follows | Share |
+|---|---|---|
+| Belt / lower waist plate | spine | 0.35 / 0.72 |
+| Upper waist plate | chest | 0.42 |
+| Pauldron, upper / lower | lift of the arm | 0.70 / 0.92 |
+| Elbow plate / knee plate / upper instep plate | elbow / knee / ankle | 0.50 / 0.72 / 0.85 |
+| Tasset, top / middle / low | lift of the thigh, share grows between 35 and 80 degrees | 0.12-0.25 / 0.30-0.50 / 0.52-0.66 |
+| Front plate, upper / lower | the higher thigh | 0.22 / 0.45 |
+
+- **Budget**: chest + back 1,224 of 2,000, shoulders 1,152 of 1,200, arms 1,128 of 1,200, hips 814 of 850,
+  legs + feet 1,940 of 2,000 = **6,258 of 7,250**.
+- **Left over**: metal cuts of up to 1.8 cm in the kneel and 1.4 cm when downed; the thigh presses 5.9 cm into the
+  tassets in the kneel (milestone 7).
 
 ## Milestone 3: head and antlers
 
@@ -122,8 +130,12 @@ weave, a finer face mask) goes into that version only.
   and back. Top row fixed to the chest.
 - **Clearance**: walk, turn, swing, kneel, fall. The cape must hang behind the heels when he kneels
   (fixed in the refined blockout; keep it).
-- **Scarf**: thin in front so the mask stays clear, but draped onto the pauldrons at the sides (the blockout
-  leaves a small gap there).
+- **Scarf, requirement (yours, from milestone 2)**: it must keep the irregular, asymmetric character of the corrected
+  scarf. Uneven fold thickness, different heights on each side, one diagonal fold across the front, and more sag over
+  his left shoulder. **Never identical nested Vs**: the cloth breaks up the symmetry of the armour. Low in front so the
+  chin and mask stay clear, draped onto the pauldrons without a gap.
+- **Contacts to solve** (cm, with the blockout cape): cape and pauldrons 2.6 overhead, cape and back sole 2.2 in the kneel,
+  cape and sword grip 1.6 relaxed, scarf and pauldrons 1.3 at the swing end. Close the small gap between scarf and back plate.
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
@@ -134,6 +146,8 @@ weave, a finer face mask) goes into that version only.
 - It comes from **his own gold details and a faint rim of his own**, never from a brighter world.
 - **The sword must never read stronger than the body.** Today it does: its glowing edge is the brightest
   thing on him, and the gold on chest and back barely shows.
+- **Measured in milestone 2**: form cannot do it. The armour reads slightly less than the blockout in the dark, pure dark
+  metal is worse than today's material, and bevels and lips are too small to show at game distance.
 - **Sonar rules**: the rim and the gold light only himself. They must not light floor, rock, creatures or
   Echo, and not reveal the layout; the pulse stays the way to see. No pulse-like ring or flash.
 - **Five worlds**: no Ocean colour in the material. It has to work in Caves, Forest, Desert and Snow too,
@@ -154,6 +168,8 @@ weave, a finer face mask) goes into that version only.
 - Humanoid names (`UpperArm.L` and so on) mapped with a BoneMap like Echo's; extra bones for pauldrons,
   tassets, cape, scarf tails and sword.
 - Armour plates weighted 100 % to one bone. Only the cloth body and the cape blend.
+- Plate bones follow their joint by the shares in milestone 2. Loop shares at a joint: 0.12 / 0.50 / 0.88.
+- The kneeling thigh and the downed calf may need a corrective shape.
 - The retargeting test above, on the real rig, before the rest pose is final.
 - Every milestone 1 pose again, plus walk and turn, with clash numbers and pictures.
 - Cleanliness: no doubles, no n-gons where it bends, applied scale, no inside faces, consistent normals.

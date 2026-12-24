@@ -3,7 +3,7 @@
 **Educational study, never ships.** This is the one proportion round you asked for after approving
 milestone 1. The original report stays in [README.md](README.md).
 
-**Status: waiting for your approval. Milestone 2 has not been started.**
+**Status: approved. Next: [milestone2.md](milestone2.md).**
 
 ## Verdict
 

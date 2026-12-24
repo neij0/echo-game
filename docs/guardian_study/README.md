@@ -9,8 +9,9 @@ Guardian is modelled by hand, with these as notes.
 - Beside v5: [comparison](../ref/guardian_study_v5_compare.jpg), [outline overlay](../ref/guardian_study_overlay.jpg)
   (in `docs/ref/`, because they contain the reference picture)
 
-**Status: you approved the decisions below and asked for one refinement round. It is done and waits for
-your approval: [refinement.md](refinement.md). Milestone 2 has not been started.**
+**Status: milestone 1 is approved, with its refinement round ([refinement.md](refinement.md)). Milestone 2, the
+armour, is built and waits for your approval: [milestone2.md](milestone2.md), with its Arabic guide
+[guide_ar_m2.md](guide_ar_m2.md). Milestone 3 has not been started.**
 
 Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 
