@@ -1,0 +1,4 @@
+motion idle: pixels that jump against the frames before and after, per 1000: Current 0.27 (worst 0.48), Subtle 0.28 (worst 0.50), Balanced 0.29 (worst 0.49), Rich 0.31 (worst 0.52)
+motion orbit: pixels that jump against the frames before and after, per 1000: Current 7.71 (worst 13.20), Subtle 7.85 (worst 13.23), Balanced 7.88 (worst 13.29), Rich 7.88 (worst 13.37)
+motion swim: pixels that jump against the frames before and after, per 1000: Current 1.68 (worst 2.46), Subtle 1.71 (worst 2.50), Balanced 1.70 (worst 2.53), Rich 1.68 (worst 2.50)
+motion turn: pixels that jump against the frames before and after, per 1000: Current 11.77 (worst 27.10), Subtle 11.59 (worst 26.62), Balanced 11.47 (worst 26.37), Rich 11.32 (worst 26.09)

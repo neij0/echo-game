@@ -1,0 +1,5 @@
+sequence pulse: picture round her burnt white, worst frame: Current 0.3 %, Subtle 0.2 %, Balanced 0.3 %, Rich 0.3 %
+sequence hurt: picture round her burnt white, worst frame: Current 0.0 %, Subtle 0.0 %, Balanced 0.0 %, Rich 0.0 %
+sequence hurt_in_a_pulse: picture round her burnt white, worst frame: Current 0.2 %, Subtle 0.2 %, Balanced 0.0 %, Rich 0.0 %
+sequence swim_and_reverse: picture round her burnt white, worst frame: Current 0.0 %, Subtle 0.0 %, Balanced 0.0 %, Rich 0.0 %
+sequence downed: picture round her burnt white, worst frame: Current 4.3 %, Subtle 4.3 %, Balanced 4.3 %, Rich 4.3 %

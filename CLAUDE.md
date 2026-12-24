@@ -239,7 +239,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   never smaller than `life_min_pixels`, so they do not twinkle while the camera moves; C stays
   blue-teal: green means a safe coral.
   Tools: `atmosphere.show_only(look)` shows one look everywhere; `tools/lookdev_room.tscn` keys
-  Z (by room / one look), V (next look), X (vignette + grain), `-- atmosphere [rounds]` = the
+  Z (by room / one look), V (next look), X (vignette + grain), G (the Echo's skin), `-- atmosphere [rounds]` = the
   benchmark (baseline, by room, always changing; alone, with a window);
   `tools/atmosphere_applied.tscn` (window, `--fixed-fps 60`, `-- <folder> [c_fix rooms darkness
   readable transitions]`: pictures + `visibility_log.txt`; `py tools/atmosphere_twinkle.py
@@ -668,7 +668,7 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   **Edge light** (`CharacterModel` "Edge Light", in `character.gdshader`, off by default): a
   low, wide fresnel in her rim colour that grows towards the extremities (`edge_center`,
   `edge_near`, `edge_far`; `edge_energy` 0.85), so hands, legs and tails read in every zone;
-  drawn only, it lights nothing. Keep it subtle: a skin / fuzz material comes on top later.
+  drawn only, it lights nothing. Keep it subtle: the soft skin goes on top.
   Measured in the real
   `game.tscn` (`tools/echo_in_game.tscn`): no bone pops, no turn snap (at most 7.6 deg a
   frame), feet 16-25 cm above the floor while swimming, materials back to their rest values
@@ -685,9 +685,26 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   session): about +0.1 ms a frame (median of 8 pairs), draw calls 203 -> 232, fewer
   primitives (the capsule was drawn into her light's shadow passes; layer 11 is not).
   Pictures, sequences, the motion log and the report: `docs/echo_in_game/` (README there).
+  **Soft skin** (three options, **the user's pick is pending; the current look is the
+  default**; boards + numbers in `docs/echo_skin/README.md`): `CharacterModel.skin_style` (a
+  `CharacterSkinStyle`; null = the plain body shader) = `vfx/echo_skin_subtle|balanced|rich.tres`,
+  `set_skin_style()` at run time (also while paused). `character.gdshader` and
+  `character_skin.gdshader` include the same `character_surface.gdshaderinc`; only the second
+  defines `SOFT_SKIN` (`soft_skin.gdshaderinc`: a pearl tint by view angle, a soft terminator, a
+  Charlie fuzz sheen, a broad silk lobe, all in `light()`: it answers light, never emits). Change
+  the shared include and every body changes: check with `tools/echo_skin.tscn -- <folder> old
+  <old shader>` (0 different pixels). Only `skin_meshes` wear it ("Cube", the bare body);
+  `skin_bone_shares` = its share per bone, `skin_quiet_places` = less of it round eyes, nose and
+  lips, **in the mesh's rest space** (the skin's bind pose, x mirrored about 0.0055; the
+  skeleton's rest is 5.5 mm off it). It grows as the camera nears (world units per pixel:
+  `near_pixel`, `far_pixel`, `far_share`) and `rim_yield` lowers the cyan rim there: no third
+  rim. No grain on purpose: the skin's UVs are mostly collapsed, so it would crawl. No world's
+  colours in the shader. Tool: `tools/echo_skin.tscn` (window, `--fixed-fps 60`, `-- <folder>
+  [studio lights motion zones dark close sequence world]`; `bench` / `video` / `old` alone);
+  key G in `tools/lookdev_room.tscn` cycles the skins; `test_echo_model` checks them.
   **Future polish (separate tasks, not started)**: a cinematic mouth cavity; advanced facial
-  shape keys, brows and eyelids; knees, feet, toes and fingertips; back anatomy; a
-  pearlescent skin material (research: `docs/ref/gpt_fur_material_report.md`; technical
+  shape keys, brows and eyelids; knees, feet, toes and fingertips; back anatomy; the
+  chosen soft skin's match on ears, tufts and crown (research: `docs/ref/gpt_fur_material_report.md`; technical
   notes only: never import the Wisp assets it describes, never replace the approved hand-made
   Echo model; where it disagrees with the current shader, the shader wins); wider tail spacing and more secondary motion; more varied
   petal curvature and tips; a finer close-up mesh for cinematics.

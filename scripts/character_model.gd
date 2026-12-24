@@ -28,6 +28,11 @@ extends Node3D
 ## swings round one side on a reversal and banks into turns.
 
 const BODY_SHADER: Shader = preload("res://shaders/character.gdshader")
+## The same surface with a soft skin on top (skin_style).
+const SKIN_SHADER: Shader = preload("res://shaders/character_skin.gdshader")
+## Sizes of the arrays in shaders/soft_skin.gdshaderinc.
+const SKIN_BONE_VECTORS: int = 48
+const SKIN_QUIET_PLACES: int = 4
 ## Parts laid over the skin (face_meshes): never write depth, no rim.
 const FACE_SHADER: Shader = preload("res://shaders/character_face.gdshader")
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
@@ -83,6 +88,23 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 @export var edge_center: Vector3 = Vector3(0.0, 0.65, 0.0)
 @export var edge_near: float = 0.12
 @export var edge_far: float = 0.5
+
+@export_group("Skin")
+## A soft skin (pearl, fine fuzz) on the skin_meshes; null = the plain body.
+## Switched while it runs with set_skin_style.
+@export var skin_style: CharacterSkinStyle
+## The meshes that are bare skin (never the eyes, mouth or painted parts).
+@export var skin_meshes: PackedStringArray = []
+## Bone name -> how soft the skin is there (share of the style). A bone not
+## listed takes its parent's; the roots start at 1. Blended by the bone
+## weights the mesh already has.
+@export var skin_bone_shares: Dictionary[String, float] = {}
+## Quiet places of the face (the eyes, nose, lips; at most 4): centre in the
+## model at rest (xyz), radius (w), and the share of the softness left there.
+@export var skin_quiet_places: Array[Vector4] = []
+@export_range(0.0, 1.0) var skin_quiet_share: float = 0.4
+## The bone that carries them.
+@export var skin_head_bone: String = "Head"
 
 @export_group("Hurt")
 ## The flash of the body when this player is hit (null = none).
@@ -241,6 +263,10 @@ var _sword_checked: bool = false
 var _written_dim: float = -1.0
 var _written_flare: float = -1.0
 var _hurt: HurtFlash
+## The skin surfaces, the bone that carries the quiet places and its bind.
+var _skin_materials: Array[ShaderMaterial] = []
+var _skin_head: int = -1
+var _skin_head_bind: Transform3D
 ## The bones watched for the floor while downed, and the skeleton's place in
 ## the model holder.
 var _floor_bones: PackedInt32Array = PackedInt32Array()
@@ -317,6 +343,23 @@ func get_materials() -> Array[ShaderMaterial]:
 	for surface: Dictionary in _surfaces:
 		materials.append(surface["material"] as ShaderMaterial)
 	return materials
+
+
+## Shows another soft skin (null = the plain body), at once and also while the
+## game is paused. Nothing else of the materials changes: glow, rim, dimming
+## and a running hurt flash go on.
+func set_skin_style(style: CharacterSkinStyle) -> void:
+	skin_style = style
+	for material: ShaderMaterial in _skin_materials:
+		material.shader = SKIN_SHADER if style else BODY_SHADER
+		if style:
+			style.apply_to(material)
+	_follow_head()
+
+
+## The materials of the skin_meshes.
+func get_skin_materials() -> Array[ShaderMaterial]:
+	return _skin_materials
 
 
 ## Height above the floor it floats at.
@@ -435,7 +478,7 @@ func _process(delta: float) -> void:
 	_written_flare = _flare
 	for surface: Dictionary in _surfaces:
 		var material := surface["material"] as ShaderMaterial
-		if material.shader == BODY_SHADER:
+		if material.shader == BODY_SHADER or material.shader == SKIN_SHADER:
 			material.set_shader_parameter("rim_energy", rim_energy * dim)
 			material.set_shader_parameter("edge_energy", edge_energy * dim)
 		material.set_shader_parameter("glow_energy", float(surface["glow"]) * glow_scale * dim * (1.0 + pulse_flare * _flare))
@@ -623,6 +666,8 @@ func _build() -> void:
 		_holder.free()
 	_surfaces.clear()
 	_sways.clear()
+	_skin_materials.clear()
+	_skin_head = -1
 	_written_dim = -1.0
 	_written_flare = -1.0
 	_skeleton = null
@@ -654,6 +699,8 @@ func _build() -> void:
 				mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if glow_meshes.has(String(mesh_instance.name)):
 				_set_glow(material, glow_meshes[String(mesh_instance.name)])
+			if skin_meshes.has(String(mesh_instance.name)):
+				_skin_materials.append(material)
 			mesh_instance.set_surface_override_material(surface, material)
 		mesh_instance.layers = model_layers
 	_hurt = HurtFlash.new(hurt_flash, get_materials())
@@ -666,9 +713,62 @@ func _build() -> void:
 		# A root bone is the rig's origin, not a part of the body.
 		if _skeleton.get_bone_parent(bone) >= 0:
 			_floor_bones.append(bone)
+	_prepare_skin(instance)
 	_apply_pose(pose)
 	_add_chains()
 	_play_idle(instance)
+
+
+## Gives the skin surfaces the softness of each bone and the quiet places
+## (numbers only: the mesh is read, never changed), then the style.
+func _prepare_skin(instance: Node) -> void:
+	for node: Node in instance.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		if not skin_meshes.has(String(part.name)) or part.skin == null:
+			continue
+		var shares := PackedVector4Array()
+		shares.resize(SKIN_BONE_VECTORS)
+		for bind: int in mini(part.skin.get_bind_count(), SKIN_BONE_VECTORS * 4):
+			var bone: int = _bind_bone(part.skin, bind)
+			shares[bind / 4][bind % 4] = _bone_share(bone)
+			if bone >= 0 and _skeleton.get_bone_name(bone) == skin_head_bone:
+				_skin_head = bone
+				_skin_head_bind = part.skin.get_bind_pose(bind)
+		var places := PackedVector4Array(skin_quiet_places)
+		places.resize(SKIN_QUIET_PLACES)
+		for surface: int in part.mesh.get_surface_count():
+			var material := part.get_surface_override_material(surface) as ShaderMaterial
+			material.set_shader_parameter("skin_bones", shares)
+			material.set_shader_parameter("skin_quiet", places)
+			material.set_shader_parameter("skin_quiet_share", skin_quiet_share)
+	if _skin_materials.is_empty():
+		return
+	_skeleton.skeleton_updated.connect(_follow_head)
+	set_skin_style(skin_style)
+
+
+func _bind_bone(skin: Skin, bind: int) -> int:
+	var bone_name: StringName = skin.get_bind_name(bind)
+	return _skeleton.find_bone(bone_name) if bone_name != &"" else skin.get_bind_bone(bind)
+
+
+## The softness of a bone: its own, else that of the nearest parent with one.
+func _bone_share(bone: int) -> float:
+	while bone >= 0:
+		var bone_name: String = _skeleton.get_bone_name(bone)
+		if skin_bone_shares.has(bone_name):
+			return skin_bone_shares[bone_name]
+		bone = _skeleton.get_bone_parent(bone)
+	return 1.0
+
+
+## Keeps the quiet places on the face: posed -> rest, from the head bone.
+func _follow_head() -> void:
+	if skin_style == null or _skin_head < 0:
+		return
+	var to_rest: Transform3D = (_skeleton.get_bone_global_pose(_skin_head) * _skin_head_bind).affine_inverse()
+	for material: ShaderMaterial in _skin_materials:
+		material.set_shader_parameter("skin_head_to_rest", to_rest)
 
 
 ## Starts the model's own looping animation, when it has one; with the swim

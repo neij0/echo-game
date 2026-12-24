@@ -1,0 +1,26 @@
+studio soft, face front: brightest 1 % / clipped share: Current 245 / 7.12 %, Subtle 245 / 6.97 %, Balanced 245 / 7.03 %, Rich 245 / 7.55 %
+studio soft, face 3/4: brightest 1 % / clipped share: Current 242 / 3.68 %, Subtle 242 / 3.45 %, Balanced 242 / 3.46 %, Rich 242 / 3.74 %
+studio soft, face profile: brightest 1 % / clipped share: Current 236 / 1.08 %, Subtle 233 / 0.93 %, Balanced 233 / 0.89 %, Rich 234 / 0.99 %
+studio soft, cheek: brightest 1 % / clipped share: Current 230 / 2.90 %, Subtle 230 / 3.02 %, Balanced 230 / 3.10 %, Rich 231 / 3.24 %
+studio soft, jaw: brightest 1 % / clipped share: Current 243 / 5.80 %, Subtle 243 / 5.97 %, Balanced 243 / 6.16 %, Rich 243 / 6.64 %
+studio soft, forehead: brightest 1 % / clipped share: Current 245 / 6.82 %, Subtle 245 / 6.28 %, Balanced 245 / 6.31 %, Rich 245 / 7.37 %
+studio soft, neck: brightest 1 % / clipped share: Current 242 / 19.01 %, Subtle 242 / 19.12 %, Balanced 242 / 19.21 %, Rich 242 / 19.76 %
+studio soft, shoulders: brightest 1 % / clipped share: Current 242 / 9.41 %, Subtle 242 / 9.42 %, Balanced 242 / 9.45 %, Rich 242 / 9.66 %
+studio soft, left hand: brightest 1 % / clipped share: Current 224 / 0.06 %, Subtle 222 / 0.04 %, Balanced 222 / 0.04 %, Rich 223 / 0.04 %
+studio soft, right hand: brightest 1 % / clipped share: Current 224 / 0.17 %, Subtle 224 / 0.17 %, Balanced 225 / 0.17 %, Rich 227 / 0.18 %
+studio soft, back: brightest 1 % / clipped share: Current 216 / 0.00 %, Subtle 216 / 0.00 %, Balanced 217 / 0.01 %, Rich 218 / 0.04 %
+studio soft, whole: brightest 1 % / clipped share: Current 224 / 0.69 %, Subtle 224 / 0.65 %, Balanced 224 / 0.63 %, Rich 225 / 0.63 %
+studio grazing, face front: brightest 1 % / clipped share: Current 247 / 7.03 %, Subtle 247 / 6.90 %, Balanced 247 / 6.88 %, Rich 247 / 7.13 %
+studio grazing, face 3/4: brightest 1 % / clipped share: Current 242 / 3.87 %, Subtle 245 / 3.98 %, Balanced 246 / 4.08 %, Rich 246 / 4.75 %
+studio grazing, cheek: brightest 1 % / clipped share: Current 239 / 3.30 %, Subtle 241 / 3.35 %, Balanced 242 / 3.46 %, Rich 243 / 4.04 %
+studio grazing, neck: brightest 1 % / clipped share: Current 242 / 19.01 %, Subtle 243 / 19.32 %, Balanced 243 / 19.63 %, Rich 243 / 20.20 %
+studio grazing, shoulders: brightest 1 % / clipped share: Current 241 / 9.43 %, Subtle 245 / 10.25 %, Balanced 246 / 10.56 %, Rich 248 / 11.16 %
+studio grazing, left hand: brightest 1 % / clipped share: Current 229 / 0.02 %, Subtle 229 / 0.04 %, Balanced 232 / 0.07 %, Rich 232 / 0.19 %
+studio grazing, back: brightest 1 % / clipped share: Current 230 / 0.13 %, Subtle 231 / 0.19 %, Balanced 232 / 0.22 %, Rich 233 / 0.38 %
+studio grazing_from_behind, face front: brightest 1 % / clipped share: Current 240 / 4.88 %, Subtle 240 / 4.52 %, Balanced 240 / 4.52 %, Rich 240 / 4.52 %
+studio grazing_from_behind, face 3/4: brightest 1 % / clipped share: Current 240 / 3.18 %, Subtle 240 / 2.90 %, Balanced 240 / 2.90 %, Rich 240 / 2.91 %
+studio grazing_from_behind, cheek: brightest 1 % / clipped share: Current 224 / 2.79 %, Subtle 224 / 2.78 %, Balanced 224 / 2.78 %, Rich 225 / 2.78 %
+studio grazing_from_behind, neck: brightest 1 % / clipped share: Current 240 / 18.98 %, Subtle 240 / 18.98 %, Balanced 240 / 18.98 %, Rich 240 / 18.98 %
+studio grazing_from_behind, shoulders: brightest 1 % / clipped share: Current 240 / 9.32 %, Subtle 240 / 9.32 %, Balanced 240 / 9.32 %, Rich 240 / 9.32 %
+studio grazing_from_behind, left hand: brightest 1 % / clipped share: Current 232 / 0.65 %, Subtle 232 / 0.62 %, Balanced 232 / 0.62 %, Rich 232 / 0.62 %
+studio grazing_from_behind, back: brightest 1 % / clipped share: Current 234 / 0.03 %, Subtle 237 / 0.25 %, Balanced 239 / 0.40 %, Rich 242 / 0.78 %

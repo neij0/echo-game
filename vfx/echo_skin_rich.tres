@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterSkinStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_skin_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+title = "Rich"
+front_tint = Color(1, 0.986, 0.965, 1)
+edge_tint = Color(0.86, 0.94, 1, 1)
+pearl_power = 1.2
+wrap = 0.28
+shade_tint = Color(0.7, 0.83, 1, 1)
+fuzz = 2.3
+fuzz_roughness = 0.65
+fuzz_tint = Color(0.93, 0.97, 1, 1)
+fuzz_cover = 0.3
+silk = 0.55
+silk_width = 0.5
+silk_warm = Color(1, 0.955, 0.9, 1)
+silk_cool = Color(0.74, 0.88, 1, 1)
+far_share = 0.35
+rim_yield = 0.85

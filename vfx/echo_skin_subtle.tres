@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterSkinStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_skin_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+title = "Subtle"
+front_tint = Color(1, 0.994, 0.985, 1)
+edge_tint = Color(0.97, 0.985, 1, 1)
+pearl_power = 1.6
+wrap = 0.12
+shade_tint = Color(0.88, 0.94, 1, 1)
+fuzz = 0.6
+fuzz_roughness = 0.55
+fuzz_tint = Color(0.98, 0.99, 1, 1)
+fuzz_cover = 0.05
+silk = 0.08
+silk_width = 0.7
+silk_warm = Color(1, 0.985, 0.96, 1)
+silk_cool = Color(0.93, 0.97, 1, 1)
+far_share = 0.5
+rim_yield = 0.45

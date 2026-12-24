@@ -13,6 +13,29 @@ edge_energy = 0.85
 edge_center = Vector3(0, 0.68, 0.02)
 edge_near = 0.1
 edge_far = 0.42
+skin_meshes = PackedStringArray("Cube")
+skin_bone_shares = Dictionary[String, float]({
+"Chest": 0.85,
+"Head": 1.0,
+"Hips": 0.75,
+"LeftFoot": 0.5,
+"LeftHand": 0.5,
+"LeftLowerArm": 0.7,
+"LeftShoulder": 1.0,
+"LeftUpperArm": 0.85,
+"LeftUpperLeg": 0.7,
+"Neck": 0.9,
+"RightFoot": 0.5,
+"RightHand": 0.5,
+"RightLowerArm": 0.7,
+"RightShoulder": 1.0,
+"RightUpperArm": 0.85,
+"RightUpperLeg": 0.7,
+"Spine": 0.75,
+"UpperChest": 0.95
+})
+skin_quiet_places = Array[Vector4]([Vector4(-0.026, 0.838, 0.1, 0.024), Vector4(0.037, 0.838, 0.1, 0.024), Vector4(0.0055, 0.812, 0.114, 0.014)])
+skin_quiet_share = 0.4
 hurt_flash = ExtResource("3_hurt")
 pulse_core_bone = "UpperChest"
 pulse_core_point = Vector3(0.006, 0.694, 0.09)

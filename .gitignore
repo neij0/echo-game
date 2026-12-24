@@ -28,3 +28,6 @@ __pycache__/
 
 # Look-dev videos: large, made again with tools/lookdev_world.tscn
 /docs/lookdev_world/motion/
+
+# Skin comparison video: large, made again with tools/echo_skin.tscn
+/docs/echo_skin/video/

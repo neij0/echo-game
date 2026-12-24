@@ -60,6 +60,7 @@ func _run() -> void:
 	await _check_scenes()
 	await _check_motion()
 	await _check_effects()
+	await _check_skin()
 	await _check_game_reloads()
 	print("RESULT: %d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("ECHO MODEL OK" if _failures == 0 else "ECHO MODEL FAILED"))
@@ -365,6 +366,107 @@ func _check_effects() -> void:
 	await _frames(40)
 	Input.action_release("p1_move_right")
 	_check(_model.get_swim_blend() > 0.8, "revived: she swims at once (blend %.2f)" % _model.get_swim_blend())
+
+
+# --- The soft skin -------------------------------------------------------------
+
+func _check_skin() -> void:
+	print(" soft skin")
+	if _model == null:
+		return
+	_check(_model.skin_style == null, "the current look is the default (no skin style)")
+	var skin: Array[ShaderMaterial] = _model.get_skin_materials()
+	_check(skin.size() == 1 and skin[0].resource_name == "Body", "one skin surface: the bare body")
+	if skin.size() != 1:
+		return
+	var others: Array = _other_values(skin)
+	var before: Array[Array] = _params()
+	for name_of: String in ["subtle", "balanced", "rich"]:
+		var style := load("res://vfx/echo_skin_%s.tres" % name_of) as CharacterSkinStyle
+		_check(style != null, "%s: loads" % name_of)
+		if style == null:
+			continue
+		_model.set_skin_style(style)
+		await _frames(3)
+		_check(skin[0].shader == CharacterModel.SKIN_SHADER and is_equal_approx(float(skin[0].get_shader_parameter("skin_fuzz")), style.fuzz),
+			"%s: worn by the skin" % name_of)
+		_check(_other_values(skin) == others, "%s: eyes, mouth, brows, crystal, petals and tips are untouched" % name_of)
+		_check(_same(_params(), before), "%s: rim, edge light and glow are as they were" % name_of)
+		# The hurt flash and the downed dimming reach it, and leave it.
+		_echo.health.hit_taken.emit()
+		await _frames(2)
+		_check(_flash_everywhere(), "%s: the hurt flash covers the whole body" % name_of)
+		await get_tree().create_timer(0.4).timeout
+		_echo.health.down(PlayerHealth.Cause.CREATURE)
+		await _frames(40)
+		_check(is_equal_approx(float(skin[0].get_shader_parameter("rim_energy")), _model.rim_energy * _model.downed_glow_share),
+			"%s: downed dims it" % name_of)
+		_echo.health.revive()
+		await _frames(40)
+		_check(_same(_params(), before), "%s: back at rest after a hit, down and revive" % name_of)
+	# The quiet places stay on the face while she swims: the middle of each eye
+	# and of the mouth, moved by their own skinning, comes back to its place.
+	# Read at every final pose, the one the skin is drawn with (connected after
+	# the model, so it has answered already; a headless run never draws).
+	var skeleton: Skeleton3D = _model.get_skeleton()
+	var head: int = skeleton.find_bone(_model.skin_head_bone)
+	var eyes: MeshInstance3D = _model.find_child("Eyes", true, false)
+	var mouth: MeshInstance3D = _model.find_child("Mouth", true, false)
+	var parts: Array[MeshInstance3D] = [eyes, eyes, mouth]
+	var points: Array[Vector3] = [_middle(eyes, -1.0), _middle(eyes, 1.0), _middle(mouth, 0.0)]
+	var on_place: bool = true
+	for i: int in 3:
+		var place: Vector4 = _model.skin_quiet_places[i]
+		on_place = on_place and points[i].distance_to(Vector3(place.x, place.y, place.z)) < place.w
+	_check(on_place, "the quiet places lie on the two eyes and the mouth")
+	var off: Array[float] = []
+	var measure: Callable = func() -> void:
+		var to_rest: Transform3D = skin[0].get_shader_parameter("skin_head_to_rest")
+		for i: int in 3:
+			var drawn: Vector3 = skeleton.get_bone_global_pose(head) * _head_bind(parts[i]) * points[i]
+			off.append((to_rest * drawn).distance_to(points[i]))
+	skeleton.skeleton_updated.connect(measure)
+	Input.action_press("p1_move_right")
+	await _frames(30)
+	Input.action_release("p1_move_right")
+	skeleton.skeleton_updated.disconnect(measure)
+	_check(off.size() >= 75 and off.max() < 0.0001,
+		"and stay there while she swims (%d readings, at most %.3f mm off)" % [off.size(), off.max() * 1000.0 if not off.is_empty() else -1.0])
+	_model.set_skin_style(null)
+	_check(skin[0].shader == CharacterModel.BODY_SHADER, "switched back: the plain body shader")
+	await get_tree().create_timer(1.0).timeout
+
+
+## The middle of a face mesh at rest (side: -1 / 1 = only that half of it).
+func _middle(part: MeshInstance3D, side: float) -> Vector3:
+	var vertices: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var centre: float = part.mesh.get_aabb().get_center().x
+	var low := Vector3.INF
+	var high := -Vector3.INF
+	for vertex: Vector3 in vertices:
+		if side == 0.0 or (vertex.x - centre) * side > 0.0:
+			low = low.min(vertex)
+			high = high.max(vertex)
+	return (low + high) * 0.5
+
+
+func _head_bind(part: MeshInstance3D) -> Transform3D:
+	for bind: int in part.skin.get_bind_count():
+		if part.skin.get_bind_name(bind) == StringName(_model.skin_head_bone):
+			return part.skin.get_bind_pose(bind)
+	return Transform3D.IDENTITY
+
+
+## Shader and every value of the surfaces that are not skin.
+func _other_values(skin: Array[ShaderMaterial]) -> Array:
+	var values: Array = []
+	for material: ShaderMaterial in _model.get_materials():
+		if material in skin:
+			continue
+		values.append(material.shader)
+		for uniform: Dictionary in material.shader.get_shader_uniform_list():
+			values.append(material.get_shader_parameter(uniform["name"]))
+	return values
 
 
 func _flash_everywhere() -> bool:

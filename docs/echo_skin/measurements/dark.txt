@@ -1,0 +1,9 @@
+dark A front: Current: limbs 133.5, water 58.6, difference 74.8; Subtle: limbs 137.8, water 58.5, difference 79.2; Balanced: limbs 139.7, water 58.4, difference 81.3; Rich: limbs 140.9, water 58.6, difference 82.4
+dark A side: Current: limbs 122.1, water 58.0, difference 64.2; Subtle: limbs 123.7, water 57.9, difference 65.8; Balanced: limbs 124.2, water 57.8, difference 66.4; Rich: limbs 124.7, water 57.7, difference 67.0
+dark A back: Current: limbs 109.7, water 57.3, difference 52.3; Subtle: limbs 112.1, water 57.7, difference 54.4; Balanced: limbs 112.7, water 57.6, difference 55.1; Rich: limbs 113.3, water 57.5, difference 55.8
+dark B front: Current: limbs 153.1, water 68.8, difference 84.3; Subtle: limbs 156.2, water 68.7, difference 87.5; Balanced: limbs 157.1, water 69.3, difference 87.8; Rich: limbs 156.9, water 68.7, difference 88.3
+dark B side: Current: limbs 136.7, water 67.1, difference 69.6; Subtle: limbs 142.5, water 67.0, difference 75.5; Balanced: limbs 143.6, water 67.0, difference 76.6; Rich: limbs 143.1, water 67.4, difference 75.8
+dark B back: Current: limbs 120.4, water 63.9, difference 56.4; Subtle: limbs 123.1, water 64.2, difference 58.9; Balanced: limbs 123.7, water 64.0, difference 59.7; Rich: limbs 123.6, water 64.1, difference 59.5
+dark C front: Current: limbs 140.6, water 60.1, difference 80.5; Subtle: limbs 146.3, water 60.3, difference 86.0; Balanced: limbs 146.8, water 60.7, difference 86.1; Rich: limbs 148.6, water 60.3, difference 88.3
+dark C side: Current: limbs 123.2, water 58.9, difference 64.3; Subtle: limbs 126.1, water 58.8, difference 67.3; Balanced: limbs 127.3, water 58.8, difference 68.4; Rich: limbs 127.5, water 59.2, difference 68.3
+dark C back: Current: limbs 109.7, water 57.9, difference 51.8; Subtle: limbs 110.5, water 57.7, difference 52.8; Balanced: limbs 111.0, water 57.6, difference 53.4; Rich: limbs 111.5, water 57.7, difference 53.8

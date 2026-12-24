@@ -74,11 +74,32 @@ func _ready() -> void:
 		add_child(bench)
 
 
+## The Echo's skin: the current look, then her soft skin options.
+const SKIN_FILES: Array[String] = ["", "res://vfx/echo_skin_subtle.tres", "res://vfx/echo_skin_balanced.tres",
+	"res://vfx/echo_skin_rich.tres"]
+var skin_index: int = 0
+
+
+## Shows one of SKIN_FILES on the Echo (0 = the current look).
+func set_skin(index: int) -> void:
+	skin_index = index
+	var style: CharacterSkinStyle = load(SKIN_FILES[index]) as CharacterSkinStyle if SKIN_FILES[index] != "" else null
+	for node: Node in find_children("*", "CharacterModel", true, false):
+		(node as CharacterModel).set_skin_style(style)
+
+
+func _skin_name() -> String:
+	return ["current", "SUBTLE", "BALANCED", "RICH"][skin_index]
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo:
 		if key.physical_keycode == KEY_K:
 			builder.set_natural_look(not builder.natural_look)
+			return
+		if key.physical_keycode == KEY_G:
+			set_skin((skin_index + 1) % SKIN_FILES.size())
 			return
 		if key.physical_keycode == KEY_H:
 			set_haze(world.look.haze_density <= 0.0)
@@ -122,10 +143,10 @@ func set_haze(on: bool) -> void:
 
 
 func _info_text() -> String:
-	return "%s\nK look: %s (%d kit pieces)   H silt haze: %s   Z / V atmosphere: %s   X vignette + grain %s" % [super._info_text(),
+	return "%s\nK look: %s (%d kit pieces)   H silt haze: %s   Z / V atmosphere: %s   X vignette + grain %s   G Echo skin: %s" % [super._info_text(),
 		"NATURAL" if builder.natural_look else "classic", builder.get_dressing_piece_count() if builder.natural_look else 0,
 		"on" if world.look and world.look.haze_density > 0.0 else "off",
-		_atmosphere_text(), "on" if _screen_on else "off"]
+		_atmosphere_text(), "on" if _screen_on else "off", _skin_name()]
 
 
 func _atmosphere_text() -> String:

@@ -1,0 +1,12 @@
+close A, face front, her light as in play: brightest 1 % / clipped share: Current 255 / 50.81 %, Subtle 255 / 53.39 %, Balanced 255 / 54.38 %, Rich 255 / 55.16 %
+close A, face front, her light at a fifth: brightest 1 % / clipped share: Current 251 / 18.45 %, Subtle 251 / 18.14 %, Balanced 251 / 20.01 %, Rich 251 / 21.02 %
+close A, face 3/4, her light at a fifth: brightest 1 % / clipped share: Current 251 / 11.00 %, Subtle 251 / 10.96 %, Balanced 251 / 11.76 %, Rich 251 / 13.13 %
+close A, shoulders, her light at a fifth: brightest 1 % / clipped share: Current 251 / 10.61 %, Subtle 251 / 10.80 %, Balanced 251 / 10.99 %, Rich 251 / 11.36 %
+close B, face front, her light as in play: brightest 1 % / clipped share: Current 255 / 60.80 %, Subtle 255 / 64.45 %, Balanced 255 / 66.01 %, Rich 255 / 67.03 %
+close B, face front, her light at a fifth: brightest 1 % / clipped share: Current 255 / 53.56 %, Subtle 255 / 55.71 %, Balanced 255 / 56.95 %, Rich 255 / 59.12 %
+close B, face 3/4, her light at a fifth: brightest 1 % / clipped share: Current 254 / 40.98 %, Subtle 255 / 41.72 %, Balanced 255 / 43.03 %, Rich 255 / 45.03 %
+close B, shoulders, her light at a fifth: brightest 1 % / clipped share: Current 252 / 18.36 %, Subtle 252 / 19.10 %, Balanced 252 / 20.33 %, Rich 252 / 22.38 %
+close C, face front, her light as in play: brightest 1 % / clipped share: Current 255 / 51.26 %, Subtle 255 / 53.89 %, Balanced 255 / 54.84 %, Rich 255 / 55.68 %
+close C, face front, her light at a fifth: brightest 1 % / clipped share: Current 251 / 20.88 %, Subtle 251 / 21.06 %, Balanced 251 / 22.89 %, Rich 251 / 24.02 %
+close C, face 3/4, her light at a fifth: brightest 1 % / clipped share: Current 251 / 12.25 %, Subtle 251 / 12.48 %, Balanced 251 / 13.25 %, Rich 251 / 15.12 %
+close C, shoulders, her light at a fifth: brightest 1 % / clipped share: Current 251 / 10.76 %, Subtle 252 / 10.96 %, Balanced 252 / 11.16 %, Rich 252 / 11.55 %

@@ -1,0 +1,3 @@
+world A: change of brightness away from her body (0-255): Current again mean 0.017 most 0.44, Subtle mean 0.005 most 0.13, Balanced mean 0.018 most 0.45, Rich mean 0.009 most 0.22; creature body 21.8 / 21.7
+world B: change of brightness away from her body (0-255): Current again mean 0.013 most 0.41, Subtle mean 0.002 most 0.06, Balanced mean 0.014 most 0.42, Rich mean 0.004 most 0.10; creature body 13.0 / 13.1
+world C: change of brightness away from her body (0-255): Current again mean 0.017 most 0.51, Subtle mean 0.008 most 0.14, Balanced mean 0.022 most 0.52, Rich mean 0.016 most 0.27; creature body 19.0 / 18.8
