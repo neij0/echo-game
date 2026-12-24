@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_shard_alcove.tscn" id="room_shard_alcove"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_bend.tscn" id="room_tunnel_bend"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_straight.tscn" id="room_tunnel_straight"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/ocean_atmosphere.tres" id="atmosphere"]
 
 [sub_resource type="Resource" id="Life_fish"]
 script = ExtResource("16_life")
@@ -102,6 +103,7 @@ world_ambient_scale = 0.7
 script = ExtResource("1_world")
 stages = Array[ExtResource("2_stage")]([SubResource("Stage1"), SubResource("Stage2"), SubResource("Stage3")])
 look = ExtResource("28_look")
+atmosphere = ExtResource("atmosphere")
 world_ambient_color = Color(0.14, 0.26, 0.62, 1)
 world_ambient_energy = 0.42
 world_ambient_fog_begin = 9.0

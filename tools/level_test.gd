@@ -4,7 +4,7 @@ extends Node3D
 ## the LevelBuilder, with the real players, creatures (basic, unkillable,
 ## light hunter, Sentinel), corals, oxygen stations, Echo Shards and the
 ## ancient light, the HUD's player blocks (health + oxygen), the sand trails,
-## the sonar, the darkness and the audio. The level flow is a stand-in for
+## the sonar, the darkness, the world's atmosphere and the audio. The level flow is a stand-in for
 ## the StageManager (next step): collect every shard, wake the ancient light,
 ## the next level starts; both players down = the level again (new seed).
 ## Oxygen drains as in the game (stations refill it; a new level tops it up to
@@ -54,6 +54,7 @@ var awareness: DepthAwareness
 var mending: PartnerMending
 var trails: SandTrails
 var darkness: Darkness
+var atmosphere: Atmosphere
 var builder: LevelBuilder
 var echo: Player
 var guardian: Player
@@ -76,6 +77,7 @@ func _ready() -> void:
 	if world == null:
 		world = load(world_path) as WorldConfig
 	darkness = _add(Darkness.new(), "Darkness") as Darkness
+	atmosphere = _add(Atmosphere.new(), "Atmosphere") as Atmosphere
 	_add(AudioDirector.new(), "AudioDirector")
 	awareness = _add(DepthAwareness.new(), "DepthAwareness") as DepthAwareness
 	sonar = _add(Sonar.new(), "Sonar") as Sonar

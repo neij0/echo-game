@@ -352,6 +352,7 @@ func _push_atmosphere(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("mist_linger", _look.mist_linger if _look else 0.0)
 	material.set_shader_parameter("life_color", _look.life_color if _look else Color.BLACK)
 	material.set_shader_parameter("life_glow", _look.life_glow if _look else 0.0)
+	material.set_shader_parameter("grain_share", _look.grain_share if _look else 1.0)
 
 
 ## The flash at the origin: a strong light (real shadows) that dies quickly and

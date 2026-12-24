@@ -4,22 +4,23 @@
 
 [resource]
 script = ExtResource("1_look")
-world_tint = Color(0.06, 0.3, 0.46, 1)
+world_tint = Color(0.07, 0.3, 0.47, 1)
 world_share = 0.8
 world_fog_begin_share = 0.9
 world_fog_end_share = 0.9
-fog_tint = Color(0.24, 0.6, 0.68, 1)
+fog_tint = Color(0.25, 0.59, 0.7, 1)
 fog_anisotropy = 0.45
-haze_tint = Color(0.36, 0.74, 0.74, 1)
+haze_tint = Color(0.37, 0.72, 0.77, 1)
 haze_share = 1.0
 wave_tint = Color(0.6, 0.85, 0.94, 1)
-rest_tint = Color(0.14, 0.6, 0.55, 1)
+rest_tint = Color(0.14, 0.57, 0.67, 1)
 rest_by_age = 0.7
 rest_by_distance = 0.3
-mist_color = Color(0.1, 0.55, 0.5, 1)
+mist_color = Color(0.1, 0.48, 0.58, 1)
 mist_glow = 1.1
-life_color = Color(0.2, 0.85, 0.6, 1)
-life_glow = 4.0
+life_color = Color(0.12, 0.6, 0.85, 1)
+life_glow = 7.0
+grain_share = 0.3
 glow_intensity = 0.95
 glow_bloom = 0.08
 saturation = 0.97

@@ -53,6 +53,18 @@ uniform float sparkle_roughness : hint_range(0.05, 1.0) = 0.28;
 uniform float sparkle_specular : hint_range(0.0, 1.0) = 1.0;
 uniform float sparkle_pulse = 1.2;
 
+group_uniforms life;
+// The grains that answer a pulse (only with AtmosphereLook.life_glow): the
+// cell one grain can lie in (units), the share of cells that have one inside
+// a patch, a grain's radius, the size of the patches, and the smallest radius
+// in screen pixels: a grain is always drawn over a few pixels, so it slides
+// with the sand instead of blinking as the camera moves.
+uniform float life_spacing = 0.46;
+uniform float life_share : hint_range(0.0, 1.0) = 0.42;
+uniform float life_size = 0.05;
+uniform float life_patch_scale = 0.32;
+uniform float life_min_pixels = 1.8;
+
 group_uniforms trails;
 uniform float furrow_darken = 0.6;
 uniform float stirred_lighten = 0.35;
@@ -68,6 +80,20 @@ float ripple_height(vec2 p) {
 	float wave = 0.5 + 0.5 * sin(phase + 0.9 * sin(phase * 0.31 + p.y * 0.7));
 	float patches = smoothstep(0.3, 0.65, noise2(p * 0.13 + 11.0));
 	return pow(wave, 1.5) * mix(ripple_floor, 1.0, patches);
+}
+
+// The living grains at a point (0-1): soft round dots at random spots in
+// patches; pixel = the world size of a screen pixel here.
+float life_grains(vec2 p, float pixel) {
+	vec2 cell = floor(p / life_spacing);
+	float in_patch = smoothstep(0.42, 0.62, noise2(p * life_patch_scale + 47.0));
+	float there = step(1.0 - life_share, hash21(cell + 71.0)) * in_patch;
+	float size = life_size * (0.65 + 0.7 * hash21(cell + 97.0));
+	float width = max(size, pixel * life_min_pixels);
+	vec2 middle = (cell + 0.3 + 0.4 * vec2(hash21(cell + 131.0), hash21(cell + 173.0))) * life_spacing;
+	vec2 away = (p - middle) / width;
+	// Drawn wider than it is = as much fainter.
+	return there * exp(-2.0 * dot(away, away)) * (size * size) / (width * width);
 }
 
 void fragment() {
@@ -114,7 +140,7 @@ void fragment() {
 	vec2 grain = p / sparkle_size;
 	vec2 cell = floor(grain);
 	float glint = step(1.0 - sparkle_density, hash21(cell))
-		* (1.0 - smoothstep(0.2, 0.5, length(fract(grain) - 0.5)));
+		* (1.0 - smoothstep(0.2, 0.5, length(fract(grain) - 0.5))) * grain_share;
 	vec2 facet = (vec2(hash21(cell + 17.0), hash21(cell + 43.0)) - 0.5) * sparkle_tilt;
 	vec3 world_normal = normalize(vec3(lean.x + facet.x * glint, 1.0, lean.y + facet.y * glint));
 
@@ -128,6 +154,9 @@ void fragment() {
 	float clear;
 	float lit = sonar_light(world_pos, pulse_normal, turned, clear);
 	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * lit * (1.0 + glint * sparkle_pulse);
-	pulse += life_color * (life_glow * glint * lit * clear);
+	if (life_glow > 0.0) {
+		vec2 pixel = fwidth(p);
+		pulse += life_color * (life_glow * life_grains(p, max(pixel.x, pixel.y)) * sonar_life(lit, clear));
+	}
 	EMISSION = pulse + world_ambient(world_pos, albedo);
 }

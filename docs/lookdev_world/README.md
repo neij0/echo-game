@@ -1,17 +1,17 @@
 # Ocean world look-dev: Current, A, B, C
 
 Goal: "Darkness creates curiosity; the sonar rewards it with beauty."
-**Nothing here is active.** The game still shows the current look; the presets wait for a choice.
+**Chosen and active since 2026-12-24: A, B and C by room, with C fixed.** What the game shows now,
+its pictures and numbers: [applied/README.md](applied/README.md). The rest of this page is the
+comparison the choice was made from: its "C" is C before the fix, "current" is today's baseline.
 
 ## Look at them
 
-- **Live**: open `tools/lookdev_room.tscn` (F6). **V** = next look (Current, A, B, C),
-  **Z** = the two-zone demo, **X** = vignette + grain. Then the usual level-test keys.
+- **Live**: open `tools/lookdev_room.tscn` (F6). **Z** = by room / one look everywhere,
+  **V** = next look (baseline, A, B, C), **X** = vignette + grain. Then the usual level-test keys.
 - **Sheets** (the four looks in one picture): `sheets/`. **Full size**: `full/<shot>_<look>.jpg`.
 - **Motion**: `sheets/23_motion_strip.jpg` (two rows per look: Current, A, B, C). The four
   videos are in `motion/` on this machine only (about 19-22 MB each, not in git).
-- **In the game**: the `Atmosphere` node in `scenes/game.tscn`: set `look`, or fill `zones`.
-  Both empty = the current look.
 
 Every matched shot is **one paused frame** shown in each look in turn, so seed, positions,
 camera, animation, enemies and the moment of the pulse are identical (seed 4242, 1920 x 1080,
@@ -75,8 +75,9 @@ moss away from the corals' green.
 
 - **Without a pulse** no measured hidden spot rose by more than 0.5 (A, Guardian separated);
   otherwise at most 0.2.
-- **During a pulse this is not exactly equal.** Single spots at the edge of rock shadows get
-  brighter: at most +3.6 (A), +1.3 (B), +8.3 (C, narrow passage). The average there is lower
+- **During a pulse this is not exactly equal.** Single spots beside rock shadows get
+  brighter: at most +3.6 (A), +1.3 (B), +8.3 (C, narrow passage; found later to be moss on a
+  rock face the pulse lights, not hidden ground). The average there is lower
   than now in all three. In A a little mist lies over the creature behind rock (0.5 of 255);
   its contrast to the ground stays the same (1.4, now 1.3).
 - The rules behind it: tints change the hue, never the brightness; world light and haze shares
@@ -107,10 +108,8 @@ warm-up, 3 runs of 4.8 s for each look.
 
 ## Zones
 
-`AtmosphereZone` = a rectangle in rooms + a look. The shared camera's focus decides, never a
-single player. Blend 2.2 s (`transition_time`), and the focus must be 1.5 units inside the new
-zone (`hysteresis`). Demo in Ocean level 1: open water (A) -> rock tunnels (B),
-`sheets/22_two_zones.jpg`.
+Now per world and level: see [applied/README.md](applied/README.md). `sheets/22_two_zones.jpg` is
+the demo of the time (its two demo zone files are gone).
 
 ## Checks
 
@@ -130,4 +129,3 @@ zone (`hysteresis`). Demo in Ocean level 1: open water (A) -> rock tunnels (B),
 - "Combat" is a posed hit on a creature that stands still, not a full fight.
 - The boss arena was only tested through the boss darkness: the boss itself is not in the 3D
   version yet, so its telegraphs could not be compared.
-- Both refinement rounds are used; C's sand and moss are left as described.

@@ -1348,6 +1348,11 @@ func get_creatures() -> Array[Creature]:
 	return alive
 
 
+## The level that is built now (null = none yet).
+func get_definition() -> LevelDefinition:
+	return _definition
+
+
 ## The plan of the current level (rooms, links, spawns; plan space).
 func get_layout() -> Layout:
 	return _layout

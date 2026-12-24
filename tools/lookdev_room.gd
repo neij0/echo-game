@@ -9,24 +9,22 @@ extends LevelTest
 ## Keys: K = classic / natural look, H = silt haze on / off, plus every key
 ## of the level test (N / P level, R again, L world ambient, B brightness,
 ## C cut-away, T trails, F creatures...).
-## Atmosphere looks (AtmosphereLook, worlds/ocean/atmosphere/): V = the next
-## one (the game's own, A Deep Calm, B Cinematic Abyss, C Bioluminescent;
-## fades over), Z = the two-zone demo of level 1 on / off (open water in the
-## start room, rock tunnels in the room below it), X = vignette + grain on /
-## off (only while a look is shown).
+## Atmosphere: Z = the level as in the game, every room in its own look (the
+## start) / one look everywhere; V = the next of those (the baseline, A Deep
+## Calm, B Cinematic Abyss, C Bioluminescent; fades over), X = vignette +
+## grain on / off (only while one look is shown everywhere).
 ## "-- look <folder> [level number] [pictures]" saves before / after pictures
 ## (with and without a pulse) and measures the frame rate in both looks
 ## (LookdevShots; "pictures" = no benchmark).
 ## "-- haze <folder> [level number]" saves silt haze off / on pictures (dark,
 ## pulse front, afterglow, at game distance; HazeShots).
-## "-- atmosphere [rounds]" measures every atmosphere look on the largest
-## level, swimming about and with repeated pulses (AtmosphereBench).
+## "-- atmosphere [rounds]" measures the atmosphere (baseline, by room, always
+## changing) on the largest level, swimming about and with repeated pulses
+## (AtmosphereBench).
 
 const LOOK_FILES: Array[String] = ["", "res://worlds/ocean/atmosphere/deep_calm.tres",
 	"res://worlds/ocean/atmosphere/cinematic_abyss.tres", "res://worlds/ocean/atmosphere/bioluminescent.tres"]
-const LOOK_NAMES: Array[String] = ["current", "A Deep Calm", "B Cinematic Abyss", "C Bioluminescent"]
-const ZONE_FILES: Array[String] = ["res://worlds/ocean/atmosphere/level_1_1_open_water.tres",
-	"res://worlds/ocean/atmosphere/level_1_1_rock_tunnels.tres"]
+const LOOK_NAMES: Array[String] = ["baseline", "A Deep Calm", "B Cinematic Abyss", "C Bioluminescent"]
 
 ## Start in the natural look (K switches).
 @export var start_natural: bool = true
@@ -36,7 +34,6 @@ const ZONE_FILES: Array[String] = ["res://worlds/ocean/atmosphere/level_1_1_open
 @export_range(0.0, 1.0) var try_vignette: float = 0.35
 @export_range(0.0, 0.3) var try_grain: float = 0.08
 
-var atmosphere: Atmosphere
 var look_index: int = 0
 var _screen_on: bool = false
 
@@ -45,7 +42,6 @@ var _haze_density: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	atmosphere = _add(Atmosphere.new(), "Atmosphere") as Atmosphere
 	if world.look:
 		_haze_density = world.look.haze_density
 	builder.set_natural_look(start_natural)
@@ -95,31 +91,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_look(look_index)
 			return
 		if key.physical_keycode == KEY_Z:
-			set_zones(atmosphere.zones.is_empty())
+			if atmosphere.follow_world:
+				set_look(look_index)
+			else:
+				atmosphere.follow_world = true
 			return
 	super._unhandled_input(event)
 
 
-## Fades to one of LOOK_FILES (0 = the game's own look). A copy, so trying the
+## Fades to one of LOOK_FILES everywhere (0 = the baseline). A copy, so trying the
 ## vignette and grain never touches the look's file.
 func set_look(index: int) -> void:
 	look_index = index
 	if LOOK_FILES[index] == "":
-		atmosphere.look = null
+		atmosphere.show_only(null)
 		return
 	var shown := (load(LOOK_FILES[index]) as AtmosphereLook).duplicate() as AtmosphereLook
 	if _screen_on:
 		shown.vignette = try_vignette
 		shown.grain = try_grain
-	atmosphere.look = shown
-
-
-## The two-zone demo of the world's first level.
-func set_zones(on: bool) -> void:
-	atmosphere.zones.clear()
-	if on:
-		for file: String in ZONE_FILES:
-			atmosphere.zones.append(load(file) as AtmosphereZone)
+	atmosphere.show_only(shown)
 
 
 ## The silt haze of the natural look on / off.
@@ -131,13 +122,15 @@ func set_haze(on: bool) -> void:
 
 
 func _info_text() -> String:
-	return "%s\nK look: %s (%d kit pieces)   H silt haze: %s   V atmosphere: %s   X vignette + grain %s   Z zones (level 1): %s" % [super._info_text(),
+	return "%s\nK look: %s (%d kit pieces)   H silt haze: %s   Z / V atmosphere: %s   X vignette + grain %s" % [super._info_text(),
 		"NATURAL" if builder.natural_look else "classic", builder.get_dressing_piece_count() if builder.natural_look else 0,
 		"on" if world.look and world.look.haze_density > 0.0 else "off",
-		LOOK_NAMES[look_index], "on" if _screen_on else "off", _zone_text()]
+		_atmosphere_text(), "on" if _screen_on else "off"]
 
 
-func _zone_text() -> String:
-	if atmosphere == null or atmosphere.zones.is_empty():
-		return "off"
-	return atmosphere.get_zone().zone_name if atmosphere.get_zone() else "between zones"
+func _atmosphere_text() -> String:
+	if atmosphere == null:
+		return "-"
+	if not atmosphere.follow_world:
+		return "%s everywhere" % LOOK_NAMES[look_index]
+	return "by room, here: %s" % (atmosphere.get_zone().zone_name if atmosphere.get_zone() else "none")

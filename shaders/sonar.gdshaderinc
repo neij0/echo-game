@@ -61,6 +61,9 @@ uniform float mist_glow = 0.0;
 uniform float mist_linger = 0.5;
 uniform vec3 life_color : source_color = vec3(0.0);
 uniform float life_glow = 0.0;
+// Share of the sand's polished grains (they glint in every light and twinkle
+// as the camera moves; 1 = all of them).
+uniform float grain_share = 1.0;
 // Marine snow: how far the front pushes a particle outward (units) and the
 // seconds it takes to drift back.
 uniform float push_distance = 0.5;
@@ -176,6 +179,13 @@ float sonar_light(vec3 world, vec3 normal, out float turned, out float clear) {
 		}
 	}
 	return result;
+}
+
+// How strongly the small life answers this much of the pulse's light: it wakes
+// quickly, never flares with the front, and only in the pulse's own full
+// sight (nothing in a rock's shadow or its soft edge).
+float sonar_life(float lit, float clear) {
+	return lit / (1.0 + 2.5 * lit) * smoothstep(0.6, 1.0, clear);
 }
 
 vec3 sonar_hue(float turned) {

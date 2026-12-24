@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="WorldAtmosphere" format=3]
+
+[ext_resource type="Script" path="res://scripts/world_atmosphere.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/atmosphere_look.gd" id="look_script"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/deep_calm.tres" id="deep_calm"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/cinematic_abyss.tres" id="cinematic_abyss"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/bioluminescent.tres" id="bioluminescent"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_cavern.tscn" id="room_cavern"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_crossroads.tscn" id="room_crossroads"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_pillars.tscn" id="room_pillars"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_kelp_maze.tscn" id="room_kelp_maze"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_shard_alcove.tscn" id="room_shard_alcove"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_dead_end_grotto.tscn" id="room_dead_end_grotto"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_ledge_cave.tscn" id="room_ledge_cave"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_bend.tscn" id="room_tunnel_bend"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_straight.tscn" id="room_tunnel_straight"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_arena.tscn" id="room_arena"]
+[ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_boss_arena.tscn" id="room_boss_arena"]
+
+[resource]
+script = ExtResource("script")
+looks = Dictionary[StringName, ExtResource("look_script")]({
+&"baseline": null,
+&"calm": ExtResource("deep_calm"),
+&"danger": ExtResource("cinematic_abyss"),
+&"special": ExtResource("bioluminescent")
+})
+base_mood = &"calm"
+room_moods = Dictionary[PackedScene, StringName]({
+ExtResource("room_cavern"): &"calm",
+ExtResource("room_crossroads"): &"calm",
+ExtResource("room_pillars"): &"calm",
+ExtResource("room_kelp_maze"): &"calm",
+ExtResource("room_shard_alcove"): &"calm",
+ExtResource("room_dead_end_grotto"): &"calm",
+ExtResource("room_ledge_cave"): &"calm",
+ExtResource("room_tunnel_bend"): &"danger",
+ExtResource("room_tunnel_straight"): &"danger",
+ExtResource("room_arena"): &"danger",
+ExtResource("room_boss_arena"): &"danger"
+})
+secret_moods = Array[StringName]([&"special"])

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_ledge_cave.tscn" id="room_ledge_cave"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_shard_alcove.tscn" id="room_shard_alcove"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_bend.tscn" id="room_tunnel_bend"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/level_1_1.tres" id="atmosphere"]
 
 [sub_resource type="Resource" id="Spawn_0"]
 script = ExtResource("2_spawn")
@@ -85,6 +86,7 @@ quarter_turns = 3
 
 [resource]
 script = ExtResource("1_level")
+atmosphere = ExtResource("atmosphere")
 rooms = Array[ExtResource("3_room")]([SubResource("Room_0"), SubResource("Room_1"), SubResource("Room_2"), SubResource("Room_3"), SubResource("Room_4"), SubResource("Room_5"), SubResource("Room_6"), SubResource("Room_7"), SubResource("Room_8")])
 exit_cell = Vector2i(2, 1)
 lockdown_cell = Vector2i(1, 1)

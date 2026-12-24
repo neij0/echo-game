@@ -4,17 +4,19 @@ extends "res://tools/echo_in_game.gd"
 ## with --fixed-fps 60 so every frame is 1/60 s:
 ## godot --path . --fixed-fps 60 res://tools/lookdev_world.tscn -- <folder> [section ...]
 ## Sections (default: all but preview): pulse, players, creatures, passages,
-## combat, boss, zones; preview (alone: the same 12 s in one look, for
+## combat, boss; preview (alone: the same 12 s in one look, for
 ## --write-movie, see below); quick = only the sheets, no full-size pictures.
 ## Every matched picture is ONE paused frame of the game shown in each look in
-## turn (Current, A, B, C): same seed, positions, camera, animation, enemies
+## turn (Current = the baseline, A, B, C): same seed, positions, camera, animation, enemies
 ## and moment of the pulse. The looks only differ by what is measured here.
 ## Each look gets SETTLE_FRAMES frames, so the volumetric fog (blended over
 ## time) has settled. Per shot: full/<shot>_<look>.jpg (1080p) and
 ## sheets/<shot>.jpg (the four together, labelled).
 ## visibility_log.txt: brightness (0-255 on screen) of the ground no light and
 ## no pulse reaches, of the ground by the players and in the pulse, and how
+## (largest rise on the floor and on rock apart), and how
 ## far each hidden creature stands out from the ground round it, per look.
+## The looks in their rooms (the active atmosphere): tools/atmosphere_applied.
 ## Preview: godot --path . --fixed-fps 30 --write-movie <file.avi>
 ## res://tools/lookdev_world.tscn -- <folder> preview <0-3> (1280 x 720).
 
@@ -22,8 +24,6 @@ const LOOK_FILES: Array[String] = ["", "res://worlds/ocean/atmosphere/deep_calm.
 	"res://worlds/ocean/atmosphere/cinematic_abyss.tres", "res://worlds/ocean/atmosphere/bioluminescent.tres"]
 const LOOK_NAMES: Array[String] = ["Current", "A  Deep Calm", "B  Cinematic Abyss", "C  Bioluminescent"]
 const LOOK_KEYS: Array[String] = ["current", "a_deep_calm", "b_cinematic_abyss", "c_bioluminescent"]
-const ZONE_FILES: Array[String] = ["res://worlds/ocean/atmosphere/level_1_1_open_water.tres",
-	"res://worlds/ocean/atmosphere/level_1_1_rock_tunnels.tres"]
 const SETTLE_FRAMES: int = 24
 ## Ground this far from both players counts as far (past every light).
 const FAR_FROM_PLAYERS: float = 8.0
@@ -37,6 +37,10 @@ void fragment() {
 
 var _atmosphere: Atmosphere
 var _looks: Array[AtmosphereLook] = []
+## Titles, file names and short names (log) of _looks.
+var _names: Array[String] = LOOK_NAMES.duplicate()
+var _keys: Array[String] = LOOK_KEYS.duplicate()
+var _short: Array[String] = ["Now", "A", "B", "C"]
 var _full: bool = true
 var _develop: SubViewport
 var _develop_rect: TextureRect
@@ -76,8 +80,6 @@ func _run() -> void:
 		await _section_combat()
 	if _wants("boss"):
 		await _section_boss()
-	if _wants("zones"):
-		await _section_zones()
 	var file := FileAccess.open(_folder.path_join("visibility_log.txt"), FileAccess.WRITE)
 	if file:
 		file.store_string("\n".join(_log) + "\n")
@@ -226,46 +228,11 @@ func _section_boss() -> void:
 	get_tree().call_group("darkness", "set_extra_darkness", 0.0)
 
 
-## Both players swim from the first zone into the second (live, not paused).
-func _section_zones() -> void:
-	await _reset_scene()
-	_atmosphere.look = null
-	_atmosphere.zones.assign([load(ZONE_FILES[0]), load(ZONE_FILES[1])])
-	var door: Vector3 = _doorway()
-	_place(_echo, door + Vector3(0.4, 0.0, -7.0))
-	_place(_guardian, door + Vector3(-0.8, 0.0, -8.0))
-	_camera.snap_to_players()
-	await _wait(0.2)
-	_atmosphere.snap()
-	await _wait(1.0)
-	var images: Array[Image] = []
-	var names: Array[String] = []
-	_hold(Vector3(0.0, 0.0, 1.0))
-	for side: String in ["left", "down"]:
-		Input.action_press("p2_move_" + side)
-	for i: int in 9:
-		if i == 5:
-			_release()
-			for side: String in ["left", "down"]:
-				Input.action_release("p2_move_" + side)
-		if i == 1 or i == 6:
-			await _pulse_here()
-		images.append(await _develop_image(await _raw()))
-		var zone: AtmosphereZone = _atmosphere.get_zone()
-		names.append("%.1f s   focus z %.1f (border %.0f)   %s%s" % [i * 0.6, _camera.get_focus().z, door.z,
-			zone.zone_name if zone else "no zone", "   (blending)" if _atmosphere.is_blending() else ""])
-		await _wait(0.6)
-	await _sheet("22_two_zones", images, names, 3)
-	_atmosphere.zones.clear()
-	_atmosphere.apply_now()
-	_pulse_from = Vector3.INF
-
-
 ## The same 12 seconds live in one look: idle, a pulse, swimming, a second
 ## pulse while the first still glows, back to the dark.
 func _section_preview(index: int) -> void:
 	get_window().size = Vector2i(1280, 720)
-	_atmosphere.look = _looks[index]
+	_atmosphere.show_only(_looks[index])
 	_atmosphere.apply_now()
 	await _reset_scene()
 	_place(_echo, _open_spot(_screen_right(), 9.0))
@@ -361,6 +328,10 @@ func _doorway() -> Vector3:
 
 # --- Matched pictures -------------------------------------------------------------
 
+func _use_look(index: int) -> void:
+	_atmosphere.show_only(_looks[index])
+
+
 ## The frame of this moment in every look (the game paused meanwhile).
 func _shoot(shot: String) -> void:
 	get_tree().paused = true
@@ -369,7 +340,7 @@ func _shoot(shot: String) -> void:
 	var measured: Array[Dictionary] = []
 	var snow := _game.get_node("MarineSnow") as Node3D
 	for i: int in _looks.size():
-		_atmosphere.look = _looks[i]
+		_use_look(i)
 		_atmosphere.apply_now()
 		for frame: int in SETTLE_FRAMES:
 			await get_tree().process_frame
@@ -382,11 +353,11 @@ func _shoot(shot: String) -> void:
 		var image: Image = await _develop_image(raw)
 		images.append(image)
 		if _full:
-			image.save_jpg(_folder.path_join("full/%s_%s.jpg" % [shot, LOOK_KEYS[i]]), 0.88)
-	_atmosphere.look = null
+			image.save_jpg(_folder.path_join("full/%s_%s.jpg" % [shot, _keys[i]]), 0.88)
+	_atmosphere.show_only(null)
 	_atmosphere.apply_now()
 	_report(shot, measured)
-	await _sheet(shot, images, LOOK_NAMES, 2)
+	await _sheet(shot, images, _names, 2)
 	get_tree().paused = false
 
 
@@ -467,6 +438,8 @@ func _measure(raw: Image) -> Dictionary:
 	var hidden := PackedFloat32Array()
 	var near := PackedFloat32Array()
 	var lit := PackedFloat32Array()
+	var hidden_at := PackedVector2Array()
+	var on_rock: Dictionary[int, bool] = {}
 	var reach: float = (_echo.get_node("Pulse") as PulseAbility).get_radius()
 	for y: int in range(170, SCREEN.y - 20, 36):
 		for x: int in range(20, SCREEN.x, 36):
@@ -482,7 +455,10 @@ func _measure(raw: Image) -> Dictionary:
 				lit.append(value)
 			elif to_players > FAR_FROM_PLAYERS:
 				hidden.append(value)
-	var result: Dictionary = {"hidden": hidden, "near": near, "lit": lit, "creatures": {}}
+				hidden_at.append(Vector2(x, y))
+				if _shows_rock(from, along):
+					on_rock[hidden.size() - 1] = true
+	var result: Dictionary = {"hidden": hidden, "near": near, "lit": lit, "hidden_at": hidden_at, "on_rock": on_rock, "creatures": {}}
 	for watched: String in _watched:
 		var creature: Creature = _watched[watched]
 		var at: Vector2 = _camera.unproject_position(creature.global_position + Vector3(0.0, creature.body_height * 0.5, 0.0))
@@ -523,15 +499,42 @@ func _report(shot: String, measured: Array[Dictionary]) -> void:
 			for k: int in values.size():
 				mean += values[k] / values.size()
 				most = maxf(most, values[k] - base[k])
-			line += "   %s mean %.1f p95 %.1f%s" % [["Now", "A", "B", "C"][i], mean, sorted[int(sorted.size() * 0.95)],
+			line += "   %s mean %.1f p95 %.1f%s" % [_short[i], mean, sorted[int(sorted.size() * 0.95)],
 				"" if i == 0 else " (largest rise %+.1f)" % most]
+			if group == "hidden" and i > 0:
+				for rock: bool in [false, true]:
+					var k: int = _largest_rise(base, values, measured[i]["on_rock"] as Dictionary[int, bool], rock)
+					if k >= 0:
+						var spot: Vector2 = (measured[i]["hidden_at"] as PackedVector2Array)[k]
+						line += " (%s %+.1f: %.1f -> %.1f at %d, %d)" % ["rock" if rock else "floor", values[k] - base[k], base[k], values[k], int(spot.x), int(spot.y)]
 		_note(line)
 	for watched: String in _watched:
 		var line: String = "  creature %s: body / ground" % watched
 		for i: int in measured.size():
 			var pair: Vector2 = (measured[i]["creatures"] as Dictionary)[watched]
-			line += "   %s %.1f / %.1f" % [["Now", "A", "B", "C"][i], pair.x, pair.y]
+			line += "   %s %.1f / %.1f" % [_short[i], pair.x, pair.y]
 		_note(line)
+
+
+## The hidden spot with the largest rise, among those that show the floor or
+## those that show rock (its top or side can be lit while the floor behind it
+## is hidden).
+func _largest_rise(base: PackedFloat32Array, values: PackedFloat32Array, on_rock: Dictionary[int, bool], rock: bool) -> int:
+	var found: int = -1
+	for k: int in values.size():
+		if on_rock.has(k) == rock and (found < 0 or values[k] - base[k] > values[found] - base[found]):
+			found = k
+	return found
+
+
+## True when a screen ray meets rock before the floor.
+func _shows_rock(from: Vector3, along: Vector3) -> bool:
+	var validator: LayoutValidator = _builder.get_layout().validator
+	for step: int in 14:
+		var height: float = 1.4 - 0.1 * step
+		if validator.is_near_blocked(_builder.to_plan(from - along * ((from.y - height) / along.y)), 10.0):
+			return true
+	return false
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:

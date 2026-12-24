@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_shard_alcove.tscn" id="room_shard_alcove"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_bend.tscn" id="room_tunnel_bend"]
 [ext_resource type="PackedScene" path="res://scenes/chunks/ocean/room_tunnel_straight.tscn" id="room_tunnel_straight"]
+[ext_resource type="Resource" path="res://worlds/ocean/atmosphere/level_3_3.tres" id="atmosphere"]
 
 [sub_resource type="Resource" id="Spawn_0"]
 script = ExtResource("2_spawn")
@@ -139,6 +140,7 @@ room = ExtResource("room_boss_arena")
 
 [resource]
 script = ExtResource("1_level")
+atmosphere = ExtResource("atmosphere")
 rooms = Array[ExtResource("3_room")]([SubResource("Room_0"), SubResource("Room_1"), SubResource("Room_2"), SubResource("Room_3"), SubResource("Room_4"), SubResource("Room_5"), SubResource("Room_6"), SubResource("Room_7"), SubResource("Room_8"), SubResource("Room_9"), SubResource("Room_10"), SubResource("Room_11"), SubResource("Room_12"), SubResource("Room_13")])
 exit_cell = Vector2i(3, 3)
 lockdown_cell = Vector2i(3, 2)

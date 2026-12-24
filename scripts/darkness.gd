@@ -184,13 +184,11 @@ func _grade_curve(look: AtmosphereLook) -> ImageTexture:
 	if _grade_texture and key == _grade_key:
 		return _grade_texture
 	_grade_key = key
+	var data: PackedByteArray = look.grade_curve(GRADE_STEPS).to_byte_array()
 	if _grade_image == null:
-		_grade_image = Image.create(GRADE_STEPS, 1, false, Image.FORMAT_RGBAF)
-	for i: int in GRADE_STEPS:
-		# A texel is read at its middle; the first one is black, so black stays
-		# black (many steps, or the faintest rock would sink into it).
-		var x: float = (float(i) + 0.5) / float(GRADE_STEPS) if i > 0 else 0.0
-		_grade_image.set_pixel(i, 0, look.grade(x).srgb_to_linear())
+		_grade_image = Image.create_from_data(GRADE_STEPS, 1, false, Image.FORMAT_RGBAF, data)
+	else:
+		_grade_image.set_data(GRADE_STEPS, 1, false, Image.FORMAT_RGBAF, data)
 	if _grade_texture == null:
 		_grade_texture = ImageTexture.create_from_image(_grade_image)
 	else:

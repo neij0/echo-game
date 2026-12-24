@@ -44,9 +44,13 @@ extends Resource
 ## Share of that glow left behind the front, fading with the lit ground
 ## (0 = only a crest travelling with it, towards 1 = a veil that lingers).
 @export_range(0.0, 1.0) var mist_linger: float = 0.5
-## Moss on the rock and glints in the sand answering the pulse (0 = none).
+## Moss on the rock and sparse living grains in the sand answering the pulse
+## (0 = none). Keep the hue well away from whatever means "safe" in the world.
 @export var life_color: Color = Color(0.2, 0.75, 0.65)
-@export_range(0.0, 4.0) var life_glow: float = 0.0
+@export_range(0.0, 12.0) var life_glow: float = 0.0
+## Share of the ground's polished grains, which glint in every light and
+## twinkle as the camera moves (1 = all, as without a look).
+@export_range(0.0, 1.0) var grain_share: float = 1.0
 
 @export_group("Glow")
 @export var glow_intensity: float = 0.9
@@ -117,3 +121,25 @@ func grade(x: float) -> Color:
 	var strongest: float = maxf(maxf(shadow_tint.r, shadow_tint.g), maxf(shadow_tint.b, 0.001))
 	var tint: Color = (shadow_tint / strongest).lerp(Color.WHITE, smoothstep(0.0, shadow_range, x))
 	return Color(y * tint.r, y * tint.g, y * tint.b)
+
+
+## The grade as a row of `steps` linear colours: grade(x) at each texel's middle,
+## the first one black, so black stays black (many steps, or the faintest rock
+## would sink into it). Written out in one loop: a change of look makes a new
+## one every frame.
+func grade_curve(steps: int) -> PackedColorArray:
+	var curve := PackedColorArray()
+	curve.resize(steps)
+	var below: float = contrast_pivot
+	var above: float = 1.0 - contrast_pivot
+	var strongest: float = maxf(maxf(shadow_tint.r, shadow_tint.g), maxf(shadow_tint.b, 0.001))
+	var tint: Color = shadow_tint / strongest
+	var white := Color.WHITE
+	curve[0] = Color.BLACK
+	for i: int in range(1, steps):
+		var x: float = (i + 0.5) / steps
+		var y: float = below * pow(x / below, contrast) if x < below else 1.0 - above * pow((1.0 - x) / above, contrast)
+		var color: Color = tint.lerp(white, smoothstep(0.0, shadow_range, x)) * y if x < shadow_range else Color(y, y, y)
+		color.a = 1.0
+		curve[i] = color.srgb_to_linear()
+	return curve

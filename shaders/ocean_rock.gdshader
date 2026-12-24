@@ -72,6 +72,9 @@ uniform vec3 barnacle_color : source_color = vec3(0.42, 0.44, 0.4);
 uniform float barnacle_size = 0.13;
 uniform float barnacle_amount : hint_range(0.0, 1.0) = 0.55;
 uniform float barnacle_height = 0.8;
+// How strongly the moss answers a pulse beside the sand's living grains
+// (AtmosphereLook.life_glow): whole patches light up, so less than a grain.
+uniform float moss_life_share : hint_range(0.0, 1.0) = 0.65;
 
 void fragment() {
 	vec3 world_pos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -168,7 +171,7 @@ void fragment() {
 	float clear;
 	float lit = sonar_light(world_pos, world_normal, turned, clear);
 	vec3 pulse = albedo * sonar_hue(turned) * wave_energy * pulse_share * lit;
-	pulse += life_color * (life_glow * moss * pulse_share * lit * clear);
+	pulse += life_color * (life_glow * moss * moss_life_share * pulse_share * sonar_life(lit, clear));
 	float from_above = mix(ambient_side_share, 1.0, clamp(world_normal.y, 0.0, 1.0));
 	EMISSION = pulse + cut_rim_color * cut.y * cut_rim_energy + world_ambient(world_pos, albedo) * from_above;
 }

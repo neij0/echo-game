@@ -193,26 +193,46 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   and no oxygen drain): K = classic / natural look, H = silt haze, plus the level-test
   keys. `-- look <folder> [level] [pictures]`: old / new pictures (dark, pulse front,
   afterglow, close, lit) + FPS of both looks.
-- **Atmosphere looks** (Ocean look-dev 2026-12-23, **waiting for the user's pick, none is
-  active**; report, sheets and numbers in `docs/lookdev_world/README.md`). An
-  `AtmosphereLook` (`worlds/ocean/atmosphere/`: `deep_calm`, `cinematic_abyss`,
-  `bioluminescent`) changes only colour and mood through the systems that exist:
-  `Atmosphere` (a node in `game.tscn`) sends it to the "atmosphere_listeners" group
-  (`apply_atmosphere(look)`: `Darkness`, `Sonar`, `LevelBuilder`); **null = every system uses
-  its own values, the look the game had before**. Rules: tints are hue only
-  (`match_luminance`), the grade (`Environment.adjustment_color_correction`, 1024 float steps
-  stored linear) never lifts the dark, the pulse's extras (`mist_glow` in the silt haze,
-  `life_glow` on moss + sand) are multiplied by the pulse's light and its rock shadows, no
-  extra pass, no auto-exposure; the base fog density is not exposed (it sets the brightness of
-  the whole picture). `vignette` / `grain` are 0 (`atmosphere_screen.gdshader`, built only
-  while used). **Zones**: `AtmosphereZone` (a rectangle in rooms + a look) in
-  `Atmosphere.zones`; the shared camera's focus picks it, `transition_time` 2.2 s,
-  `hysteresis` 1.5; a new level snaps. Tools: `tools/lookdev_room.tscn` keys V (next look),
-  Z (two zones), X (vignette + grain), `-- atmosphere [rounds]` = the benchmark of every look
-  (alone, with a window); `tools/lookdev_world.tscn` (window, `--fixed-fps 60`,
-  `-- <folder> [quick] [pulse players creatures passages combat boss zones]`: matched pictures
-  of one paused frame per look + `visibility_log.txt`; `-- <folder> preview <0-3>` with
-  `--fixed-fps 30 --write-movie`); `tools/test_atmosphere.tscn` (headless):
+- **Atmosphere** (chosen 2026-12-24, **active in the Ocean**: A Deep Calm in open / calm rooms,
+  B Cinematic Abyss in tunnels / dangerous rooms / boss arenas, C Bioluminescent in one or two
+  special rooms a stage; pictures + numbers in `docs/lookdev_world/applied/README.md`, the
+  comparison it was chosen from in `docs/lookdev_world/README.md`). Four levels:
+  - **Game-wide**: `Atmosphere` (a node in `game.tscn` and the level test; knows no world) hands
+    one `AtmosphereLook` to the "atmosphere_listeners" group (`apply_atmosphere(look)`:
+    `Darkness`, `Sonar`, `LevelBuilder`). **null = the baseline: every system uses its own
+    values.** A look changes only colour and mood: tints are hue only (`match_luminance`), the
+    grade (`grade_curve`, 1024 float steps stored linear) never lifts the dark, the pulse's extras
+    (`mist_glow` in the silt haze, `life_glow` on moss + sand, `grain_share` for the sand's glint)
+    are multiplied by the pulse's light and its rock shadows; no extra pass, no auto-exposure;
+    the base fog density is not exposed. `vignette` / `grain` are 0.
+  - **World**: `WorldConfig.atmosphere` (`WorldAtmosphere`; Ocean:
+    `worlds/ocean/atmosphere/ocean_atmosphere.tres`): `looks` per mood (free names), `room_moods`
+    per room scene, `base_mood`, `secret_moods`. `enabled` off = the whole world in its baseline
+    (the fallback). **A world without one keeps its own baseline and inherits nothing.**
+  - **Level**: `LevelDefinition.atmosphere` (`LevelAtmosphere`,
+    `worlds/<world>/atmosphere/level_<stage>_<level>.tres`): `base_mood`, `cell_moods`,
+    `secret_cells`, its own `looks`. Order: cell > level > kind of room > world. The mood
+    `baseline` shows the baseline.
+  - **Local**: `LevelAtmosphere.zones` (`AtmosphereZone`: a rectangle in rooms + a look; wins over
+    the rooms).
+  The shared camera's focus picks the zone (never one player alone; while the camera still slides
+  in after a level start the players' middle does): `transition_time` 2.2 s, `hysteresis` 1.5
+  units; a zone is kept until another is entered; a blend starts from what is on screen; a new
+  level / restart snaps and forgets the found secrets. **Secret zones** do not exist for the
+  atmosphere until a player is `discovery_depth` (4) inside, so the look never gives a room away
+  (Ocean: every "special" room; the game has no real secret rooms yet).
+  **C's sand grains** (`ocean_floor.gdshader` "life" group) are world-fixed, sparse, soft and
+  never smaller than `life_min_pixels`, so they do not twinkle while the camera moves; C stays
+  blue-teal: green means a safe coral.
+  Tools: `atmosphere.show_only(look)` shows one look everywhere; `tools/lookdev_room.tscn` keys
+  Z (by room / one look), V (next look), X (vignette + grain), `-- atmosphere [rounds]` = the
+  benchmark (baseline, by room, always changing; alone, with a window);
+  `tools/atmosphere_applied.tscn` (window, `--fixed-fps 60`, `-- <folder> [c_fix rooms darkness
+  readable transitions]`: pictures + `visibility_log.txt`; `py tools/atmosphere_twinkle.py
+  <folder>/raw` = the sparkle over consecutive frames); `tools/lookdev_world.tscn` (window,
+  `--fixed-fps 60`, `-- <folder> [quick] [pulse players creatures passages combat boss]`: every
+  look of one paused frame; `-- <folder> preview <0-3>` with `--fixed-fps 30 --write-movie`);
+  `tools/test_atmosphere.tscn` (headless):
   `godot --headless --path . --fixed-fps 60 res://tools/test_atmosphere.tscn`.
 - **Combat feel — Guardian melee** (first pass, review pending; `docs/vfx_style_guide.md`:
   one tuning Resource per effect, its values in a `.tres` under `vfx/`).
@@ -1314,6 +1334,11 @@ The world is tilted to match the characters, still 2D:
   little below the body; a creature's follows `get_body_visibility()`.
 
 ## Rules
+- Echo is a five-world game; Ocean is only the first world. Distinguish game-wide systems,
+  world-specific art direction, level-specific settings and local zones. Keep shared systems
+  reusable across all five worlds. Never hardcode Ocean-specific visual assumptions into shared
+  character materials, lighting or gameplay systems. Preserve each world's ability to have its
+  own distinct visual identity and mechanics.
 - **No windows while the user works: every Godot run that makes no pictures runs with
   `--headless`** (`check_scripts`, every `test_*` scene or script, `check_levels`, the
   simulations such as `sim_boss_fight`, exports, `--import`). Runs that make pictures
@@ -1509,7 +1534,10 @@ them through the `world_listeners` group (`apply_world(world)`), never hard-code
    `Creature`), then add it to the levels' `creatures` lists.
 5. Add the `.tres` to the `worlds` list of `scenes/game_state.tscn` (the `Game` autoload),
    and write `story/<world>_end_en.txt` and `story/<world>_end_ar.txt`.
-6. Run `tools/check_levels.gd` with the new world path to confirm every level is valid.
+6. Optional: its atmosphere (`WorldConfig.atmosphere`, a `WorldAtmosphere` with its own
+   `AtmosphereLook`s in `worlds/<world>/atmosphere/`; per level a `LevelAtmosphere`). Without one
+   the world shows its own baseline. Never reuse another world's looks.
+7. Run `tools/check_levels.gd` with the new world path to confirm every level is valid.
 A pressure that works differently from a draining meter (e.g. heat that rises near fire)
 gets its own logic next to `PlayerPressure`, but its numbers still go in the `WorldConfig`.
 

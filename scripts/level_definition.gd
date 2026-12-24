@@ -29,6 +29,11 @@ extends Resource
 ## so every level has an identity and the players can find their way.
 @export var landmarks: Array[LandmarkPlacement] = []
 
+## What this level changes in its world's atmosphere (rooms with another mood,
+## secret rooms, its own version of a look, local zones). null = the world's
+## rules as they are (WorldConfig.atmosphere).
+@export var atmosphere: LevelAtmosphere
+
 @export_group("Shards")
 ## Echo Shards to collect before the exit opens, each in a different room
 ## (never the start or exit room), spread over the branches.
