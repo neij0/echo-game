@@ -33,6 +33,10 @@ const SKIN_SHADER: Shader = preload("res://shaders/character_skin.gdshader")
 ## Sizes of the arrays in shaders/soft_skin.gdshaderinc.
 const SKIN_BONE_VECTORS: int = 48
 const SKIN_QUIET_PLACES: int = 4
+const SKIN_FLOWS: int = 4
+const SKIN_STRAND_PLACES: int = 6
+## Texels in a row of the table of rest places.
+const SKIN_REST_WIDTH: int = 256
 ## Parts laid over the skin (face_meshes): never write depth, no rim.
 const FACE_SHADER: Shader = preload("res://shaders/character_face.gdshader")
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
@@ -105,6 +109,19 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 @export_range(0.0, 1.0) var skin_quiet_share: float = 0.4
 ## The bone that carries them.
 @export var skin_head_bone: String = "Head"
+## Fine strands (a style's strand_*): their map (tools/make_fuzz_strands.py) and
+## the size of one tile of it, across and along the strands.
+@export var skin_strand_map: Texture2D
+@export var skin_strand_tile: Vector2 = Vector2(0.034, 0.068)
+## Which way the fur runs (at most 4 flows): along the axis, or away from the
+## pole it points at (w = 1), round an origin (xyz), in the model at rest.
+@export var skin_flow_origins: Array[Vector4] = []
+@export var skin_flow_axes: Array[Vector3] = []
+## Bone name -> index of its flow. A bone not listed takes its parent's; the
+## roots start at 0. Blended by the bone weights.
+@export var skin_flow_bones: Dictionary[String, int] = {}
+## Where a style's strand_gain counts (at most 6): centre at rest, radius.
+@export var skin_strand_places: Array[Vector4] = []
 
 @export_group("Hurt")
 ## The flash of the body when this player is hit (null = none).
@@ -736,8 +753,23 @@ func _prepare_skin(instance: Node) -> void:
 				_skin_head_bind = part.skin.get_bind_pose(bind)
 		var places := PackedVector4Array(skin_quiet_places)
 		places.resize(SKIN_QUIET_PLACES)
+		var origins := PackedVector4Array(skin_flow_origins)
+		origins.resize(SKIN_FLOWS)
+		var axes := PackedVector3Array()
+		for axis: Vector3 in skin_flow_axes:
+			axes.append(axis.normalized())
+		axes.resize(SKIN_FLOWS)
+		var strand_places := PackedVector4Array(skin_strand_places)
+		strand_places.resize(SKIN_STRAND_PLACES)
 		for surface: int in part.mesh.get_surface_count():
 			var material := part.get_surface_override_material(surface) as ShaderMaterial
+			if skin_strand_map:
+				material.set_shader_parameter("skin_rest", _rest_table(part, surface))
+				material.set_shader_parameter("skin_strand_map", skin_strand_map)
+				material.set_shader_parameter("skin_strand_tile", skin_strand_tile)
+				material.set_shader_parameter("skin_flow_origins", origins)
+				material.set_shader_parameter("skin_flow_axes", axes)
+				material.set_shader_parameter("skin_strand_places", strand_places)
 			material.set_shader_parameter("skin_bones", shares)
 			material.set_shader_parameter("skin_quiet", places)
 			material.set_shader_parameter("skin_quiet_share", skin_quiet_share)
@@ -750,6 +782,41 @@ func _prepare_skin(instance: Node) -> void:
 func _bind_bone(skin: Skin, bind: int) -> int:
 	var bone_name: StringName = skin.get_bind_name(bind)
 	return _skeleton.find_bone(bone_name) if bone_name != &"" else skin.get_bind_bone(bind)
+
+
+## Two texels per vertex, by its number: its place at rest, and its share of
+## each flow. Read from the mesh as imported; the mesh itself never changes.
+func _rest_table(part: MeshInstance3D, surface: int) -> ImageTexture:
+	var arrays: Array = part.mesh.surface_get_arrays(surface)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per_vertex: int = bones.size() / vertices.size()
+	var flows := PackedInt32Array()
+	for bind: int in part.skin.get_bind_count():
+		flows.append(_bone_flow(_bind_bone(part.skin, bind)))
+	var rows: int = ceili(vertices.size() * 2.0 / SKIN_REST_WIDTH)
+	var data := PackedFloat32Array()
+	data.resize(SKIN_REST_WIDTH * rows * 4)
+	for vertex: int in vertices.size():
+		var at: int = vertex * 8
+		data[at] = vertices[vertex].x
+		data[at + 1] = vertices[vertex].y
+		data[at + 2] = vertices[vertex].z
+		for i: int in range(vertex * per_vertex, (vertex + 1) * per_vertex):
+			data[at + 4 + flows[bones[i]]] += weights[i]
+	return ImageTexture.create_from_image(
+		Image.create_from_data(SKIN_REST_WIDTH, rows, false, Image.FORMAT_RGBAF, data.to_byte_array()))
+
+
+## The flow of a bone: its own, else that of the nearest parent with one.
+func _bone_flow(bone: int) -> int:
+	while bone >= 0:
+		var bone_name: String = _skeleton.get_bone_name(bone)
+		if skin_flow_bones.has(bone_name):
+			return clampi(skin_flow_bones[bone_name], 0, SKIN_FLOWS - 1)
+		bone = _skeleton.get_bone_parent(bone)
+	return 0
 
 
 ## The softness of a bone: its own, else that of the nearest parent with one.

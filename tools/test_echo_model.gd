@@ -374,21 +374,26 @@ func _check_skin() -> void:
 	print(" soft skin")
 	if _model == null:
 		return
-	_check(_model.skin_style == null, "the current look is the default (no skin style)")
+	var chosen: CharacterSkinStyle = _model.skin_style
+	_check(chosen != null and chosen.resource_path == "res://vfx/echo_skin_balanced.tres", "the game wears the chosen skin, Balanced")
+	_check(chosen != null and chosen.strand_light == 0.0 and chosen.outline == 0.0, "Balanced is untouched: no strands, no outline")
 	var skin: Array[ShaderMaterial] = _model.get_skin_materials()
 	_check(skin.size() == 1 and skin[0].resource_name == "Body", "one skin surface: the bare body")
 	if skin.size() != 1:
 		return
 	var others: Array = _other_values(skin)
 	var before: Array[Array] = _params()
-	for name_of: String in ["subtle", "balanced", "rich"]:
+	_check_rest_table(skin[0])
+	for name_of: String in ["subtle", "balanced", "rich", "balanced_rim", "balanced_fuzz", "balanced_fuzz_plus"]:
 		var style := load("res://vfx/echo_skin_%s.tres" % name_of) as CharacterSkinStyle
 		_check(style != null, "%s: loads" % name_of)
 		if style == null:
 			continue
 		_model.set_skin_style(style)
 		await _frames(3)
-		_check(skin[0].shader == CharacterModel.SKIN_SHADER and is_equal_approx(float(skin[0].get_shader_parameter("skin_fuzz")), style.fuzz),
+		_check(skin[0].shader == CharacterModel.SKIN_SHADER and is_equal_approx(float(skin[0].get_shader_parameter("skin_fuzz")), style.fuzz)
+			and is_equal_approx(float(skin[0].get_shader_parameter("skin_strand_light")), style.strand_light)
+			and is_equal_approx(float(skin[0].get_shader_parameter("skin_outline")), style.outline),
 			"%s: worn by the skin" % name_of)
 		_check(_other_values(skin) == others, "%s: eyes, mouth, brows, crystal, petals and tips are untouched" % name_of)
 		_check(_same(_params(), before), "%s: rim, edge light and glow are as they were" % name_of)
@@ -433,8 +438,28 @@ func _check_skin() -> void:
 	_check(off.size() >= 75 and off.max() < 0.0001,
 		"and stay there while she swims (%d readings, at most %.3f mm off)" % [off.size(), off.max() * 1000.0 if not off.is_empty() else -1.0])
 	_model.set_skin_style(null)
-	_check(skin[0].shader == CharacterModel.BODY_SHADER, "switched back: the plain body shader")
+	_check(skin[0].shader == CharacterModel.BODY_SHADER, "the fallback: the plain body shader, as before the soft skin")
+	_model.set_skin_style(chosen)
+	_check(skin[0].shader == CharacterModel.SKIN_SHADER, "and back to the chosen skin")
 	await get_tree().create_timer(1.0).timeout
+
+
+## The table the strands are fixed to the skin with: every vertex of the mesh
+## at its place at rest, its shares of the flows adding up to one.
+func _check_rest_table(skin: ShaderMaterial) -> void:
+	var part: MeshInstance3D = _model.find_child("Cube", true, false)
+	var vertices: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var table: Image = (skin.get_shader_parameter("skin_rest") as Texture2D).get_image()
+	var wide: int = table.get_width()
+	var off: float = 0.0
+	var share_off: float = 0.0
+	for vertex: int in vertices.size():
+		var place: Color = table.get_pixel(vertex * 2 % wide, vertex * 2 / wide)
+		var flow: Color = table.get_pixel((vertex * 2 + 1) % wide, (vertex * 2 + 1) / wide)
+		off = maxf(off, Vector3(place.r, place.g, place.b).distance_to(vertices[vertex]))
+		share_off = maxf(share_off, absf(flow.r + flow.g + flow.b + flow.a - 1.0))
+	_check(off < 0.000001, "the strands' table holds every vertex at rest (%d)" % vertices.size())
+	_check(share_off < 0.01, "and its shares of the fur's directions add up to one (at most %.4f off)" % share_off)
 
 
 ## The middle of a face mesh at rest (side: -1 / 1 = only that half of it).

@@ -74,13 +74,15 @@ func _ready() -> void:
 		add_child(bench)
 
 
-## The Echo's skin: the current look, then her soft skin options.
+## The Echo's skin: the look before the soft skin, then its options (the game
+## wears BALANCED).
 const SKIN_FILES: Array[String] = ["", "res://vfx/echo_skin_subtle.tres", "res://vfx/echo_skin_balanced.tres",
-	"res://vfx/echo_skin_rich.tres"]
-var skin_index: int = 0
+	"res://vfx/echo_skin_rich.tres", "res://vfx/echo_skin_balanced_rim.tres", "res://vfx/echo_skin_balanced_fuzz.tres",
+	"res://vfx/echo_skin_balanced_fuzz_plus.tres"]
+var skin_index: int = 2
 
 
-## Shows one of SKIN_FILES on the Echo (0 = the current look).
+## Shows one of SKIN_FILES on the Echo (0 = the plain body).
 func set_skin(index: int) -> void:
 	skin_index = index
 	var style: CharacterSkinStyle = load(SKIN_FILES[index]) as CharacterSkinStyle if SKIN_FILES[index] != "" else null
@@ -89,7 +91,7 @@ func set_skin(index: int) -> void:
 
 
 func _skin_name() -> String:
-	return ["current", "SUBTLE", "BALANCED", "RICH"][skin_index]
+	return ["plain", "SUBTLE", "BALANCED", "RICH", "BALANCED + RIM FIX", "BALANCED + FINE FUZZ", "BALANCED + FUZZ, STRONGER PLACES"][skin_index]
 
 
 func _unhandled_input(event: InputEvent) -> void:

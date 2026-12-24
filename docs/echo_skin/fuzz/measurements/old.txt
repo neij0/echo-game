@@ -1,0 +1,6 @@
+old shader, dark: bodies cover about 13648 pixels
+old shader, dark, now / old: 19 materials, 0 different pixels of 2073600, largest difference 0.000000 (linear)
+old shader, dark, now / now again: 19 materials, 0 different pixels of 2073600, largest difference 0.000000 (linear)
+old shader, pulse: bodies cover about 16224 pixels
+old shader, pulse, now / old: 19 materials, 0 different pixels of 2073600, largest difference 0.000000 (linear)
+old shader, pulse, now / now again: 19 materials, 0 different pixels of 2073600, largest difference 0.000000 (linear)

@@ -1,0 +1,8 @@
+far 0.0190 units a pixel: values that differ from Balanced: + rim fix 0, by at most 0 of 255; + fine fuzz 0, by at most 0 of 255; + fuzz, stronger 0, by at most 0 of 255
+far 0.0130 units a pixel (the game camera): values that differ from Balanced: + rim fix 0, by at most 0 of 255; + fine fuzz 0, by at most 0 of 255; + fuzz, stronger 0, by at most 0 of 255
+far 0.0050 units a pixel: values that differ from Balanced: + rim fix 0, by at most 0 of 255; + fine fuzz 0, by at most 0 of 255; + fuzz, stronger 0, by at most 0 of 255
+far 0.0040 units a pixel: values that differ from Balanced: + rim fix 3137, by at most 2 of 255; + fine fuzz 3157, by at most 2 of 255; + fuzz, stronger 3162, by at most 2 of 255
+far 0.0030 units a pixel: values that differ from Balanced: + rim fix 14260, by at most 6 of 255; + fine fuzz 14619, by at most 6 of 255; + fuzz, stronger 14700, by at most 6 of 255
+far 0.0020 units a pixel: values that differ from Balanced: + rim fix 36248, by at most 12 of 255; + fine fuzz 39467, by at most 12 of 255; + fuzz, stronger 40161, by at most 12 of 255
+far 0.0010 units a pixel: values that differ from Balanced: + rim fix 79855, by at most 14 of 255; + fine fuzz 108608, by at most 14 of 255; + fuzz, stronger 112256, by at most 15 of 255
+far 0.0005 units a pixel: values that differ from Balanced: + rim fix 198800, by at most 18 of 255; + fine fuzz 352325, by at most 19 of 255; + fuzz, stronger 366424, by at most 20 of 255

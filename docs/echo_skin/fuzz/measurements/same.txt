@@ -1,0 +1,9 @@
+same soft, face 3/4, now / old: 1 of 1555200 values differ, by at most 1 of 255
+same soft, shoulders, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same soft, whole, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same grazing, face 3/4, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same grazing, shoulders, now / old: 1 of 1555200 values differ, by at most 1 of 255
+same grazing, whole, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same from behind, face 3/4, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same from behind, shoulders, now / old: 0 of 1555200 values differ, by at most 0 of 255
+same from behind, whole, now / old: 0 of 1555200 values differ, by at most 0 of 255

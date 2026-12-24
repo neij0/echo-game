@@ -1,0 +1,6 @@
+motion idle: pixels that jump against the frames before and after, per 1000: Balanced 0.29 (worst 0.49), + rim fix 0.29 (worst 0.50), + fine fuzz 0.29 (worst 0.49), + fuzz, stronger 0.29 (worst 0.50)
+motion orbit: pixels that jump against the frames before and after, per 1000: Balanced 7.88 (worst 13.29), + rim fix 7.96 (worst 13.29), + fine fuzz 7.97 (worst 13.29), + fuzz, stronger 7.97 (worst 13.30)
+motion swim: pixels that jump against the frames before and after, per 1000: Balanced 1.70 (worst 2.53), + rim fix 1.72 (worst 2.52), + fine fuzz 1.72 (worst 2.52), + fuzz, stronger 1.72 (worst 2.52)
+motion turn: pixels that jump against the frames before and after, per 1000: Balanced 11.47 (worst 26.37), + rim fix 11.64 (worst 26.77), + fine fuzz 11.64 (worst 26.75), + fuzz, stronger 11.64 (worst 26.76)
+motion swim_shoulder: pixels that jump against the frames before and after, per 1000: Balanced 0.95 (worst 1.97), + rim fix 0.75 (worst 1.42), + fine fuzz 0.75 (worst 1.42), + fuzz, stronger 0.75 (worst 1.44)
+motion turn_neck: pixels that jump against the frames before and after, per 1000: Balanced 28.11 (worst 112.60), + rim fix 29.41 (worst 116.59), + fine fuzz 29.53 (worst 117.04), + fuzz, stronger 29.80 (worst 117.11)

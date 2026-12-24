@@ -685,9 +685,12 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   session): about +0.1 ms a frame (median of 8 pairs), draw calls 203 -> 232, fewer
   primitives (the capsule was drawn into her light's shadow passes; layer 11 is not).
   Pictures, sequences, the motion log and the report: `docs/echo_in_game/` (README there).
-  **Soft skin** (three options, **the user's pick is pending; the current look is the
-  default**; boards + numbers in `docs/echo_skin/README.md`): `CharacterModel.skin_style` (a
-  `CharacterSkinStyle`; null = the plain body shader) = `vfx/echo_skin_subtle|balanced|rich.tres`,
+  **Soft skin** (**Balanced is chosen and active**, null = the look before, kept as the
+  fallback; boards + numbers in `docs/echo_skin/README.md`; **the last round is waiting for the
+  user's pick, then the skin is locked**: Balanced / + rim fix / + fine fuzz / + fuzz stronger on
+  cheeks, jaw and shoulders, `docs/echo_skin/fuzz/README.md`): `CharacterModel.skin_style` (a
+  `CharacterSkinStyle`; null = the plain body shader) =
+  `vfx/echo_skin_subtle|balanced|rich|balanced_rim|balanced_fuzz|balanced_fuzz_plus.tres`,
   `set_skin_style()` at run time (also while paused). `character.gdshader` and
   `character_skin.gdshader` include the same `character_surface.gdshaderinc`; only the second
   defines `SOFT_SKIN` (`soft_skin.gdshaderinc`: a pearl tint by view angle, a soft terminator, a
@@ -697,10 +700,18 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `skin_bone_shares` = its share per bone, `skin_quiet_places` = less of it round eyes, nose and
   lips, **in the mesh's rest space** (the skin's bind pose, x mirrored about 0.0055; the
   skeleton's rest is 5.5 mm off it). It grows as the camera nears (world units per pixel:
-  `near_pixel`, `far_pixel`, `far_share`) and `rim_yield` lowers the cyan rim there: no third
-  rim. No grain on purpose: the skin's UVs are mostly collapsed, so it would crawl. No world's
+  `near_pixel`, `far_pixel`, `far_share`) and `rim_yield` lowers the cyan rim there; `outline`
+  (the rim fix) gives a little of it back as pearl light. **Strands** (`strand_*`, close-ups only,
+  exactly 0 from `far_pixel` on): the skin's UVs are mostly collapsed and Godot hands the shader
+  bent positions, so each vertex reads its place at rest from a table by `VERTEX_ID`
+  (`CharacterModel._rest_table`, built from the mesh at load); the stroke map
+  (`assets/textures/skin/fuzz_strands.png`, `tools/make_fuzz_strands.py`) is laid round the
+  `skin_flow_*` axes (0 body and neck down, 1 head away from the face, 2 / 3 arms), with closed
+  slopes and mipmaps that average to nothing. It bends the light, never the albedo. No world's
   colours in the shader. Tool: `tools/echo_skin.tscn` (window, `--fixed-fps 60`, `-- <folder>
-  [studio lights motion zones dark close sequence world]`; `bench` / `video` / `old` alone);
+  [studio lights motion zones dark close sequence world]`; `bench` / `video` / `old` alone; first word `fuzz` = the last round,
+  with `dim`, `attach` (the strands against the bent skin, in mm), `steady` (shimmer of single
+  skin points), `far`, `same <old skin shader>`);
   key G in `tools/lookdev_room.tscn` cycles the skins; `test_echo_model` checks them.
   **Future polish (separate tasks, not started)**: a cinematic mouth cavity; advanced facial
   shape keys, brows and eyelids; knees, feet, toes and fingertips; back anatomy; the

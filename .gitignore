@@ -31,3 +31,4 @@ __pycache__/
 
 # Skin comparison video: large, made again with tools/echo_skin.tscn
 /docs/echo_skin/video/
+/docs/echo_skin/fuzz/video/

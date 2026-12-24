@@ -1,0 +1,5 @@
+sequence pulse: picture round her burnt white, worst frame: Balanced 0.3 %, + rim fix 0.2 %, + fine fuzz 0.3 %, + fuzz, stronger 0.3 %
+sequence hurt: picture round her burnt white, worst frame: Balanced 0.0 %, + rim fix 0.0 %, + fine fuzz 0.0 %, + fuzz, stronger 0.0 %
+sequence hurt_in_a_pulse: picture round her burnt white, worst frame: Balanced 0.2 %, + rim fix 0.2 %, + fine fuzz 0.0 %, + fuzz, stronger 0.0 %
+sequence swim_and_reverse: picture round her burnt white, worst frame: Balanced 0.0 %, + rim fix 0.0 %, + fine fuzz 0.0 %, + fuzz, stronger 0.0 %
+sequence downed: picture round her burnt white, worst frame: Balanced 4.3 %, + rim fix 4.3 %, + fine fuzz 4.3 %, + fuzz, stronger 4.3 %

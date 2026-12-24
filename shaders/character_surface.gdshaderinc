@@ -35,6 +35,12 @@ void vertex() {
 	skin_closeness = skin_get_closeness((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z, PROJECTION_MATRIX, VIEWPORT_SIZE.y);
 	skin_region = skin_get_region(BONE_INDICES, BONE_WEIGHTS);
 	skin_head_point = (skin_head_to_rest * vec4(VERTEX, 1.0)).xyz;
+	skin_rest_point = vec3(0.0);
+	skin_flow = vec4(0.0);
+	if (skin_strand_light > 0.0) {
+		skin_rest_point = skin_get_rest(VERTEX_ID);
+		skin_flow = skin_get_flow(VERTEX_ID);
+	}
 #endif
 }
 
@@ -49,7 +55,14 @@ void fragment() {
 	ALBEDO *= skin_pearl(turned);
 	// Close up the light-responsive sheen takes over from the drawn rim, so the
 	// two never pile up; at the game's distance the rim is untouched.
-	EMISSION *= 1.0 - skin_rim_yield * skin_closeness;
+	// What it gives up may come back as pearl light on the outline alone.
+	EMISSION = EMISSION * (1.0 - skin_rim_yield * skin_closeness)
+		+ skin_outline_tint * (skin_outline * skin_closeness * skin_region * pow(turned, skin_outline_power));
+	skin_strands = vec4(0.0);
+	if (skin_strand_light > 0.0 && skin_closeness > 0.0) {
+		skin_strands = skin_get_strands(skin_rest_point, skin_flow, dFdx(skin_rest_point), dFdy(skin_rest_point), dFdx(VERTEX), dFdy(VERTEX))
+			* (skin_amount * skin_closeness * skin_get_strand_gain(skin_rest_point));
+	}
 #endif
 	if (flash_amount > 0.0) {
 		ALBEDO *= 1.0 - flash_amount;
@@ -62,6 +75,6 @@ void fragment() {
 void light() {
 	// Everything goes through DIFFUSE_LIGHT (times ALBEDO): the hurt flash,
 	// which fades ALBEDO out, takes the sheen away with it.
-	DIFFUSE_LIGHT += skin_light(NORMAL, VIEW, LIGHT, ROUGHNESS) * ATTENUATION * LIGHT_COLOR;
+	DIFFUSE_LIGHT += skin_light(NORMAL, VIEW, LIGHT, ROUGHNESS, skin_strands) * ATTENUATION * LIGHT_COLOR;
 }
 #endif

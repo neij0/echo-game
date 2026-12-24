@@ -1,8 +1,8 @@
 # The Echo's soft skin: three options
 
 Pearl-white skin with a very short, silky "peach fuzz" that shows only in how the surface
-catches light. **The game still shows the current look**; one of the options is waiting to be
-picked.
+catches light. **Balanced was picked and is active in the game**; the round after it (a rim fix
+and a fine fuzz on top of Balanced) is in `fuzz/README.md`. "Current" below is the look before.
 
 | Option | What it does | Style |
 |---|---|---|
@@ -15,7 +15,7 @@ picked.
 
 - Live: run `tools/lookdev_room.tscn` (F6) and press **G**.
 - For good: set `skin_style` on `CharacterModel` in `scenes/characters/echo_final.tscn`
-  (empty = the current look).
+  (empty = the look before the soft skin).
 - Side by side in motion: `docs/echo_skin/video/four_skins.avi` (22 s; local only, not in git).
 
 ## Boards (`sheets/`)
@@ -60,7 +60,7 @@ pose and background.
   included (51-61 % clipped, +3 to +6 points with the options): her `FaceLight` is set for the
   far camera. Cutscenes need their own light.
 - Only the bare body changes. Crown, cheek tufts, ears, petals and antenna stalks keep their look.
-- No fuzz grain is drawn: the skin's UVs are mostly collapsed, so a grain would crawl.
+- No fuzz detail is drawn in these options (see `fuzz/` for the ones that have it).
 - The corners in the head's outline, the shadow streaks on the forehead and the lighter patch
   round the mouth are in the current look too.
 

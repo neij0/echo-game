@@ -1,0 +1,9 @@
+bench: AMD Radeon RX 7800 XT, 1080p, vsync off, 6 rounds of 1 s per look, taking turns
+bench game camera Balanced: frame 1.548 ms (+0.000), GPU 0.686 ms (+0.000), draw calls 166
+bench game camera + rim fix: frame 1.546 ms (-0.003), GPU 0.681 ms (-0.005), draw calls 166
+bench game camera + fine fuzz: frame 1.552 ms (+0.004), GPU 0.682 ms (-0.004), draw calls 166
+bench game camera + fuzz, stronger: frame 1.554 ms (+0.006), GPU 0.683 ms (-0.003), draw calls 166
+bench close-up, head fills the picture Balanced: frame 1.491 ms (+0.000), GPU 0.770 ms (+0.000), draw calls 137
+bench close-up, head fills the picture + rim fix: frame 1.503 ms (+0.012), GPU 0.779 ms (+0.009), draw calls 136
+bench close-up, head fills the picture + fine fuzz: frame 1.508 ms (+0.016), GPU 0.820 ms (+0.050), draw calls 136
+bench close-up, head fills the picture + fuzz, stronger: frame 1.518 ms (+0.027), GPU 0.825 ms (+0.055), draw calls 136
