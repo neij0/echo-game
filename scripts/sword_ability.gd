@@ -5,7 +5,7 @@ extends Node3D
 ## Pressing again during a hit or within combo_window continues the combo,
 ## otherwise it resets. Only revealed creatures take damage (Creature.is_revealed).
 ## A finisher on an Exposed creature (just hit by the Echo's pulse front) kills
-## it instantly, with a hit-stop, a gold burst, its own sound and a big shake.
+## it instantly, with a hit-stop, a small gold burst, its own sound and a big shake.
 ## Every swing makes noise: raises Depth Awareness and alerts nearby creatures.
 ## Rest pose (not attacking): the Guardian faces right or left on the screen
 ## (it flips only when the horizontal input changes sign; moving straight up or
@@ -68,12 +68,9 @@ signal exposed_kill(creature_position: Vector3)
 @export var slash_style: SlashStyle
 
 @export_group("Exposed Kill")
-@export var burst_color: Color = Color(1.0, 0.8, 0.3)
-@export var burst_energy: float = 4.0
-@export var burst_radius: float = 1.9
-@export var burst_time: float = 0.45
-@export var burst_ray_count: int = 10
-@export var burst_width: float = 0.08
+## The look of the kill: a small ring and rising embers
+## (vfx/guardian_kill_burst.tres, drawn by the KillBurst child built below).
+@export var kill_burst_style: KillBurstStyle
 
 @export_group("Combo")
 ## Seconds after a hit ends during which pressing continues the combo.
@@ -158,9 +155,6 @@ var _pose_from: Vector3 = Vector3.RIGHT
 var _pose_t: float = 1.0
 var _pose_sign: float = 1.0
 var _was_attacking: bool = false
-# Gold bursts of Exposed kills: world position and age in seconds.
-var _burst_positions: PackedVector3Array = PackedVector3Array()
-var _burst_ages: PackedFloat32Array = PackedFloat32Array()
 var _blade: MeshInstance3D
 var _guard: MeshInstance3D
 var _blade_material: StandardMaterial3D
@@ -170,7 +164,7 @@ var _feel: CombatFeel
 ## once the blade of this hit has started moving (the arc's clock starts once).
 var _slash_active: bool = false
 var _slash_released: bool = false
-var _bursts: GlowLines
+var _kill_burst: KillBurst
 var _tick: GlowLines
 
 
@@ -195,7 +189,6 @@ func _process(delta: float) -> void:
 	if hit_index >= 0:
 		_update_hit(delta)
 	_update_rest_pose(delta)
-	_update_bursts(delta)
 	_update_look()
 
 
@@ -211,6 +204,10 @@ func get_combat_feel() -> CombatFeel:
 
 func get_slash_vfx() -> SlashVfx:
 	return _slash
+
+
+func get_kill_burst() -> KillBurst:
+	return _kill_burst
 
 
 ## Where the blade points right now (world space, unit): during a hit it
@@ -387,20 +384,11 @@ func _contact_point(target_position: Vector3, reach: float) -> Vector3:
 
 
 func _on_exposed_kill(creature_position: Vector3) -> void:
-	_burst_positions.append(creature_position)
-	_burst_ages.append(0.0)
+	_kill_burst.burst(creature_position)
 	var audio: AudioDirector = AudioDirector.find(get_tree())
 	if audio:
 		audio.play_after_silence(finisher_sound, creature_position, finisher_silence)
 	exposed_kill.emit(creature_position)
-
-
-func _update_bursts(delta: float) -> void:
-	for i: int in range(_burst_ages.size() - 1, -1, -1):
-		_burst_ages[i] += delta
-		if _burst_ages[i] >= burst_time:
-			_burst_ages.remove_at(i)
-			_burst_positions.remove_at(i)
 
 
 func _make_noise() -> void:
@@ -458,7 +446,6 @@ func _update_look() -> void:
 			_tick.add_polyline(PackedVector3Array([origin + aim * aim_tick_distance, origin + aim * (aim_tick_distance + aim_tick_length)]),
 				aim_tick_width, Color(aim_tick_color, aim_tick_alpha), hand_height)
 	_tick.commit()
-	_draw_bursts()
 
 
 ## The blade sweeps across the arc; the slash crescent trails it.
@@ -502,20 +489,6 @@ func _place_blade(origin: Vector3) -> void:
 	_guard.global_transform = Transform3D(blade_basis, hilt)
 
 
-func _draw_bursts() -> void:
-	_bursts.clear()
-	for i: int in _burst_ages.size():
-		var t: float = _burst_ages[i] / burst_time
-		var center: Vector3 = _burst_positions[i]
-		var color := Color(burst_color, 1.0 - t)
-		var radius: float = burst_radius * (0.3 + 0.7 * t)
-		_bursts.add_ring(center, radius, burst_width * (1.0 - t) + 0.02, color)
-		for r: int in burst_ray_count:
-			var out: Vector3 = _floor_direction(TAU * r / burst_ray_count)
-			_bursts.add_polyline(PackedVector3Array([center + out * radius * 0.3, center + out * radius * 1.15]), 0.04, color)
-	_bursts.commit()
-
-
 func _build_look() -> void:
 	_blade_material = StandardMaterial3D.new()
 	_blade_material.albedo_color = blade_color
@@ -553,7 +526,10 @@ func _build_look() -> void:
 	_guard.top_level = true
 	_guard.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	holder.add_child(_guard)
-	_bursts = _add_lines("KillBursts", burst_energy)
+	_kill_burst = KillBurst.new()
+	_kill_burst.name = "KillBurst"
+	_kill_burst.style = kill_burst_style
+	add_child(_kill_burst)
 	_tick = _add_lines("AimTick", aim_tick_energy)
 	_slash = SlashVfx.new()
 	_slash.name = "Slash"

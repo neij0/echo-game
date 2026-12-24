@@ -95,8 +95,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   behind rock are soft (`sonar_pulse`: 7 taps of the occlusion rays, a penumbra that
   widens with distance behind the rock) and never black (`shadow_light_near` /
   `_far`). No outlines on rock; creatures show their own echo (`CreatureBody`). The
-  impact, layered: a strong flash at the origin (`Sonar._flash`: a shadowed light + an
-  over-bright glow, `pulse_flash.gdshader`), a refraction ripple with the front
+  impact, layered: **`PulseImpact`** (one per pulse, `Sonar.impact_style` =
+  `vfx/echo_pulse_impact.tres`, `PulseImpactStyle`): the energy closes on the source's core
+  for `gather_time` (0.07 s; the Echo's chest crystal, `get_pulse_core()`), then leaves as a
+  thin translucent cyan shell riding the real front (`pulse_shell.gdshader`, gone at
+  `shell_reach`), with a small glint and a short shadowed light that leaves the source's own
+  model out (`get_pulse_light_mask()`). The shell is drawn **before** every character
+  (render priority -5), so nothing is ever hidden by it (the old white ball burnt half of
+  the picture round her for 10 frames; now 0 %); then a refraction ripple with the front
   (`pulse_ripple.gdshader`, a full-screen pass drawn only while a front expands,
   before the characters), the marine snow pushed outward (`sonar_push`), a deep
   thump (`SonarAudio.thump_stream`, `pulse_thump`) and a light camera shake
@@ -221,6 +227,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   level / restart snaps and forgets the found secrets. **Secret zones** do not exist for the
   atmosphere until a player is `discovery_depth` (4) inside, so the look never gives a room away
   (Ocean: every "special" room; the game has no real secret rooms yet).
+  **Readability** (tool `tools/readability.tscn`, window, `--fixed-fps 60`, `-- <folder> [pulse
+  combat hurt dark sense downed stress]`, or `bench` alone without `--fixed-fps`; results and
+  before / after in `docs/readability/README.md`): `AtmosphereLook.sensed_gain` gives a creature
+  felt by the close sense back what the look's grade takes off it. Nearly all there is to see
+  of it is the glow of its eyes, so `CreatureEyes` applies it, to sensed creatures only, never
+  to the lunge flare (A 1.005, B 1.04; small steps, they sit at the bloom's threshold: measure
+  again when a grade changes). The pulse's glow in the silt haze keeps `mist_margin` away from
+  rock shadows, so it never lights the water in front of a hidden creature.
   **C's sand grains** (`ocean_floor.gdshader` "life" group) are world-fixed, sparse, soft and
   never smaller than `life_min_pixels`, so they do not twinkle while the camera moves; C stays
   blue-teal: green means a safe coral.
@@ -267,6 +281,14 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   (licence file + a row in `assets/models/LICENSES.md`); greyscale, so every colour comes
   from the `.tres`.
   **No new sounds**: the sword's own impact sounds are kept (new ones wait for a recording).
+  **An Exposed kill** = `KillBurst` + `KillBurstStyle` (`vfx/guardian_kill_burst.tres`): a thin
+  gold ring on the floor (radius 0.95, 0.28 s, behind the characters) + rising embers, from 6
+  fixed slots (nothing piles up). It replaced a big over-bright ring with rays.
+  **Hurt flash** (`HurtFlash` + `HurtFlashStyle`, `vfx/hurt_flash_echo.tres` cyan-white /
+  `hurt_flash_guardian.tres` gold-white): the body of whoever was hit lights up flat for
+  ~0.17 s (`PlayerHealth.hit_taken`, so the downing hit too); no wave, no light. It writes
+  only its own two shader values (`flash_color`, `flash_amount`), ends on exactly 0, and a new
+  hit restarts it (never adds up). The red screen edge stays.
   The **Exposed ring** (`ExposedMark`) was toned down (energy 3.0 -> 1.8, width 0.06 ->
   0.042, opacity 0.4-0.7, shorter ticks): it is the timer the Guardian reads, so it must
   stay legible at game distance without dominating the screen.
@@ -641,14 +663,21 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   by half its drawn height x the tilt's sine, so it lies over her position) and the downed
   change **eases** (smootherstep over the same `change_speed`; the linear ramp started and
   stopped the 70-degree tilt at full speed). Also: the sword is looked up once, and the
-  glow / rim values are written to the materials only when they change. Nothing on the
-  body flashes on a hit (there never was a body flash: the hurt feedback is the screen-edge
-  `HurtVignette`, the knockback and the swim reacting to it). Measured in the real
+  glow / rim values are written to the materials only when they change. A hit
+  flashes her body (`HurtFlash`, see "Combat feel") besides the screen-edge `HurtVignette`.
+  **Edge light** (`CharacterModel` "Edge Light", in `character.gdshader`, off by default): a
+  low, wide fresnel in her rim colour that grows towards the extremities (`edge_center`,
+  `edge_near`, `edge_far`; `edge_energy` 0.85), so hands, legs and tails read in every zone;
+  drawn only, it lights nothing. Keep it subtle: a skin / fuzz material comes on top later.
+  Measured in the real
   `game.tscn` (`tools/echo_in_game.tscn`): no bone pops, no turn snap (at most 7.6 deg a
   frame), feet 16-25 cm above the floor while swimming, materials back to their rest values
   after pulse + hit, hit while swimming, down + revive + pulse; restarts and deaths pile up
-  nothing. Known, not fixed (locked art): downed, her feet go ~5.6 cm under the sand
-  (`downed_height` 0.02 with the Idle's pointed toes); the line above the thighs in
+  nothing. **Downed clearance** (`downed_clearance` 0.02): the tilted body is held so high
+  that its lowest bone stays just above the floor whatever the Idle does (every vertex, over a
+  whole Idle: 0.9 cm above; before, up to 8.3 cm under the sand); only the drawn model moves, the
+  collision and the revive ring stay, and `downed_height` is still the lowest height, so she
+  never lands low and is pushed up. Known, not fixed (locked art): the line above the thighs in
   `final_body_front.jpg` is the body cage's own hip / leg fold (geometry, not a shadow,
   material or the skirt: `docs/echo_in_game/06_diagnostics/`); the raised foot and the
   tails in `idle_side_f40.jpg` never touch (closest 21 mm, frame 7; the side camera lines
@@ -1428,7 +1457,7 @@ convenience: when in doubt, the asset does not ship.
 - `assets/fonts/` — UI font (Tajawal, with its OFL licence)
 - `assets/textures/particles/` — effect sprites (Kenney Particle Pack, CC0, with its
   `LICENSE.md`); `vfx/` — one tuning `.tres` per effect (`guardian_hit_feel`,
-  `guardian_slash`), see `docs/vfx_style_guide.md`
+  `guardian_slash`, `guardian_kill_burst`, `echo_pulse_impact`, `hurt_flash_*`), see `docs/vfx_style_guide.md`
 - `assets/concepts/` — concept art references (not imported by Godot: has a `.gdignore`)
 - `tools/` — helper scripts outside the game:
   - `generate_sounds.py` (Python)

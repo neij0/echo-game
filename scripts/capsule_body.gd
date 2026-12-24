@@ -17,9 +17,12 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 @export_range(0.1, 1.0) var downed_height_share: float = 0.55
 ## How fast it sinks and comes back up.
 @export var change_speed: float = 6.0
+## The flash of the body when this player is hit (null = none).
+@export var hurt_flash: HurtFlashStyle
 
 var _material: ShaderMaterial
 var _downed: float = 0.0
+var _flash: HurtFlash
 
 
 func _ready() -> void:
@@ -38,6 +41,11 @@ func _ready() -> void:
 	mesh = capsule
 	material_override = _material
 	position.y = capsule.height * 0.5
+	_flash = HurtFlash.new(hurt_flash, [_material])
+	# The player's own references are not set yet when its children are ready.
+	var health := player.get_node_or_null("Health") as PlayerHealth if player else null
+	if health:
+		health.hit_taken.connect(_flash.start)
 
 
 func _process(delta: float) -> void:
@@ -51,3 +59,4 @@ func _process(delta: float) -> void:
 	var lunge: Vector3 = sword.get_lunge_offset() if sword else Vector3.ZERO
 	position = lunge + Vector3(0.0, player.body_height * 0.5 * height_share, 0.0)
 	_material.set_shader_parameter("rim_energy", rim_energy * lerpf(1.0, downed_rim_share, _downed))
+	_flash.advance(delta)

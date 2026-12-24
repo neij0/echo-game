@@ -59,6 +59,8 @@ uniform float wave_rest_by_distance = 0.0;
 uniform vec3 mist_color : source_color = vec3(0.0);
 uniform float mist_glow = 0.0;
 uniform float mist_linger = 0.5;
+// Units the glow in the haze keeps away from a rock's shadow.
+uniform float mist_margin = 0.7;
 uniform vec3 life_color : source_color = vec3(0.0);
 uniform float life_glow = 0.0;
 // Share of the sand's polished grains (they glint in every light and twinkle
@@ -193,8 +195,10 @@ vec3 sonar_hue(float turned) {
 }
 
 // The light of the pulses in the water itself (the silt haze): the front,
-// then a glow fading with the lit surfaces. One occlusion tap: the haze is
-// far too coarse to show a penumbra. Nothing in a rock's shadow.
+// then a glow fading with the lit surfaces. The haze is far too coarse to show
+// a penumbra, and its blocks reach past a rock's shadow line: it takes the
+// nearest rock of five directions round its own and stops a little before it,
+// so nothing glows in front of what the rock hides.
 float sonar_mist(vec3 world) {
 	float result = 0.0;
 	for (int i = 0; i < PULSE_SLOTS; i++) {
@@ -210,8 +214,14 @@ float sonar_mist(vec3 world) {
 		}
 		float angle = atan(offset.z, offset.x) / TAU + 0.5;
 		float row = (float(i) + 0.5) / float(PULSE_SLOTS);
+		float aside = mist_margin / max(dist, mist_margin) / TAU;
 		float blocker = textureLod(occlusion_map, vec2(angle, row), 0.0).r;
-		float visible = (1.0 - smoothstep(blocker - occlusion_soft, blocker, dist))
+		for (int k = 1; k <= 2; k++) {
+			float turn = aside * float(k) * 0.5;
+			blocker = min(blocker, min(textureLod(occlusion_map, vec2(angle - turn, row), 0.0).r,
+				textureLod(occlusion_map, vec2(angle + turn, row), 0.0).r));
+		}
+		float visible = (1.0 - smoothstep(blocker - mist_margin, blocker, dist))
 			* (1.0 - smoothstep(pulse_radius[i] * 0.6, pulse_radius[i], dist));
 		float t = clamp(since / max(wave_fade, 0.01), 0.0, 1.0);
 		float band = exp(-since * pulse_speed[i] / wave_tail);

@@ -40,6 +40,9 @@ func _run() -> void:
 	await _test_navigation_round_the_wall()
 	await _test_sword_reveal_rules()
 	await _test_hit_feel()
+	await _test_kill_burst()
+	await _test_pulse_impact()
+	await _test_guardian_hurt_flash()
 	await _test_close_sense()
 	await _test_distress_pulse()
 	await _test_sonar_blocked_by_rock()
@@ -276,6 +279,71 @@ func _test_hit_feel() -> void:
 	_check(creature.get_flash_ratio() > 0.0, "a landed hit flashes the creature white")
 	_check(creature.is_staggered(), "staggers it")
 	_check(creature.velocity.length() > 0.1, "and knocks it back (%.1f units a second)" % creature.velocity.length())
+
+
+func _test_kill_burst() -> void:
+	print("- the burst of an Exposed kill")
+	await _build_arena()
+	var guardian: Player = _add_player(GUARDIAN_SCENE, Vector3(3.0, 0.0, 6.0))
+	await _frames(2)
+	var burst: KillBurst = (guardian.get_node("Sword") as SwordAbility).get_kill_burst()
+	_check(burst != null and burst.style != null, "the sword has its KillBurstStyle (vfx/guardian_kill_burst.tres)")
+	var nodes: int = burst.get_child_count()
+	for i: int in 20:
+		burst.burst(Vector3(3.0 + i * 0.1, 0.0, 6.0))
+	_check(burst.get_active_count() <= burst.slots and burst.get_child_count() == nodes,
+		"twenty kills at once: %d bursts shown (slots %d), nothing piles up" % [burst.get_active_count(), burst.slots])
+	await _seconds(burst.style.ring_time + 0.1)
+	_check(burst.get_active_count() == 0, "all of them are over by themselves")
+
+
+func _test_pulse_impact() -> void:
+	print("- the impact of a pulse")
+	await _build_arena()
+	var echo: Player = _add_player(ECHO_SCENE, Vector3(3.0, 0.0, 6.0))
+	await _frames(2)
+	var sonar: Sonar = Sonar.find(get_tree())
+	sonar.add_pulse(echo.global_position, 13.0, 0.8, echo)
+	var impacts: Array[PulseImpact] = _impacts(sonar)
+	_check(impacts.size() == 1, "a pulse has one impact")
+	var impact: PulseImpact = impacts[0]
+	var light: OmniLight3D = impact.find_children("*", "OmniLight3D", false, false)[0]
+	_check(light.light_cull_mask == echo.get_pulse_light_mask(), "its light leaves out the body that sent it")
+	var ahead: float = 0.0
+	var frames: int = 0
+	while is_instance_valid(impact) and not impact.is_queued_for_deletion() and frames < 200:
+		frames += 1
+		ahead = maxf(ahead, impact.get_shell_radius() - float(frames + 1) / 60.0 * 13.0 / 0.8)
+		await get_tree().process_frame
+	_check(ahead <= 0.01, "the wave never runs ahead of the real front (%.3f)" % ahead)
+	_check(frames < 60, "it is gone after %.2f s" % (frames / 60.0))
+	for i: int in 3:
+		sonar.add_pulse(echo.global_position, 13.0, 0.8)
+	sonar.clear_pulses()
+	await _frames(2)
+	_check(_impacts(sonar).is_empty(), "a restart (clear_pulses) removes the impacts too")
+
+
+func _impacts(sonar: Sonar) -> Array[PulseImpact]:
+	var found: Array[PulseImpact] = []
+	for child: Node in sonar.get_children():
+		if child is PulseImpact and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+func _test_guardian_hurt_flash() -> void:
+	print("- the Guardian's hurt flash")
+	await _build_arena()
+	var guardian: Player = _add_player(GUARDIAN_SCENE, Vector3(3.0, 0.0, 6.0))
+	await _frames(2)
+	var material := (guardian.get_node("Body") as MeshInstance3D).get_active_material(0) as ShaderMaterial
+	guardian.health.take_hit(guardian.global_position + Vector3.RIGHT)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(float(material.get_shader_parameter("flash_amount")) > 0.5, "a hit flashes his body")
+	await _seconds(0.4)
+	_check(float(material.get_shader_parameter("flash_amount")) == 0.0, "and it is gone again (exactly 0)")
 
 
 func _test_close_sense() -> void:

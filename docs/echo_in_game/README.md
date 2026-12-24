@@ -80,9 +80,8 @@ left to right, top to bottom. `motion_log.txt` has the numbers for every sequenc
   0.02), a material edge or skirt penetration (the skirt roots do sit inside the body, but
   higher, at 0.58-0.69 m, by design). `B_sheet_band_x2.jpg` shows the band in all seven.
   Changing it means changing the locked body: a separate task if wanted.
-- **Known, not fixed**: downed, her feet go about 5.6 cm under the sand (`downed_height` 0.02
-  with the Idle's pointed toes); barely visible at the game camera (the feet are dim and
-  inside the ring). A look value, left for a decision.
+- **Fixed since** (readability pass, `docs/readability/README.md`): downed, her feet went under
+  the sand. She is now held just above the floor over the whole Idle (`downed_clearance`).
 
 ## Performance (largest Ocean level, 1920 x 1080, vsync off)
 

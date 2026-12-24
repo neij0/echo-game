@@ -23,3 +23,4 @@ glow_bloom = 0.09
 saturation = 0.95
 shadow_tint = Color(0.86, 0.97, 1, 1)
 mist_linger = 0.7
+sensed_gain = 1.005

@@ -55,6 +55,7 @@ var _visible_target: float = 0.0
 var _flare: float = 0.0
 var _eyes: Array[MeshInstance3D] = []
 var _material: StandardMaterial3D
+var _atmosphere: Atmosphere
 
 
 func _ready() -> void:
@@ -119,6 +120,7 @@ func _process(delta: float) -> void:
 		return
 	var tint: Color = color.lerp(flare_color, _flare)
 	var boost: float = energy * lerpf(1.0, flare_energy, _flare)
+	boost *= lerpf(1.0, _get_sensed_gain(), creature.sense_ratio * (1.0 - _flare))
 	_material.albedo_color = Color(tint.r * boost, tint.g * boost, tint.b * boost, minf(_alpha * lerpf(max_alpha, 1.0, _flare), 1.0))
 	var radius: float = eye_radius * lerpf(1.0, flare_size, _flare)
 	var forward: Vector3 = creature.facing
@@ -129,3 +131,14 @@ func _process(delta: float) -> void:
 	_eyes[1].global_position = center - side
 	for eye: MeshInstance3D in _eyes:
 		eye.scale = Vector3.ONE * radius
+
+
+## What the look of this place takes off the glow of a sensed creature, given
+## back (AtmosphereLook.sensed_gain): the close sense reads the same everywhere.
+## Only for creatures the Guardian feels, never for the lunge flare.
+func _get_sensed_gain() -> float:
+	if creature.sense_ratio <= 0.0:
+		return 1.0
+	if _atmosphere == null:
+		_atmosphere = Atmosphere.find(get_tree())
+	return _atmosphere.get_sensed_gain() if _atmosphere else 1.0

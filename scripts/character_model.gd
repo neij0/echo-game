@@ -73,6 +73,21 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## only it.
 @export_flags_3d_render var model_layers: int = 1
 
+@export_group("Edge Light")
+## A soft sheen in the rim colour along the edges of the outer parts (hands,
+## legs, tails: from edge_near to edge_far units round edge_center, model
+## space), so the silhouette reads in the dark. Drawn only: it lights nothing.
+## A later skin material (fuzz, pearl) goes on top: keep it low. 0 = off.
+@export var edge_energy: float = 0.0
+@export var edge_power: float = 1.6
+@export var edge_center: Vector3 = Vector3(0.0, 0.65, 0.0)
+@export var edge_near: float = 0.12
+@export var edge_far: float = 0.5
+
+@export_group("Hurt")
+## The flash of the body when this player is hit (null = none).
+@export var hurt_flash: HurtFlashStyle
+
 @export_group("Pose")
 ## Bone name -> the direction it points along, in the model's own space
 ## (x = the character's left, y = up, z = forward). Bones not listed keep
@@ -170,12 +185,21 @@ const SEE_THROUGH_SHADER: Shader = preload("res://shaders/see_through.gdshader")
 ## flare), and how long the flare lasts.
 @export var pulse_flare: float = 0.0
 @export var pulse_flare_time: float = 0.6
+## Where the energy of the pulse gathers (the chest crystal): a point of the
+## model at rest (model space) and the bone that carries it ("" = the middle).
+@export var pulse_core_bone: String = ""
+@export var pulse_core_point: Vector3 = Vector3(0.0, 0.7, 0.0)
 
 @export_group("Downed")
 ## Share of the glow and rim that is left, the forward tilt and the height.
 @export_range(0.0, 1.0) var downed_glow_share: float = 0.25
 @export var downed_tilt_degrees: float = 55.0
 @export var downed_height: float = 0.0
+## Downed: instead of downed_height, hold the body so high that its lowest bone
+## stays this far above the floor (the thickness of a foot or a tail tip),
+## whatever its animation does: never in the sand, never floating. Only the
+## look: the player, the collision and the revive ring stay. Below 0 = off.
+@export var downed_clearance: float = -1.0
 ## Downed: move the tilted body back along her facing so the middle of the
 ## drawn body lies over the player's position (where the revive ring is), not
 ## in front of it (the tilt turns the body about its feet). The amount is half
@@ -216,6 +240,11 @@ var _sword_checked: bool = false
 ## The dim and flare last written to the materials (written only on change).
 var _written_dim: float = -1.0
 var _written_flare: float = -1.0
+var _hurt: HurtFlash
+## The bones watched for the floor while downed, and the skeleton's place in
+## the model holder.
+var _floor_bones: PackedInt32Array = PackedInt32Array()
+var _skeleton_place: Transform3D
 ## The swim AnimationTree (null = none) and its parts.
 var _tree: AnimationTree
 var _stop_length: float = 0.0
@@ -248,6 +277,10 @@ func _ready() -> void:
 		top_level = true
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		player.pulse_emitted.connect(_on_pulse_emitted)
+		# The player's own references are not set yet when its children are ready.
+		var health := player.get_node_or_null("Health") as PlayerHealth
+		if health:
+			health.hit_taken.connect(func() -> void: _hurt.start())
 		_yaw = atan2(player.facing.x, player.facing.z)
 	_build()
 
@@ -301,6 +334,20 @@ func get_downed_share() -> float:
 ## How far the drawn body is moved back along her facing (downed_centered).
 func get_downed_shift() -> float:
 	return -_holder.position.z if _holder else 0.0
+
+
+## The world position of the pulse's core (pulse_core_bone), as drawn.
+func get_pulse_core() -> Vector3:
+	var bone: int = _skeleton.find_bone(pulse_core_bone) if _skeleton and pulse_core_bone != "" else -1
+	if bone < 0:
+		return (_holder.global_transform if _holder else global_transform) * pulse_core_point
+	var carried: Vector3 = _skeleton.get_bone_global_rest(bone).affine_inverse() * pulse_core_point
+	return _skeleton.global_transform * (_skeleton.get_bone_global_pose(bone) * carried)
+
+
+## Share of the hurt flash on the body right now (tests).
+func get_hurt_amount() -> float:
+	return _hurt.get_amount() if _hurt else 0.0
 
 
 ## Starts the glow flare and the pose of a pulse.
@@ -367,8 +414,12 @@ func _process(delta: float) -> void:
 		# A roll about her forward axis (+z), at bank_pivot_height.
 		var pivot := Vector3(0.0, bank_pivot_height, 0.0)
 		bank = Transform3D(Basis(Vector3.BACK, deg_to_rad(_bank)), Vector3.ZERO).translated_local(-pivot).translated(pivot)
-	_holder.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, height, -back)) * bank \
-			* Transform3D(Basis(Vector3.RIGHT, tilt).scaled(Vector3.ONE * model_scale), Vector3.ZERO)
+	var posed: Transform3D = bank * Transform3D(Basis(Vector3.RIGHT, tilt).scaled(Vector3.ONE * model_scale), Vector3.ZERO)
+	if downed_clearance >= 0.0 and down > 0.0:
+		var needed: float = downed_clearance - _lowest_bone(posed)
+		var hovering: float = hover_height + sin(_time * bob_speed) * bob_height
+		height = maxf(lerpf(hovering, maxf(needed, downed_height), down), minf(needed, hovering))
+	_holder.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, height, -back)) * posed
 	if moves and _skeleton:
 		_stride += speed * delta / maxf(moves.stride_length, 0.01) * TAU
 		_pulse_pose = maxf(_pulse_pose - delta / maxf(pulse_pose_time, 0.01), 0.0)
@@ -376,6 +427,7 @@ func _process(delta: float) -> void:
 		var aims: Dictionary[String, Vector3] = pose.duplicate()
 		aims.merge(moves.aims(_time, _stride, speed_share * (1.0 - down), maxf(_pulse_pose, _swing), _swing_direction), true)
 		_apply_pose(aims)
+	_hurt.advance(delta)
 	var dim: float = lerpf(1.0, downed_glow_share, down)
 	if dim == _written_dim and _flare == _written_flare:
 		return
@@ -385,11 +437,22 @@ func _process(delta: float) -> void:
 		var material := surface["material"] as ShaderMaterial
 		if material.shader == BODY_SHADER:
 			material.set_shader_parameter("rim_energy", rim_energy * dim)
+			material.set_shader_parameter("edge_energy", edge_energy * dim)
 		material.set_shader_parameter("glow_energy", float(surface["glow"]) * glow_scale * dim * (1.0 + pulse_flare * _flare))
 
 
 func _on_pulse_emitted(_origin: Vector3) -> void:
 	flare()
+
+
+## Height of the lowest bone in the pose of this frame, with the holder at
+## `posed` (0 = the player's floor).
+func _lowest_bone(posed: Transform3D) -> float:
+	var lowest: float = INF
+	var place: Transform3D = posed * _skeleton_place
+	for bone: int in _floor_bones:
+		lowest = minf(lowest, (place * _skeleton.get_bone_global_pose(bone).origin).y)
+	return lowest if lowest < INF else 0.0
 
 
 func _get_sword() -> SwordAbility:
@@ -563,6 +626,8 @@ func _build() -> void:
 	_written_dim = -1.0
 	_written_flare = -1.0
 	_skeleton = null
+	_floor_bones.clear()
+	_hurt = HurtFlash.new(hurt_flash, [])
 	_holder = Node3D.new()
 	_holder.name = "Model"
 	add_child(_holder)
@@ -591,10 +656,16 @@ func _build() -> void:
 				_set_glow(material, glow_meshes[String(mesh_instance.name)])
 			mesh_instance.set_surface_override_material(surface, material)
 		mesh_instance.layers = model_layers
+	_hurt = HurtFlash.new(hurt_flash, get_materials())
 	var skeletons: Array[Node] = instance.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():
 		return
 	_skeleton = skeletons[0] as Skeleton3D
+	_skeleton_place = _holder.global_transform.affine_inverse() * _skeleton.global_transform
+	for bone: int in _skeleton.get_bone_count():
+		# A root bone is the rig's origin, not a part of the body.
+		if _skeleton.get_bone_parent(bone) >= 0:
+			_floor_bones.append(bone)
 	_apply_pose(pose)
 	_add_chains()
 	_play_idle(instance)
@@ -690,6 +761,11 @@ func _material_for(source: Material, painted: bool = false) -> ShaderMaterial:
 	material.set_shader_parameter("rim_energy", rim_energy)
 	material.set_shader_parameter("rim_power", rim_power)
 	material.set_shader_parameter("use_vertex_color", painted)
+	material.set_shader_parameter("edge_energy", edge_energy)
+	material.set_shader_parameter("edge_power", edge_power)
+	material.set_shader_parameter("edge_center", edge_center)
+	material.set_shader_parameter("edge_near", edge_near)
+	material.set_shader_parameter("edge_far", edge_far)
 	var glow: float = 0.0
 	var standard := source as BaseMaterial3D
 	if standard:
@@ -713,7 +789,8 @@ func _material_for(source: Material, painted: bool = false) -> ShaderMaterial:
 ## drawn after the body and pulled towards the camera.
 func _make_face_part(material: ShaderMaterial, source: Material) -> void:
 	material.shader = FACE_SHADER
-	for body_only: String in ["rim_color", "rim_energy", "rim_power", "use_vertex_color"]:
+	for body_only: String in ["rim_color", "rim_energy", "rim_power", "use_vertex_color",
+			"edge_energy", "edge_power", "edge_center", "edge_near", "edge_far"]:
 		material.set_shader_parameter(body_only, null)
 	material.next_pass = null
 	material.render_priority = face_render_priority

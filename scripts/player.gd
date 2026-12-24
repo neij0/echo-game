@@ -147,6 +147,21 @@ func get_character_key() -> String:
 	return SkillDefinition.owner_key(skill_owner)
 
 
+## Where the energy of this player's pulse gathers: the model's own core (the
+## Echo's chest crystal), else a little above the middle of the body.
+func get_pulse_core() -> Vector3:
+	var body: Node = get_node_or_null("Body")
+	if body and body.has_method("get_pulse_core"):
+		return body.call("get_pulse_core")
+	return get_global_transform_interpolated().origin + Vector3(0.0, body_height * 0.6, 0.0)
+
+
+## The render layers the light of a pulse may reach: those of this player's own
+## light (a model lit by a light of its own is not burnt out by the pulse).
+func get_pulse_light_mask() -> int:
+	return light.light_cull_mask
+
+
 ## The middle of the body (the cut-away keeps it visible, hits aim at it).
 func get_body_center() -> Vector3:
 	return global_position + Vector3(0.0, body_height * 0.5, 0.0)

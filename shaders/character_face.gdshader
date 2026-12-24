@@ -24,6 +24,9 @@ uniform sampler2D glow_texture : source_color, filter_linear_mipmap, repeat_disa
 // Pulled this many units towards the camera in depth only (it stays where it
 // is on screen), so it never fights the skin under it (0 = off).
 uniform float depth_bias = 0.0;
+// The hurt flash (HurtFlash): linear colour and share of the part it covers.
+uniform vec3 flash_color = vec3(1.0);
+uniform float flash_amount = 0.0;
 
 void vertex() {
 	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
@@ -43,5 +46,9 @@ void fragment() {
 	ALBEDO = body_color * paint.rgb;
 	ROUGHNESS = 0.9;
 	EMISSION = glow_color * glow_energy * glow;
+	if (flash_amount > 0.0) {
+		ALBEDO *= 1.0 - flash_amount;
+		EMISSION = mix(EMISSION, flash_color, flash_amount);
+	}
 	ALPHA = paint.a;
 }

@@ -13,8 +13,8 @@ extends Node3D
 ## soft bright band that lights the surfaces it passes, shaded from its
 ## origin, with soft shadows behind rock (never pure black), then a slow fade
 ## back into the dark. No outlines on rock; creatures show their own echo
-## (CreatureBody). The impact, layered: a strong flash at the origin (a light
-## and an over-bright glow), a refraction ripple travelling with the front
+## (CreatureBody). The impact, layered: a translucent shell of light out of the
+## source's core (PulseImpact), a refraction ripple travelling with the front
 ## (pulse_ripple.gdshader), the marine snow pushed outward by it; the deep
 ## thump is SonarAudio's, the camera shake SharedCamera's.
 ## An AtmosphereLook (apply_atmosphere) changes the hue of the light, how it
@@ -27,7 +27,6 @@ signal edge_hit(distance_ratio: float)
 
 const SLOTS: int = 4
 const RIPPLE_SHADER: Shader = preload("res://shaders/pulse_ripple.gdshader")
-const FLASH_SHADER: Shader = preload("res://shaders/pulse_flash.gdshader")
 
 @export_group("Timing")
 ## Seconds a pulse counts as active after its front reached its full reach
@@ -79,19 +78,10 @@ const FLASH_SHADER: Shader = preload("res://shaders/pulse_flash.gdshader")
 @export var top_reach_height: float = 0.5
 @export_flags_3d_physics var wall_mask: int = 1
 
-@export_group("Flash")
-## A short, strong flash at the pulse's origin (it does not reveal more): a
-## light and an over-bright glow that blooms.
-@export var flash_enabled: bool = true
-@export var flash_energy: float = 22.0
-@export var flash_range: float = 5.0
-@export var flash_time: float = 0.25
-@export var flash_color: Color = Color(0.75, 0.95, 1.0)
-@export var flash_glow_energy: float = 6.0
-## Size of the glow (units) at the start and at the end of the flash.
-@export var flash_glow_start: float = 0.6
-@export var flash_glow_end: float = 3.2
-@export var flash_glow_time: float = 0.3
+@export_group("Impact")
+## The light leaving the pulse's source (PulseImpact): only the look, it never
+## reveals more. null = none.
+@export var impact_style: PulseImpactStyle = preload("res://vfx/echo_pulse_impact.tres")
 
 @export_group("Ripple")
 ## A refraction ripple travelling with the front (only while one expands).
@@ -188,11 +178,15 @@ func clear_pulses() -> void:
 	for material: ShaderMaterial in _materials:
 		_push_pulses(material)
 	_ripple.visible = false
+	for child: Node in get_children():
+		if child is PulseImpact:
+			child.queue_free()
 
 
 ## Starts a pulse: its front reaches max_radius after expand_time seconds.
+## source (optional) = who sends it: the light leaves its core (PulseImpact).
 ## Call from the physics step (it casts rays).
-func add_pulse(origin: Vector3, max_radius: float, expand_time: float) -> void:
+func add_pulse(origin: Vector3, max_radius: float, expand_time: float, source: Node3D = null) -> void:
 	var slot: int = _free_slot()
 	_origins[slot] = origin
 	_ages[slot] = 0.0
@@ -200,8 +194,10 @@ func add_pulse(origin: Vector3, max_radius: float, expand_time: float) -> void:
 	_speeds[slot] = max_radius / maxf(expand_time, 0.01)
 	_reached[slot] = {}
 	_trace_occlusion(slot, origin, max_radius)
-	if flash_enabled:
-		_flash(origin)
+	if impact_style:
+		var impact := PulseImpact.new()
+		impact.setup(impact_style, source, origin, ray_height, _speeds[slot], max_radius)
+		add_child(impact)
 	pulse_started.emit(origin, max_radius)
 
 
@@ -353,44 +349,6 @@ func _push_atmosphere(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("life_color", _look.life_color if _look else Color.BLACK)
 	material.set_shader_parameter("life_glow", _look.life_glow if _look else 0.0)
 	material.set_shader_parameter("grain_share", _look.grain_share if _look else 1.0)
-
-
-## The flash at the origin: a strong light (real shadows) that dies quickly and
-## an over-bright glow that grows and fades.
-func _flash(origin: Vector3) -> void:
-	var at := Vector3(origin.x, ray_height, origin.z)
-	var light := OmniLight3D.new()
-	light.light_color = flash_color
-	light.light_energy = flash_energy
-	light.omni_range = flash_range
-	light.shadow_enabled = true
-	add_child(light)
-	light.global_position = at
-	var tween: Tween = light.create_tween()
-	# Quadratic falloff: a hard bright pop that dies quickly.
-	tween.tween_property(light, "light_energy", 0.0, flash_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_callback(light.queue_free)
-
-	var material := ShaderMaterial.new()
-	material.shader = FLASH_SHADER
-	material.set_shader_parameter("flash_color", flash_color)
-	material.set_shader_parameter("energy", flash_glow_energy)
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE
-	var glow := MeshInstance3D.new()
-	glow.name = "FlashGlow"
-	glow.mesh = quad
-	glow.material_override = material
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(glow)
-	glow.global_position = at
-	glow.scale = Vector3.ONE * flash_glow_start
-	var grow: Tween = glow.create_tween().set_parallel(true)
-	grow.tween_property(glow, "scale", Vector3.ONE * flash_glow_end, flash_glow_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	grow.tween_method(func(value: float) -> void: material.set_shader_parameter("strength", value), 1.0, 0.0, flash_glow_time) \
-		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	grow.chain().tween_callback(glow.queue_free)
 
 
 ## A quad that always covers the screen (the shader ignores its transform),

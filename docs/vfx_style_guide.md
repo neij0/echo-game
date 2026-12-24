@@ -94,8 +94,9 @@ missing the effect reads as a glitch.
 
 ### c. Pulses and waves — the sonar
 - **Build blocks**: an expanding front (a band with lead and tail widths, wrapping over
-  surfaces), an afterglow that fades in place, a flash at the origin, a refraction ripple
-  pass, pushed-outward motes, a deep thump.
+  surfaces), an afterglow that fades in place, a gathering at the source's core and a thin
+  translucent shell on the front (never a filled flash: nobody may be hidden at the origin,
+  `PulseImpact`), a refraction ripple pass, pushed-outward motes, a deep thump.
 - **Stages**: a short in-breath at the origin (anticipation) → the front leaves at its own
   speed and lights what it passes (release) → the moment it reaches a creature, that
   creature's own echo and its Exposed ring (impact) → the lit surfaces decay to rest over the
@@ -112,7 +113,9 @@ missing the effect reads as a glitch.
   sparks and the ring are the impact → everything is gone within 0.25 s (fade). Impacts are
   **short**; a lingering impact reads as a new danger.
 - Coloured by the *attacker*, not the victim: his sword hits are gold, an enemy hit on a
-  player adds the red damage flash on the screen edges only.
+  player adds the red damage flash on the screen edges, and a flat, very short flash on the
+  body that was hit in that character's own light colour (`HurtFlash`): it says who, the red
+  edge says what. No ring, no wave: those belong to abilities.
 
 ### e. Auras and buffs
 - **Build blocks**: a soft ground ring under the character (not a hard circle), a slow

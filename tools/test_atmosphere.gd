@@ -108,9 +108,11 @@ func _test_on_and_off() -> void:
 		await _seconds(_atmosphere.transition_time)
 		_check(not _atmosphere.is_blending() and is_equal_approx(_darkness.environment.glow_intensity, look.glow_intensity), "  and is shown")
 		_check(_darkness.environment.tonemap_exposure == 1.0 and _darkness.camera_attributes == null, "  no change of exposure")
+		_check(is_equal_approx(_atmosphere.get_sensed_gain(), look.sensed_gain), "  the close sense gets its gain (%.3f)" % look.sensed_gain)
 		_atmosphere.show_only(null)
 		await _seconds(_atmosphere.transition_time + 0.3)
 		var differences: PackedStringArray = _differences(before, _snapshot())
+		_check(_atmosphere.get_sensed_gain() == 1.0, "  removed: no gain for the close sense")
 		_check(differences.is_empty(), "  removed: every value is back %s" % ", ".join(differences))
 		_check(_values(look) == file_before, "  the look's own values are untouched")
 	_check([world_look.haze_density, world_look.haze_color, world_look.floor_material.get_shader_parameter("base_color"),

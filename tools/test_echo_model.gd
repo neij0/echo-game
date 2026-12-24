@@ -304,6 +304,9 @@ func _check_effects() -> void:
 	_check(_same(_params(), rest), "after the flare every material is back at rest")
 	# Hurt (not downing).
 	_echo.health.take_hit(_echo.global_position + Vector3(0.8, 0.0, 0.0))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(_model.get_hurt_amount() > 0.5 and _flash_everywhere(), "a hit flashes every part of her body")
 	await _frames(20)
 	_check(_model.visible and _same(_params(), rest), "a hit leaves the model and its materials as they were")
 	# Pulse, then a hit at once.
@@ -313,6 +316,22 @@ func _check_effects() -> void:
 	_echo.health.take_hit(_echo.global_position + Vector3(0.0, 0.0, 0.8))
 	await get_tree().create_timer(_model.pulse_flare_time + 0.3).timeout
 	_check(_same(_params(), rest), "pulse + hit: the materials come back to rest")
+	# Hit after hit: the flash starts again, it never adds up.
+	var strongest: float = 0.0
+	for i: int in 12:
+		_echo.health._invulnerable_left = 0.0
+		_echo.health.refill()
+		_echo.health.take_hit(_echo.global_position + Vector3(0.0, 0.0, 0.8 if i % 2 == 0 else -0.8))
+		for frame: int in 2:
+			await get_tree().process_frame
+			strongest = maxf(strongest, _model.get_hurt_amount())
+	_check(strongest <= _model.hurt_flash.strength + 0.0001, "twelve hits in a row: the flash never adds up (%.2f)" % strongest)
+	await get_tree().create_timer(0.4).timeout
+	_check(_same(_params(), rest), "and the materials are back at rest")
+	# Downed in the middle of a flash.
+	_echo.health._invulnerable_left = 0.0
+	_echo.health.take_hit(_echo.global_position + Vector3(0.8, 0.0, 0.0))
+	await get_tree().process_frame
 	# Downed: dims and tilts; revived: back exactly.
 	Input.action_press("p1_move_down")
 	await _frames(20)
@@ -327,6 +346,14 @@ func _check_effects() -> void:
 	var middle: Vector3 = (_bone_world("Head") + (_bone_world("LeftFoot") + _bone_world("RightFoot")) * 0.5) * 0.5
 	var off: float = Vector2(middle.x, middle.z).distance_to(Vector2(_echo.global_position.x, _echo.global_position.z))
 	_check(off < 0.2, "downed: the middle of her body lies over her position, the revive ring (%.3f off)" % off)
+	var lowest: float = INF
+	var highest: float = -INF
+	for frame: int in 370:
+		await get_tree().process_frame
+		var bottom: float = _lowest_bone()
+		lowest = minf(lowest, bottom)
+		highest = maxf(highest, bottom)
+	_check(lowest >= 0.0 and highest <= 0.05, "downed: over a whole Idle nothing goes under the floor or floats (%.3f to %.3f)" % [lowest, highest])
 	_echo.pulse_emitted.emit(_echo.global_position)
 	_echo.health.revive()
 	await get_tree().create_timer(maxf(0.5, _model.pulse_flare_time) + 0.2).timeout
@@ -340,6 +367,22 @@ func _check_effects() -> void:
 	_check(_model.get_swim_blend() > 0.8, "revived: she swims at once (blend %.2f)" % _model.get_swim_blend())
 
 
+func _flash_everywhere() -> bool:
+	for material: ShaderMaterial in _model.get_materials():
+		if float(material.get_shader_parameter("flash_amount")) <= 0.5:
+			return false
+	return true
+
+
+## Height of her lowest bone (feet, tails, fingers...) above the floor.
+func _lowest_bone() -> float:
+	var skeleton: Skeleton3D = _model.get_skeleton()
+	var lowest: float = INF
+	for bone: int in skeleton.get_bone_count():
+		lowest = minf(lowest, (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).origin.y)
+	return lowest
+
+
 func _bone_world(bone_name: String) -> Vector3:
 	var skeleton: Skeleton3D = _model.get_skeleton()
 	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone_name)).origin
@@ -348,7 +391,8 @@ func _bone_world(bone_name: String) -> Vector3:
 func _params() -> Array[Array]:
 	var params: Array[Array] = []
 	for material: ShaderMaterial in _model.get_materials():
-		params.append([material.get_shader_parameter("glow_energy"), material.get_shader_parameter("rim_energy")])
+		params.append([material.get_shader_parameter("glow_energy"), material.get_shader_parameter("rim_energy"),
+			material.get_shader_parameter("edge_energy"), material.get_shader_parameter("flash_amount")])
 	return params
 
 
@@ -356,7 +400,7 @@ func _same(a: Array[Array], b: Array[Array]) -> bool:
 	if a.size() != b.size():
 		return false
 	for i: int in a.size():
-		for j: int in 2:
+		for j: int in a[i].size():
 			if (a[i][j] == null) != (b[i][j] == null):
 				return false
 			if a[i][j] != null and absf(float(a[i][j]) - float(b[i][j])) > 0.0001:

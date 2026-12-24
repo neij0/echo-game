@@ -67,5 +67,5 @@ func get_radius() -> float:
 
 func emit_pulse() -> void:
 	cooldown_left = pulse_cooldown
-	get_tree().call_group("sonar", "add_pulse", player.global_position, get_radius(), pulse_expand_time)
+	get_tree().call_group("sonar", "add_pulse", player.global_position, get_radius(), pulse_expand_time, player)
 	player.pulse_emitted.emit(player.global_position)

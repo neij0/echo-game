@@ -1,0 +1,197 @@
+AFTER
+pulse A (calm (0, 0)): burnt white round Echo / Guardian / creature, worst frame 0 % / 0 % / 0 %, frames over 5 % [0, 0, 0]
+pulse B (danger (1, 1)): burnt white round Echo / Guardian / creature, worst frame 0 % / 0 % / 0 %, frames over 5 % [0, 0, 0]
+pulse C (special (2, 0)): burnt white round Echo / Guardian / creature, worst frame 0 % / 0 % / 0 %, frames over 5 % [0, 0, 0]
+combat: burnt white round Echo / Guardian, worst frame 0 % / 0 %, frames over 5 % [0, 0]; killed true
+hurt Echo: materials after it as before: true
+hurt Guardian: materials after it as before: true
+dark A front: limbs against the water round them (0-255): limbs 133.6, water 58.8, difference 74.9
+dark A side: limbs against the water round them (0-255): limbs 122.6, water 57.7, difference 64.9
+dark A back: limbs against the water round them (0-255): limbs 110.5, water 57.6, difference 52.9
+dark B front: limbs against the water round them (0-255): limbs 152.2, water 68.5, difference 83.6
+dark B side: limbs against the water round them (0-255): limbs 134.7, water 66.7, difference 68.0
+dark B back: limbs against the water round them (0-255): limbs 124.0, water 64.0, difference 60.1
+dark C front: limbs against the water round them (0-255): limbs 138.3, water 60.5, difference 77.8
+dark C side: limbs against the water round them (0-255): limbs 122.4, water 59.1, difference 63.4
+dark C back: limbs against the water round them (0-255): limbs 112.9, water 58.4, difference 54.5
+dark_calm_open_water_1_before
+  hidden ( 466 spots)   Now mean 0.5 p95 1.1   Active mean 0.3 p95 0.7 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.5 at 308, 170)
+  near   ( 164 spots)   Now mean 24.7 p95 57.5   Active mean 25.0 p95 55.0 (largest rise +2.4)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.6 / 4.7   Active 17.6 / 5.0
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   Active 0.0 / 0.3
+dark_calm_open_water_2_pulse
+  hidden ( 175 spots)   Now mean 0.9 p95 1.7   Active mean 0.7 p95 1.4 (largest rise +0.1) (floor -0.1: 1.7 -> 1.6 at 1352, 998) (rock +0.1: 1.9 -> 2.1 at 1352, 962)
+  near   ( 164 spots)   Now mean 35.3 p95 70.9   Active mean 39.1 p95 70.4 (largest rise +7.7)
+  lit    ( 864 spots)   Now mean 5.9 p95 24.1   Active mean 8.0 p95 28.3 (largest rise +7.4)
+  creature sensed (1.4 from the Guardian): body / ground   Now 29.7 / 72.4   Active 31.1 / 70.0
+  creature in the open dark (7 from her): body / ground   Now 18.3 / 82.0   Active 19.9 / 77.8
+  creature behind rock (never reached): body / ground   Now 0.0 / 1.3   Active 0.0 / 1.2
+dark_calm_open_water_3_after
+  hidden ( 466 spots)   Now mean 0.5 p95 1.1   Active mean 0.3 p95 0.7 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.5 at 308, 170)
+  near   ( 164 spots)   Now mean 24.6 p95 57.1   Active mean 24.9 p95 53.8 (largest rise +2.3)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.4 / 4.8   Active 17.6 / 5.2
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.3   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   Active 0.0 / 0.3
+dark_danger_lockdown_arena_1_before
+  hidden ( 466 spots)   Now mean 0.7 p95 1.5   Active mean 0.2 p95 0.6 (largest rise -0.0) (floor -0.1: 0.5 -> 0.4 at 1892, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 24.2 p95 58.0   Active mean 23.1 p95 65.2 (largest rise +11.1)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.7 / 4.6   Active 17.8 / 3.6
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.1 / 0.5   Active 0.1 / 0.3
+dark_danger_lockdown_arena_2_pulse
+  hidden ( 206 spots)   Now mean 1.2 p95 2.4   Active mean 0.6 p95 1.5 (largest rise -0.0) (floor -0.1: 0.7 -> 0.6 at 344, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 38.0 p95 69.2   Active mean 37.6 p95 79.6 (largest rise +11.7)
+  lit    ( 898 spots)   Now mean 6.5 p95 23.6   Active mean 5.5 p95 20.8 (largest rise +3.7)
+  creature sensed (1.4 from the Guardian): body / ground   Now 30.5 / 71.7   Active 28.3 / 64.9
+  creature in the open dark (7 from her): body / ground   Now 17.9 / 85.5   Active 14.0 / 77.6
+  creature behind rock (never reached): body / ground   Now 0.1 / 1.0   Active 0.1 / 0.8
+dark_danger_lockdown_arena_3_after
+  hidden ( 466 spots)   Now mean 0.7 p95 1.5   Active mean 0.2 p95 0.6 (largest rise -0.0) (floor -0.1: 0.5 -> 0.4 at 1892, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 24.3 p95 57.7   Active mean 23.2 p95 63.9 (largest rise +11.6)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.3 / 4.6   Active 17.3 / 3.6
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.1 / 0.5   Active 0.1 / 0.3
+dark_special_anemone_grotto_1_before
+  hidden ( 466 spots)   Now mean 0.9 p95 1.9   Active mean 0.6 p95 1.2 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.6 at 1424, 170)
+  near   ( 164 spots)   Now mean 24.2 p95 55.8   Active mean 23.8 p95 54.1 (largest rise +0.5)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.9 / 4.7   Active 17.7 / 4.7
+  creature in the open dark (7 from her): body / ground   Now 1.0 / 0.8   Active 0.8 / 0.6
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.3
+dark_special_anemone_grotto_2_pulse
+  hidden ( 342 spots)   Now mean 2.4 p95 8.4   Active mean 2.1 p95 8.1 (largest rise +5.3) (floor -0.1: 0.6 -> 0.5 at 1748, 638) (rock +5.3: 7.2 -> 12.5 at 1532, 170)
+  near   ( 164 spots)   Now mean 35.9 p95 66.1   Active mean 35.9 p95 64.5 (largest rise +2.0)
+  lit    ( 643 spots)   Now mean 8.2 p95 26.2   Active mean 8.2 p95 25.9 (largest rise +6.2)
+  creature sensed (1.4 from the Guardian): body / ground   Now 30.7 / 75.0   Active 31.1 / 70.2
+  creature in the open dark (7 from her): body / ground   Now 2.5 / 4.5   Active 2.2 / 4.3
+  creature behind rock (never reached): body / ground   Now 0.0 / 1.6   Active 0.0 / 1.5
+dark_special_anemone_grotto_3_after
+  hidden ( 466 spots)   Now mean 0.9 p95 1.8   Active mean 0.6 p95 1.2 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.0: 0.6 -> 0.6 at 1424, 170)
+  near   ( 164 spots)   Now mean 24.1 p95 55.8   Active mean 23.6 p95 53.7 (largest rise +0.4)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.5 / 4.7   Active 17.2 / 4.5
+  creature in the open dark (7 from her): body / ground   Now 1.0 / 0.8   Active 0.8 / 0.6
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.3
+down_from_idle: lowest point of the body 0.009 to 0.146 above the floor (first 0.146, last 0.009); hips move at most 0.1149 a frame, largest change of that 0.0433
+  hips / lowest, frame by frame: 0.825/0.146 0.815/0.136 0.787/0.116 0.729/0.091 0.638/0.064 0.523/0.042 0.410/0.025 0.325/0.015 0.284/0.010 0.277/0.009 0.277/0.009 0.278/0.009 0.278/0.009 0.279/0.009 0.279/0.009 0.279/0.009 0.280/0.009 0.280/0.009 0.281/0.009 0.281/0.009 0.281/0.009 0.282/0.009 0.282/0.009 0.283/0.009
+lying_idle: lowest point of the body 0.009 to 0.009 above the floor (first 0.009, last 0.009); hips move at most 0.0025 a frame, largest change of that 0.0007
+up_from_idle: lowest point of the body 0.009 to 0.195 above the floor (first 0.009, last 0.163); hips move at most 0.1264 a frame, largest change of that 0.0459
+  hips / lowest, frame by frame: 0.269/0.009 0.269/0.009 0.268/0.009 0.268/0.009 0.268/0.009 0.267/0.009 0.267/0.009 0.267/0.009 0.266/0.009 0.266/0.009 0.266/0.009 0.265/0.009 0.273/0.010 0.316/0.016 0.405/0.031 0.526/0.054 0.652/0.086 0.756/0.122 0.823/0.156 0.858/0.181 0.871/0.193 0.872/0.195 0.872/0.194 0.871/0.194
+  revived: true; her position moved 0.0000 while down
+down_from_swim: lowest point of the body 0.009 to 0.455 above the floor (first 0.345, last 0.009); hips move at most 0.1265 a frame, largest change of that 0.0465
+  hips / lowest, frame by frame: 0.807/0.345 0.794/0.369 0.760/0.409 0.694/0.454 0.591/0.455 0.464/0.343 0.342/0.224 0.253/0.139 0.210/0.098 0.204/0.092 0.206/0.093 0.207/0.094 0.209/0.095 0.210/0.096 0.212/0.097 0.213/0.098 0.214/0.098 0.215/0.096 0.216/0.086 0.217/0.066 0.218/0.048 0.218/0.033 0.219/0.020 0.220/0.009
+lying_swim: lowest point of the body 0.009 to 0.009 above the floor (first 0.009, last 0.009); hips move at most 0.0025 a frame, largest change of that 0.0008
+up_from_swim: lowest point of the body 0.009 to 0.170 above the floor (first 0.009, last 0.170); hips move at most 0.1166 a frame, largest change of that 0.0439
+  hips / lowest, frame by frame: 0.263/0.009 0.263/0.009 0.264/0.009 0.264/0.009 0.265/0.009 0.265/0.009 0.265/0.009 0.266/0.009 0.266/0.009 0.266/0.009 0.267/0.009 0.267/0.009 0.275/0.010 0.318/0.015 0.404/0.027 0.520/0.044 0.637/0.066 0.729/0.092 0.786/0.117 0.814/0.136 0.825/0.146 0.826/0.148 0.826/0.148 0.826/0.148
+  revived: true; her position moved 0.0000 while down
+stress 1_pulse_and_echo_hurt: kills 0 of 1; burnt white round Echo / Guardian, worst frame 0 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 2_guardian_attacks_while_hurt: kills 0 of 1; burnt white round Echo / Guardian, worst frame 0 % / 2 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 3_three_kills_in_a_pulse: kills 3 of 3; burnt white round Echo / Guardian, worst frame 0 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 4_hurt_in_a_zone_change: kills 0 of 0; burnt white round Echo / Guardian, worst frame 0 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 5_downed_in_a_flash: kills 0 of 0; burnt white round Echo / Guardian, worst frame 2 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 6_hit_again_and_again: kills 0 of 0; burnt white round Echo / Guardian, worst frame 0 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+BENCH after, two runs
+  quiet                              frame 1.48 ms, slowest 1 % 1.75 ms, worst 2.10 ms, render CPU 0.27 ms, GPU 0.66 ms, draw calls 161
+  a pulse every 0.5 s                frame 1.66 ms, slowest 1 % 2.82 ms, worst 8.59 ms, render CPU 0.37 ms, GPU 0.86 ms, draw calls 230
+  a pulse + 4 kills every 0.5 s      frame 1.69 ms, slowest 1 % 2.67 ms, worst 3.94 ms, render CPU 0.37 ms, GPU 0.89 ms, draw calls 237
+  quiet                              frame 1.48 ms, slowest 1 % 1.77 ms, worst 2.19 ms, render CPU 0.27 ms, GPU 0.67 ms, draw calls 162
+  a pulse every 0.5 s                frame 1.66 ms, slowest 1 % 2.78 ms, worst 8.47 ms, render CPU 0.37 ms, GPU 0.87 ms, draw calls 230
+  a pulse + 4 kills every 0.5 s      frame 1.70 ms, slowest 1 % 2.70 ms, worst 4.01 ms, render CPU 0.37 ms, GPU 0.89 ms, draw calls 237
+
+BEFORE (0e4edf9)
+pulse A (calm (0, 0)): burnt white round Echo / Guardian / creature, worst frame 50 % / 0 % / 0 %, frames over 5 % [10, 0, 0]
+pulse B (danger (1, 1)): burnt white round Echo / Guardian / creature, worst frame 52 % / 0 % / 0 %, frames over 5 % [10, 0, 0]
+pulse C (special (2, 0)): burnt white round Echo / Guardian / creature, worst frame 50 % / 0 % / 0 %, frames over 5 % [10, 0, 0]
+combat: burnt white round Echo / Guardian, worst frame 52 % / 4 %, frames over 5 % [10, 0]; killed true
+hurt Echo: materials after it as before: true
+hurt Guardian: materials after it as before: true
+dark A front: limbs against the water round them (0-255): limbs 127.0, water 58.7, difference 68.3
+dark A side: limbs against the water round them (0-255): limbs 110.2, water 57.3, difference 52.9
+dark A back: limbs against the water round them (0-255): limbs 87.9, water 57.3, difference 30.6
+dark B front: limbs against the water round them (0-255): limbs 146.1, water 68.4, difference 77.7
+dark B side: limbs against the water round them (0-255): limbs 122.7, water 66.0, difference 56.7
+dark B back: limbs against the water round them (0-255): limbs 97.3, water 63.8, difference 33.5
+dark C front: limbs against the water round them (0-255): limbs 133.5, water 60.4, difference 73.1
+dark C side: limbs against the water round them (0-255): limbs 111.7, water 58.8, difference 53.0
+dark C back: limbs against the water round them (0-255): limbs 87.5, water 58.0, difference 29.5
+dark_calm_open_water_1_before
+  hidden ( 466 spots)   Now mean 0.5 p95 1.1   Active mean 0.4 p95 0.8 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.5 at 308, 170)
+  near   ( 164 spots)   Now mean 24.6 p95 57.2   Active mean 25.0 p95 55.3 (largest rise +2.6)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.6 / 4.7   Active 17.2 / 4.9
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.3
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   Active 0.0 / 0.3
+dark_calm_open_water_2_pulse
+  hidden ( 175 spots)   Now mean 0.9 p95 1.7   Active mean 0.7 p95 1.6 (largest rise +1.0) (floor +0.4: 1.7 -> 2.1 at 1352, 998) (rock +1.0: 2.0 -> 3.0 at 1352, 962)
+  near   ( 164 spots)   Now mean 35.2 p95 66.9   Active mean 39.4 p95 69.7 (largest rise +8.0)
+  lit    ( 864 spots)   Now mean 5.9 p95 24.1   Active mean 8.1 p95 29.1 (largest rise +8.3)
+  creature sensed (1.4 from the Guardian): body / ground   Now 29.7 / 72.5   Active 30.6 / 69.3
+  creature in the open dark (7 from her): body / ground   Now 18.4 / 82.1   Active 18.9 / 76.5
+  creature behind rock (never reached): body / ground   Now 0.0 / 1.3   Active 0.0 / 1.4
+dark_calm_open_water_3_after
+  hidden ( 466 spots)   Now mean 0.5 p95 1.1   Active mean 0.4 p95 0.8 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.5 at 308, 170)
+  near   ( 164 spots)   Now mean 24.5 p95 57.3   Active mean 24.9 p95 55.4 (largest rise +2.6)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.3 / 4.7   Active 17.0 / 4.9
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.5   Active 0.0 / 0.4
+dark_danger_lockdown_arena_1_before
+  hidden ( 466 spots)   Now mean 0.7 p95 1.6   Active mean 0.2 p95 0.6 (largest rise -0.0) (floor -0.1: 0.5 -> 0.4 at 1892, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 24.1 p95 58.1   Active mean 23.0 p95 65.3 (largest rise +12.0)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.6 / 4.5   Active 14.3 / 3.4
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.1 / 0.5   Active 0.1 / 0.3
+dark_danger_lockdown_arena_2_pulse
+  hidden ( 206 spots)   Now mean 1.2 p95 2.5   Active mean 0.6 p95 1.5 (largest rise -0.0) (floor -0.2: 0.7 -> 0.6 at 344, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 38.0 p95 69.4   Active mean 37.5 p95 78.8 (largest rise +12.3)
+  lit    ( 898 spots)   Now mean 6.5 p95 23.6   Active mean 5.5 p95 20.9 (largest rise +3.8)
+  creature sensed (1.4 from the Guardian): body / ground   Now 30.4 / 71.6   Active 25.9 / 64.8
+  creature in the open dark (7 from her): body / ground   Now 17.9 / 85.6   Active 14.0 / 77.6
+  creature behind rock (never reached): body / ground   Now 0.1 / 1.0   Active 0.1 / 0.8
+dark_danger_lockdown_arena_3_after
+  hidden ( 466 spots)   Now mean 0.7 p95 1.5   Active mean 0.2 p95 0.6 (largest rise -0.0) (floor -0.1: 0.5 -> 0.4 at 1892, 170) (rock -0.0: 0.1 -> 0.1 at 416, 206)
+  near   ( 164 spots)   Now mean 24.1 p95 57.2   Active mean 23.0 p95 63.7 (largest rise +12.0)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.3 / 4.5   Active 14.0 / 3.5
+  creature in the open dark (7 from her): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.2
+  creature behind rock (never reached): body / ground   Now 0.1 / 0.5   Active 0.1 / 0.3
+dark_special_anemone_grotto_1_before
+  hidden ( 466 spots)   Now mean 0.9 p95 1.9   Active mean 0.6 p95 1.2 (largest rise -0.0) (floor -0.0: 0.7 -> 0.6 at 812, 170) (rock -0.1: 0.7 -> 0.6 at 1424, 170)
+  near   ( 164 spots)   Now mean 24.0 p95 56.0   Active mean 23.7 p95 54.0 (largest rise +0.3)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.8 / 4.6   Active 17.7 / 4.6
+  creature in the open dark (7 from her): body / ground   Now 1.0 / 0.8   Active 0.7 / 0.6
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.3
+dark_special_anemone_grotto_2_pulse
+  hidden ( 342 spots)   Now mean 2.4 p95 8.3   Active mean 2.1 p95 8.1 (largest rise +5.2) (floor -0.1: 0.6 -> 0.5 at 1748, 638) (rock +5.2: 7.0 -> 12.2 at 1532, 170)
+  near   ( 164 spots)   Now mean 35.9 p95 66.0   Active mean 35.9 p95 64.3 (largest rise +2.0)
+  lit    ( 643 spots)   Now mean 8.2 p95 26.3   Active mean 8.2 p95 26.1 (largest rise +6.0)
+  creature sensed (1.4 from the Guardian): body / ground   Now 30.8 / 75.1   Active 31.2 / 70.5
+  creature in the open dark (7 from her): body / ground   Now 2.4 / 4.5   Active 2.1 / 4.2
+  creature behind rock (never reached): body / ground   Now 0.0 / 1.6   Active 0.0 / 1.5
+dark_special_anemone_grotto_3_after
+  hidden ( 466 spots)   Now mean 0.9 p95 1.9   Active mean 0.6 p95 1.2 (largest rise -0.0) (floor -0.0: 0.6 -> 0.6 at 812, 170) (rock -0.1: 0.6 -> 0.6 at 1424, 170)
+  near   ( 164 spots)   Now mean 23.9 p95 55.7   Active mean 23.5 p95 54.0 (largest rise +0.4)
+  creature sensed (1.4 from the Guardian): body / ground   Now 17.4 / 4.7   Active 17.3 / 4.6
+  creature in the open dark (7 from her): body / ground   Now 1.0 / 0.8   Active 0.8 / 0.6
+  creature behind rock (never reached): body / ground   Now 0.0 / 0.4   Active 0.0 / 0.3
+down_from_idle: lowest point of the body -0.083 to 0.146 above the floor (first 0.146, last -0.083); hips move at most 0.1311 a frame, largest change of that 0.0476
+  hips / lowest, frame by frame: 0.825/0.146 0.812/0.134 0.778/0.108 0.710/0.071 0.603/0.029 0.472/-0.009 0.345/-0.039 0.253/-0.057 0.208/-0.066 0.200/-0.068 0.200/-0.069 0.200/-0.069 0.200/-0.070 0.200/-0.070 0.200/-0.071 0.200/-0.071 0.200/-0.072 0.199/-0.072 0.199/-0.073 0.199/-0.073 0.199/-0.073 0.199/-0.074 0.199/-0.074 0.199/-0.075
+lying_idle: lowest point of the body -0.083 to -0.038 above the floor (first -0.082, last -0.080); hips move at most 0.0019 a frame, largest change of that 0.0004
+up_from_idle: lowest point of the body -0.044 to 0.195 above the floor (first -0.044, last 0.163); hips move at most 0.1385 a frame, largest change of that 0.0505
+  hips / lowest, frame by frame: 0.216/-0.044 0.216/-0.044 0.216/-0.044 0.215/-0.044 0.215/-0.044 0.215/-0.044 0.215/-0.044 0.215/-0.043 0.214/-0.043 0.214/-0.043 0.214/-0.043 0.214/-0.043 0.222/-0.041 0.269/-0.031 0.367/-0.007 0.500/0.028 0.639/0.072 0.751/0.117 0.822/0.155 0.858/0.181 0.871/0.193 0.872/0.195 0.872/0.194 0.871/0.194
+  revived: true; her position moved 0.0000 while down
+down_from_swim: lowest point of the body -0.045 to 0.455 above the floor (first 0.345, last -0.044); hips move at most 0.1265 a frame, largest change of that 0.0465
+  hips / lowest, frame by frame: 0.807/0.345 0.794/0.369 0.760/0.409 0.694/0.454 0.591/0.455 0.464/0.343 0.342/0.224 0.253/0.139 0.210/0.098 0.204/0.092 0.206/0.093 0.207/0.094 0.209/0.095 0.210/0.096 0.212/0.097 0.213/0.098 0.214/0.098 0.215/0.096 0.216/0.086 0.217/0.066 0.218/0.048 0.218/0.033 0.219/0.020 0.219/0.009
+lying_swim: lowest point of the body -0.083 to -0.038 above the floor (first -0.043, last -0.043); hips move at most 0.0019 a frame, largest change of that 0.0004
+up_from_swim: lowest point of the body -0.055 to 0.170 above the floor (first -0.049, last 0.170); hips move at most 0.1305 a frame, largest change of that 0.0475
+  hips / lowest, frame by frame: 0.205/-0.049 0.205/-0.050 0.205/-0.050 0.204/-0.051 0.204/-0.051 0.204/-0.052 0.204/-0.052 0.204/-0.053 0.204/-0.053 0.204/-0.054 0.204/-0.054 0.203/-0.055 0.211/-0.054 0.256/-0.047 0.347/-0.030 0.473/-0.003 0.604/0.033 0.710/0.073 0.778/0.108 0.812/0.133 0.824/0.146 0.826/0.148 0.826/0.148 0.826/0.148
+  revived: true; her position moved 0.0000 while down
+stress 1_pulse_and_echo_hurt: kills 0 of 1; burnt white round Echo / Guardian, worst frame 50 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 2_guardian_attacks_while_hurt: kills 0 of 1; burnt white round Echo / Guardian, worst frame 52 % / 2 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 3_three_kills_in_a_pulse: kills 3 of 3; burnt white round Echo / Guardian, worst frame 52 % / 29 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 4_hurt_in_a_zone_change: kills 0 of 0; burnt white round Echo / Guardian, worst frame 0 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 5_downed_in_a_flash: kills 0 of 0; burnt white round Echo / Guardian, worst frame 2 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+stress 6_hit_again_and_again: kills 0 of 0; burnt white round Echo / Guardian, worst frame 50 % / 0 %; every shader value of both bodies back: true; pulse effects left: 0
+BENCH before, two runs
+  quiet                              frame 1.47 ms, slowest 1 % 1.77 ms, worst 2.66 ms, render CPU 0.27 ms, GPU 0.66 ms, draw calls 162
+  a pulse every 0.5 s                frame 1.59 ms, slowest 1 % 2.63 ms, worst 6.08 ms, render CPU 0.33 ms, GPU 0.84 ms, draw calls 203
+  a pulse + 4 kills every 0.5 s      frame 1.94 ms, slowest 1 % 3.09 ms, worst 4.35 ms, render CPU 0.34 ms, GPU 0.87 ms, draw calls 202
+  quiet                              frame 1.47 ms, slowest 1 % 1.80 ms, worst 2.74 ms, render CPU 0.27 ms, GPU 0.66 ms, draw calls 162
+  a pulse every 0.5 s                frame 1.58 ms, slowest 1 % 2.56 ms, worst 6.09 ms, render CPU 0.33 ms, GPU 0.85 ms, draw calls 203
+  a pulse + 4 kills every 0.5 s      frame 1.92 ms, slowest 1 % 3.06 ms, worst 4.45 ms, render CPU 0.34 ms, GPU 0.87 ms, draw calls 202

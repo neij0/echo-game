@@ -72,7 +72,7 @@ func get_cooldown() -> float:
 
 func emit_pulse() -> void:
 	cooldown_left = get_cooldown()
-	get_tree().call_group("sonar", "add_pulse", player.global_position, get_radius(), expand_time)
+	get_tree().call_group("sonar", "add_pulse", player.global_position, get_radius(), expand_time, player)
 	var audio: AudioDirector = AudioDirector.find(get_tree())
 	if audio:
 		audio.play(sound, player.global_position)

@@ -81,6 +81,14 @@ func get_target() -> AtmosphereLook:
 	return _target
 
 
+## How much brighter a sensed creature is drawn in the look on screen
+## (AtmosphereLook.sensed_gain, also halfway through a change).
+func get_sensed_gain() -> float:
+	if _progress < 1.0:
+		return _shown.sensed_gain
+	return _target.sensed_gain if _target else 1.0
+
+
 func is_blending() -> bool:
 	return _progress < 1.0
 

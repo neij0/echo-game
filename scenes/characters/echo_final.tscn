@@ -1,13 +1,21 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/final/echo.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://vfx/hurt_flash_echo.tres" id="3_hurt"]
 
 [node name="EchoFinal" type="Node3D"]
 script = ExtResource("1_model")
 model = ExtResource("2_glb")
 rim_color = Color(0.45, 0.9, 1, 1)
 rim_energy = 0.28
+edge_energy = 0.85
+edge_center = Vector3(0, 0.68, 0.02)
+edge_near = 0.1
+edge_far = 0.42
+hurt_flash = ExtResource("3_hurt")
+pulse_core_bone = "UpperChest"
+pulse_core_point = Vector3(0.006, 0.694, 0.09)
 outline_color = Color(0.3, 0.9, 1, 1)
 use_vertex_colors = true
 glow_materials = Dictionary[String, float]({
@@ -29,5 +37,6 @@ bob_height = 0.0
 lean_degrees = 11.0
 pulse_flare = 1.5
 downed_height = 0.02
+downed_clearance = 0.02
 downed_tilt_degrees = 70.0
 downed_centered = true

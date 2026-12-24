@@ -67,6 +67,14 @@ extends Resource
 @export var shadow_tint: Color = Color(1.0, 1.0, 1.0)
 @export_range(0.05, 0.6) var shadow_range: float = 0.3
 
+@export_group("Readability")
+## How much brighter the eyes of a creature felt by a CloseSense glow, to make
+## up for what this look takes off them (1 = nothing), so the sense reads the
+## same in every place. Their glow is nearly all there is to see of it. Small
+## steps: they sit right where the bloom starts (1.04 = a fifth brighter on
+## screen). Measured: tools/readability.tscn, section sense. Only those eyes.
+@export_range(1.0, 1.5, 0.001) var sensed_gain: float = 1.0
+
 @export_group("Screen")
 ## Both off by default; drawn over the world only, under the HUD.
 @export_range(0.0, 1.0) var vignette: float = 0.0

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="KillBurstStyle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/kill_burst_style.gd" id="1_style"]
+[ext_resource type="Texture2D" path="res://assets/textures/particles/spark_streak.png" id="2_ember"]
+
+[resource]
+script = ExtResource("1_style")
+ember_texture = ExtResource("2_ember")
