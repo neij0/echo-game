@@ -687,7 +687,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   Pictures, sequences, the motion log and the report: `docs/echo_in_game/` (README there).
   **Future polish (separate tasks, not started)**: a cinematic mouth cavity; advanced facial
   shape keys, brows and eyelids; knees, feet, toes and fingertips; back anatomy; a
-  pearlescent skin material; wider tail spacing and more secondary motion; more varied
+  pearlescent skin material (research: `docs/ref/gpt_fur_material_report.md`; technical
+  notes only: never import the Wisp assets it describes, never replace the approved hand-made
+  Echo model; where it disagrees with the current shader, the shader wins); wider tail spacing and more secondary motion; more varied
   petal curvature and tips; a finer close-up mesh for cinematics.
   **Tools**: `tools/echo_in_game.tscn` (needs a window, `--fixed-fps 60`: the real
   `game.tscn`, Ocean level 1, spawn seed 4242, creatures frozen except where a section brings
@@ -1569,6 +1571,16 @@ them through the `world_listeners` group (`apply_world(world)`), never hard-code
 7. Run `tools/check_levels.gd` with the new world path to confirm every level is valid.
 A pressure that works differently from a draining meter (e.g. heat that rises near fire)
 gets its own logic next to `PlayerPressure`, but its numbers still go in the `WorldConfig`.
+
+## Working rules
+These never relax anything else in this file: every established decision, locked design,
+gameplay rule and validation requirement stays as it is.
+- **Testing**: run the targeted tests for the changed systems first, then the remaining
+  required regression tests once at the end. Do not repeat a test that already passed unless
+  code it covers changed since. Documentation-only changes need no runtime tests.
+- **Self-review**: at most two rounds of look-and-fix on pictures, then report what is left.
+- **Scope**: extra work noticed on the way is listed at the end of the report and left alone.
+- **Reading**: read only the files and sections the task needs.
 
 ## Collision layers
 1 = walls, 2 = player, 3 = creatures
