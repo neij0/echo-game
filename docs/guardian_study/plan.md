@@ -47,7 +47,7 @@ realistic loops to see whether it fits.
 | Shoulders | 1,200 | ~1,200 | fits with two plates a side, no third |
 | Arms | 1,200 | ~1,170 | fits |
 | Hands | 1,800 | ~1,800 | **tight**: 6-sided fingers, 3 loops a joint |
-| Hips / belt | 800 | ~850 | **50 over**: take it from the sword |
+| Hips / belt | 800 | ~850 | **50 over**: take it from the sword (built: see milestone 2) |
 | Legs + feet | 2,000 | ~1,990 | fits, no slack |
 | Cape + scarf | 1,600 | ~1,530 | fits with a cape of 16 x 14 faces; the blockout's 40 x 13 does not |
 | Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled |
@@ -74,12 +74,19 @@ weave, a finer face mask) goes into that version only.
 
 ## Milestone 2: hard-surface armour (chest, back, shoulders, arms, belt, legs)
 
-**Built, waiting for approval ([milestone2.md](milestone2.md)).** What it settled:
+**Built, then refined once for shape and flow. Waiting for approval ([milestone2_refinement.md](milestone2_refinement.md);
+the first version is in [milestone2.md](milestone2.md)).** What it settled:
 
-- **Topology**: every plate is one open sheet, then Mirror, Solidify inwards (10 mm, pauldrons 11-12), Bevel by
-  edge weight (3.5 mm, 2 segments, visible borders only) and Weighted Normal. A lip of 1.2-2.6 cm along the visible
-  border catches the light. Only pauldrons, knee plates and vambraces have a real inside.
+- **Topology**: every plate is one open sheet, then Mirror, Solidify inwards (9-13 mm), Bevel by edge weight (3.5 mm,
+  2 segments, visible borders only) and Weighted Normal. A lip of 1.2-2.2 cm along the visible border catches the light.
+  Pauldrons, elbow plates, knee plates and vambraces have a real inside.
+- **Fit**: plates are laid on the body **in its standing pose**, each layer 1.25 cm above the one below. Judge it from the side
+  with arm and cape hidden: no background may show between plate and body.
 - **Flexible body**: a separate mesh with 3 loops at each joint. Plates carry no joint loops.
+- **Intentional change, approved**: the upper chest is up to 3.5 cm narrower than in milestone 1, to make room for the
+  arms. **Do not narrow it further.**
+- **Not yet approved**: the lower ribs (1.35 m) measure 30.3 cm from the front instead of 36.4, because the rib plate's lower
+  edge rises at the sides, as in v5.
 - **Hinges and shares** (the start for milestone 7):
 
 | Plate | Follows | Share |
@@ -87,14 +94,31 @@ weave, a finer face mask) goes into that version only.
 | Belt / lower waist plate | spine | 0.35 / 0.72 |
 | Upper waist plate | chest | 0.42 |
 | Pauldron, upper / lower | lift of the arm | 0.70 / 0.92 |
-| Elbow plate / knee plate / upper instep plate | elbow / knee / ankle | 0.50 / 0.72 / 0.85 |
-| Tasset, top / middle / low | lift of the thigh, share grows between 35 and 80 degrees | 0.12-0.25 / 0.30-0.50 / 0.52-0.66 |
-| Front plate, upper / lower | the higher thigh | 0.22 / 0.45 |
+| Elbow plate / knee plate / instep plate | elbow / knee / ankle | 0.50 / 0.60 / 0.85 |
+| Side plate, top | hips | 0: it never turns |
+| Side plate, middle / low, one shared hinge | lift of the thigh | see below |
+| Front plate, upper / lower | the higher thigh | see below |
 
-- **Budget**: chest + back 1,224 of 2,000, shoulders 1,152 of 1,200, arms 1,128 of 1,200, hips 814 of 850,
-  legs + feet 1,940 of 2,000 = **6,258 of 7,250**.
-- **Left over**: metal cuts of up to 1.8 cm in the kneel and 1.4 cm when downed; the thigh presses 5.9 cm into the
-  tassets in the kneel (milestone 7).
+| Thigh lift | Middle side plate, share | Low side plate, share |
+|---|---|---|
+| 0 / 20 / 55 degrees | 0 / 0.25 / 0.36 | 0 / 0.50 / 0.55 |
+| 67 / 83 / 111 degrees | 0.45 / 0.72 / 0.63 | 0.62 / 0.84 / 0.72 |
+
+| Thigh lift | Upper front plate, degrees | Lower front plate, degrees |
+|---|---|---|
+| up to 30 / 41 / 57 | 0 / 18 / 27 | 0 / 22 / 30 |
+| 68 / 85 / 113 | 52 / 80 / 86 | 50 / 80 / 88 |
+
+| Slide (zero when he stands) | Starts at | In the kneel |
+|---|---|---|
+| Middle side plate | 67 degrees | 7.5 cm out |
+| Low side plate | 67 degrees | 8 out, 3 forward, 3 up |
+| Upper front plate | 57 degrees | 5.5 forward, 6 down |
+| Lower front plate | 85 degrees | 2 forward, 2 down |
+
+- **Budget**: chest + back 1,300, shoulders 1,264, arms 1,460, hips 1,256, legs + feet 1,956 = **7,236 of 7,250**. Shoulders,
+  arms and hips are over their first split; the chest's spare triangles pay for it. The 1,800 reserve is untouched.
+- **Left over**: metal cuts of up to 2.1 cm in the kneel (side plates through the top one) and 0.8 cm when downed.
 
 ## Milestone 3: head and antlers
 
@@ -134,8 +158,9 @@ weave, a finer face mask) goes into that version only.
   scarf. Uneven fold thickness, different heights on each side, one diagonal fold across the front, and more sag over
   his left shoulder. **Never identical nested Vs**: the cloth breaks up the symmetry of the armour. Low in front so the
   chin and mask stay clear, draped onto the pauldrons without a gap.
-- **Contacts to solve** (cm, with the blockout cape): cape and pauldrons 2.6 overhead, cape and back sole 2.2 in the kneel,
-  cape and sword grip 1.6 relaxed, scarf and pauldrons 1.3 at the swing end. Close the small gap between scarf and back plate.
+- **Its front lies over the top of the breastplate** (milestone 2 refinement) and never stops in a straight line. Mask and gold V stay clear.
+- **Contacts to solve** (cm, with the blockout cape): cape and pauldrons 2.5 overhead and 3.4 on the way there, cape and back sole
+  2.1 and cape and elbow plate 2.1 in the kneel, cape and sword grip 1.6 relaxed, scarf and pauldrons 1.6 at the swing end. Close the small gap between scarf and back plate.
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
@@ -169,7 +194,12 @@ weave, a finer face mask) goes into that version only.
   tassets, cape, scarf tails and sword.
 - Armour plates weighted 100 % to one bone. Only the cloth body and the cape blend.
 - Plate bones follow their joint by the shares in milestone 2. Loop shares at a joint: 0.12 / 0.50 / 0.88.
-- The kneeling thigh and the downed calf may need a corrective shape.
+- **Recorded from milestone 2, to solve here:**
+  1. The kneeling thigh presses into the hip plates. Sliding them out by up to 8 cm clears it in the study; the rig needs
+     slide bones or a corrective shape, and the side plates still cut the top one by 2.1 cm.
+  2. His hand stops 10 cm short of Echo's crystal in the revive kneel.
+  3. Echo's antennae pass through his reaching hand.
+  4. The calf presses into the greave: 5.4 cm when downed, 3.5 in the kneel.
 - The retargeting test above, on the real rig, before the rest pose is final.
 - Every milestone 1 pose again, plus walk and turn, with clash numbers and pictures.
 - Cleanliness: no doubles, no n-gons where it bends, applied scale, no inside faces, consistent normals.

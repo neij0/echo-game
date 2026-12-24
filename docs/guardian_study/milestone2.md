@@ -3,7 +3,8 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval. Milestone 3 has not been started.** Both review rounds are used.
+**Status: proportions and identity approved; the armour's shapes were reworked in one refinement pass, which waits for your
+approval: [milestone2_refinement.md](milestone2_refinement.md). This is the report of the first version, kept as it was.**
 
 ## Verdict
 

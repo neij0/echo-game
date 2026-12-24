@@ -10,8 +10,9 @@ Guardian is modelled by hand, with these as notes.
   (in `docs/ref/`, because they contain the reference picture)
 
 **Status: milestone 1 is approved, with its refinement round ([refinement.md](refinement.md)). Milestone 2, the
-armour, is built and waits for your approval: [milestone2.md](milestone2.md), with its Arabic guide
-[guide_ar_m2.md](guide_ar_m2.md). Milestone 3 has not been started.**
+armour ([milestone2.md](milestone2.md), Arabic guide [guide_ar_m2.md](guide_ar_m2.md)), had its artistic refinement
+pass and waits for your approval: [milestone2_refinement.md](milestone2_refinement.md), with the Arabic guide to the
+changes [guide_ar_m2_refined.md](guide_ar_m2_refined.md). Milestone 3 has not been started.**
 
 Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 
