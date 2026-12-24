@@ -1,8 +1,8 @@
 # The Echo's soft skin: three options
 
 Pearl-white skin with a very short, silky "peach fuzz" that shows only in how the surface
-catches light. **Balanced was picked and is active in the game**; the round after it (a rim fix
-and a fine fuzz on top of Balanced) is in `fuzz/README.md`. "Current" below is the look before.
+catches light. **Balanced was picked**; the round after it is in `fuzz/README.md`, where **"+ fine
+fuzz" (Balanced, rim fix, fine strands) was picked and locked**: it is what the game wears. "Current" below is the look before.
 
 | Option | What it does | Style |
 |---|---|---|

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/final/echo.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://vfx/hurt_flash_echo.tres" id="3_hurt"]
-[ext_resource type="Resource" path="res://vfx/echo_skin_balanced.tres" id="4_skin"]
+[ext_resource type="Resource" path="res://vfx/echo_skin_balanced_fuzz.tres" id="4_skin"]
 [ext_resource type="Texture2D" path="res://assets/textures/skin/fuzz_strands.png" id="5_strands"]
 
 [node name="EchoFinal" type="Node3D"]

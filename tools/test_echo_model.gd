@@ -375,8 +375,10 @@ func _check_skin() -> void:
 	if _model == null:
 		return
 	var chosen: CharacterSkinStyle = _model.skin_style
-	_check(chosen != null and chosen.resource_path == "res://vfx/echo_skin_balanced.tres", "the game wears the chosen skin, Balanced")
-	_check(chosen != null and chosen.strand_light == 0.0 and chosen.outline == 0.0, "Balanced is untouched: no strands, no outline")
+	_check(chosen != null and chosen.resource_path == "res://vfx/echo_skin_balanced_fuzz.tres", "the game wears the locked skin, Balanced + fine fuzz")
+	var fallback := load("res://vfx/echo_skin_balanced.tres") as CharacterSkinStyle
+	_check(chosen != null and chosen.strand_light > 0.0 and chosen.outline > 0.0 and chosen.strand_gain == 0.0, "it has the rim fix and the fine fuzz")
+	_check(fallback != null and fallback.strand_light == 0.0 and fallback.outline == 0.0, "the Balanced fallback is untouched: no strands, no outline")
 	var skin: Array[ShaderMaterial] = _model.get_skin_materials()
 	_check(skin.size() == 1 and skin[0].resource_name == "Body", "one skin surface: the bare body")
 	if skin.size() != 1:

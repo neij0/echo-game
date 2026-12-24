@@ -580,6 +580,11 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   smile, eyelids / blinks, brows moving), advanced dialogue expressions (visemes for
   speech), and, if the budget allows, a finer head for the close-up silhouette (the game
   mesh is level 1: a few corners show at the top of the head in close-ups).
+  From the skin rounds (2026-12-24): a **separate close-up lighting profile** (the game's
+  light, her `FaceLight` above all, burns out her face up close and hides the fuzz); **fur
+  strands breaking the outline** (the gameplay fuzz only bends the light inside the mesh); a
+  **higher-detail cinematic mesh** for the head outline; and the **fur direction crossing**
+  where the jaw meets the neck (two flows meet over about a centimetre).
   **Face options** (pictures only; the user picked B):
   `tools/blender/make_echo_face_options.py` never saves the model; it builds each option
   from copies (the Eye copied with new UVs and a painted texture laid out on the part of
@@ -685,10 +690,11 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   session): about +0.1 ms a frame (median of 8 pairs), draw calls 203 -> 232, fewer
   primitives (the capsule was drawn into her light's shadow passes; layer 11 is not).
   Pictures, sequences, the motion log and the report: `docs/echo_in_game/` (README there).
-  **Soft skin** (**Balanced is chosen and active**, null = the look before, kept as the
-  fallback; boards + numbers in `docs/echo_skin/README.md`; **the last round is waiting for the
-  user's pick, then the skin is locked**: Balanced / + rim fix / + fine fuzz / + fuzz stronger on
-  cheeks, jaw and shoulders, `docs/echo_skin/fuzz/README.md`): `CharacterModel.skin_style` (a
+  **Soft skin — Echo's gameplay skin is LOCKED (2026-12-24): "+ fine fuzz"**
+  (`vfx/echo_skin_balanced_fuzz.tres`: Balanced + the rim fix + fine strands). Fallbacks, kept:
+  Balanced (`echo_skin_balanced.tres`) and the look before (`skin_style` null). Change nothing of
+  it unless the user asks. Boards + numbers: `docs/echo_skin/README.md`,
+  `docs/echo_skin/fuzz/README.md`. `CharacterModel.skin_style` (a
   `CharacterSkinStyle`; null = the plain body shader) =
   `vfx/echo_skin_subtle|balanced|rich|balanced_rim|balanced_fuzz|balanced_fuzz_plus.tres`,
   `set_skin_style()` at run time (also while paused). `character.gdshader` and

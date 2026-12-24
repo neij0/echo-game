@@ -75,11 +75,11 @@ func _ready() -> void:
 
 
 ## The Echo's skin: the look before the soft skin, then its options (the game
-## wears BALANCED).
+## wears BALANCED + FINE FUZZ).
 const SKIN_FILES: Array[String] = ["", "res://vfx/echo_skin_subtle.tres", "res://vfx/echo_skin_balanced.tres",
 	"res://vfx/echo_skin_rich.tres", "res://vfx/echo_skin_balanced_rim.tres", "res://vfx/echo_skin_balanced_fuzz.tres",
 	"res://vfx/echo_skin_balanced_fuzz_plus.tres"]
-var skin_index: int = 2
+var skin_index: int = 5
 
 
 ## Shows one of SKIN_FILES on the Echo (0 = the plain body).

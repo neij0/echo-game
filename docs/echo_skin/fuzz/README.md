@@ -1,13 +1,13 @@
 # The Echo's fur feel: four options on top of Balanced
 
-The game wears **Balanced**. These options add a rim fix and a very fine fuzz for close-ups;
-one of them is waiting to be picked, then the skin is locked.
+**"+ fine fuzz" was picked: the skin is locked and the game wears it.** Balanced and the look
+before the soft skin stay as fallbacks. The options:
 
 | Option | What it does | Style |
 |---|---|---|
-| Balanced | untouched | `vfx/echo_skin_balanced.tres` |
+| Balanced | untouched (fallback) | `vfx/echo_skin_balanced.tres` |
 | + rim fix | a little pearl light on the outline in close-ups, so the shaded jaw and the back of the head part from dark water; no fuzz | `vfx/echo_skin_balanced_rim.tres` |
-| + fine fuzz | the rim fix and tiny strokes lying the way the fur runs, barely visible | `vfx/echo_skin_balanced_fuzz.tres` |
+| **+ fine fuzz** (locked) | the rim fix and tiny strokes lying the way the fur runs, barely visible | `vfx/echo_skin_balanced_fuzz.tres` |
 | + fuzz, stronger | the same, clearer on cheeks, jaw and shoulders; quiet round eyes, nose and lips | `vfx/echo_skin_balanced_fuzz_plus.tres` |
 
 ## Try them
