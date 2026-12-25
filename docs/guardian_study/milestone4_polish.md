@@ -3,7 +3,7 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval.** Milestone 5 has not been started. One of the two review rounds was used.
+**Status: approved and locked.** One of the two review rounds was used. Next: [milestone 5](milestone5.md).
 "Before" is the approved milestone 4 build. Camera and light are the same in every pair.
 
 ## Verdict

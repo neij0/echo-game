@@ -48,10 +48,10 @@ realistic loops to see whether it fits.
 | Arms | 1,200 | ~1,170 | fits |
 | Hands | 1,800 | ~1,800 | **tight**: 6-sided fingers, 3 loops a joint (built: 1,792) |
 | Hips / belt | 800 | ~850 | **50 over**: take it from the sword (built: see milestone 2) |
-| Legs + feet | 2,000 | ~1,990 | fits, no slack |
-| Cape + scarf | 1,600 | ~1,530 | fits with a cape of 16 x 14 faces; the blockout's 40 x 13 does not |
+| Legs + feet | 2,000 | ~1,990 | fits, no slack (built: 1,976 with the new boots) |
+| Cape + scarf | 1,600 | ~1,530 | fits with a cape of 16 x 14 faces; the blockout's 40 x 13 does not (built: 1,522 in two torn layers) |
 | Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled (now 950; built: 934 after the polish round) |
-| **Total** | **14,200** | **~13,600** | **fits; the 1,800 reserve stays for joints that bend badly** |
+| **Total** | **14,200** | **~13,600** | **fits; the 1,800 reserve stays for joints that bend badly** (whole figure built: 13,954) |
 
 **Cinematic version later.** Same cage, same UVs, same rig. Keep every edge loop where a Subdivision
 Surface modifier (level 2) still gives a good shape, and keep bevels as real loops, not only as
@@ -141,18 +141,20 @@ weave, a finer face mask) goes into that version only.
 
 ## Milestone 4: hands and sword, designed together
 
-**Built and polished. Waiting for your approval ([milestone4_polish.md](milestone4_polish.md); the version before it is in [milestone4.md](milestone4.md)).** What it settled:
+**Approved, with its polish round, and locked ([milestone4_polish.md](milestone4_polish.md); the version before it is in [milestone4.md](milestone4.md)).** What it settled:
 
 - **Hands**: a closed flexible glove, 6-sided fingers, 3 loops a joint, plus rigid plates: two and a knuckle cap a finger, one on the back.
   **The middle loop of the big finger joints and of the thumb rides on a helper bone at half the bend.** So does the knuckle cap.
 - **Clearance**: finger pads 0-1.8 mm from the grip, nothing inside the sword in 37 poses and samples. Wrists at most 30°, limit 35°.
-- **Blade** (polish round, recommended): 19-20 cm wide, 3.7 cm thick at the guard and 2.5 at the shoulders, glowing edge 7.5 % of the width on each side. A ridge
+- **Blade, approved**: 19-20 cm wide, 3.7 cm thick at the guard and 2.5 at the shoulders, gold edge 7.5 % of the width on each side. A ridge
   with a hollow on each side; the tip curves over the last 27 cm. Length, grip and the places of the hands are unchanged.
-- **Guard and pommel**: a four-pointed star after v5, with the V as its lower point; the pommel repeats that V.
-- **Grip change**: the left hand turns early, slides on open and closes after landing. Nothing cut in 42 samples.
+- **Guard and pommel, approved**: a four-pointed star after v5, with the V as its lower point; the pommel repeats that V.
+- **Hands and grip change, approved**: the left hand turns early, slides on open and closes after landing. Nothing cut in 42 samples.
 - **Cracks**: only the UVs are ready, 950 pixels a metre on a 1024 texture. Nothing is modelled.
 - **Budget**: hands **1,792 of 1,800**, sword **934 of 950**. The 1,800 reserve is untouched.
-- **Whole figure today: 16,412**, because the stand-in cape and scarf cost 4,000. At 1,600 it is 14,012.
+- **Whole figure at that point: 16,412**, because the stand-in cape and scarf cost 4,000. Milestone 5 brought it to 13,954.
+- **Not solved here, on purpose**: the sword's share of his light (16.3 %, 12 % even without its glow) is a **milestone 6** material problem. Echo on his right side
+  (the blade passes 7 cm from her when raised) and the forearm twist stay in **milestone 7**.
 
 The plan it was built from:
 
@@ -168,7 +170,25 @@ The plan it was built from:
 - **Materials**: dark blade, glowing gold edge, faint gold cracks (painted, in the emission texture).
 - **Budget**: 1,800 + 950 = **2,750**.
 
-## Milestone 5: cape and scarf
+## Milestone 5: cape, final scarf, boots correction
+
+**Built. Waiting for your approval and your pick of the boots ([milestone5.md](milestone5.md)).** What it settled, if you approve:
+
+- **The inside of the cape**: one layer drawn from both sides, tears cut as real geometry. No Solidify (more than twice the triangles), no alpha scissor (it puts the cape
+  into the depth picture, and his gold outline shines through it). In the game this needs a second small shader for cloth, the character surface with
+  `cull_disabled`. **It exists only in the study; adding it to the game is a separate decision of yours.**
+- **Cape**: two torn layers, the second 1.6 cm further in and starting at the hip; five big uneven folds, 22 strips, none alike; longest strips 12 cm above
+  the floor; 1.37 m wide at the hem, 25 cm more than v5. No modifiers.
+- **Scarf**: one surface folded three times plus one fold laid across the front, lower on his left, on the pauldrons without a gap. The cut into the helmet went from 1.3 to
+  0.6 cm, and only at 60° with 25° down. The dark hole behind his head is a narrow crescent now.
+- **Boots**: they looked like rocks because of the thick sole edge, no waist, a round toe and a flat underside, more than because of the width. Three corrected versions of the
+  same length were built: **A 9 % narrower (recommended, on him now)**, B 14 % narrower, C reshaped only. All four stay in the checkpoint until you pick.
+- **Clearance**: legs, boots and sword never touch the cape in 17 poses and 41 samples. The rest is 0.8 cm or less, apart from one limit (see milestone 7).
+- **Hiding**: 0 to 3 points more of Echo or of a creature behind him than before.
+- **Budget**: cape 716 + scarf 806 = **1,522 of 1,600**; legs + feet **1,976 of 2,000**; whole figure **13,954 of 14,200**. The 1,800 reserve is untouched.
+
+The plan it was built from:
+
 
 - **Topology**: cape 16 columns x 14 rows, one layer drawn from both sides; columns run straight down,
   so each bone chain owns a strip. Rags cut along the edges, never through the middle of a face.
@@ -215,6 +235,8 @@ The plan it was built from:
 - **The edge glow strengthens toward the tip**, as in v5: one gradient along the blade's UV, which runs straight from guard to tip.
 - **Glowing edge**: it is thinner than a pixel in some directions and looks dashed. Give it a minimum size on screen, like the eyes. Keep the band at 7.5 %: at 5 % the
   line breaks.
+- **Cape and lower body, measured in milestone 5**: from behind, his lower body stands out from the dark by only 1-6 steps of 255, and the new folds are no stronger than the old
+  ones. Shape cannot fix it. The cloth needs its own faint answer to light at the torn edges and on the folds, without a glow and without lighting anything else.
 - **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
   beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
 
@@ -258,6 +280,16 @@ The plan it was built from:
      12 and the way back. Keep the grip change its own piece, so a second strike can skip it.
   8. **The mouth of the glove** (its last loop) follows the forearm by 75 %. Weight it 0.75 forearm / 0.25 hand, or the gap in the cuff opens again.
   9. **Small contacts of the hand**: the end of the thumb presses 3.4 mm into the fingertips in the closed grip, and the thumb's base plate grazes its cap by 2.7 mm.
+- **Recorded from milestone 5:**
+  1. **Cape: 7 chains of 5 bones**, `Cape1_1` to `Cape7_5`, at columns 0, 4, 8, 12, 16, 20, 24 (this replaces the 5 chains planned at first). Joints at 1.50 / 1.22 / 0.95 / 0.68 / 0.42 m, tip
+     0.14; above 1.50 m fixed to the chest. Stiff at the top, soft at the hem; limits to start from 25° and 40°. **Every vertex shares its weight between two neighbouring
+     chains.** Both layers follow the same chains.
+  2. **Scarf: 8 single collar bones**, every 45°, following head and pauldrons by shares, then a small stiff spring. It has to give way by 3 cm standing, 6-9 in a stride, 10 in
+     guard, 15-19 in the swing and 21-23 overhead, bent, kneeling and downed.
+  3. **Colliders**: thighs, shins, upper arms, back, floor **and Echo**. The cape touches her in most directions at 0.6 m and in some at 0.8 m. In the revive kneel it stays 28.8 cm away.
+  4. **Limit**: the left arm 26° back together with the body turned 44° puts the upper arm 9.4 cm into the cape. Avoid the pair, or let the arm push the cape.
+  5. **Hidden under the right pauldron**: the cape cuts it by 3.1 cm overhead and when downed; a few rag tips show from below. Overhead the scarf sits up to 7.8 cm inside the raised shoulder.
+  6. **Left stride**: the cape grazes the left hand by 0.8 cm and, hidden, the elbow plate by 1.7.
 - **How he moves (your decision): heavy but responsive, not slow.** The weight comes from body motion, acceleration, impact, the
   blade's rebound and the stop after the strike. Not from long wind-ups.
 - **Every attack in three clear phases: anticipation, active, recovery.** Mark the borders in each animation, so the game can speed an
