@@ -46,11 +46,11 @@ realistic loops to see whether it fits.
 | Chest + back | 2,000 | ~1,900 | fits |
 | Shoulders | 1,200 | ~1,200 | fits with two plates a side, no third |
 | Arms | 1,200 | ~1,170 | fits |
-| Hands | 1,800 | ~1,800 | **tight**: 6-sided fingers, 3 loops a joint |
+| Hands | 1,800 | ~1,800 | **tight**: 6-sided fingers, 3 loops a joint (built: 1,792) |
 | Hips / belt | 800 | ~850 | **50 over**: take it from the sword (built: see milestone 2) |
 | Legs + feet | 2,000 | ~1,990 | fits, no slack |
 | Cape + scarf | 1,600 | ~1,530 | fits with a cape of 16 x 14 faces; the blockout's 40 x 13 does not |
-| Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled |
+| Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled (now 950; built: 768) |
 | **Total** | **14,200** | **~13,600** | **fits; the 1,800 reserve stays for joints that bend badly** |
 
 **Cinematic version later.** Same cage, same UVs, same rig. Keep every edge loop where a Subdivision
@@ -123,14 +123,16 @@ weave, a finer face mask) goes into that version only.
 
 ## Milestone 3: head and antlers
 
-**Built. Waiting for your approval and your eye pick ([milestone3.md](milestone3.md)).** What it settled:
+**Approved, with eyes C and 1.5 cm antler tips ([milestone3.md](milestone3.md)).** The final head is built with both and locked. What it settled:
 
 - **Topology**: helmet as half a cage on a smooth head form, with Mirror, Bevel by edge weight (3 mm, 2 segments) and Weighted
   Normal. The loops are the design lines: ridge, brow, back edge of the mask, jaw. Crown over mask over neck guard, 4-5.5 mm apart.
-- **Eyes**: slits cut 8.5 mm into the mask; the glowing eye is a separate mesh 1.2 mm behind the surface. Three shapes on the same helmet: A stern
-  (v5), B calm, C between. **Recommended: B.** The final pass is built only after the pick.
+- **Eyes**: slits cut 8.5 mm into the mask; the glowing eye is a separate mesh 1.2 mm behind the surface. Three shapes were compared on the same helmet: A stern
+  (v5), B calm, C between.
+- **Your choice: C, alert, calm and balanced. It is his permanent resting expression.** Tenderness comes from the motion of his head and
+  from the eye-light expression below, never from another slit shape.
 - **Antlers**: 6-sided, every tine grown out of two neighbouring faces of the beam, one closed mesh a side. Approved size, branching and
-  silhouette. **Recommended tips: 1.5 cm** (1.1 and 1.8 were compared), running into a point.
+  silhouette. **Tips: 1.5 cm, your choice** (1.1 and 1.8 were compared), running into a point.
 - **Attachment**: a collar on the crown for each antler. The antlers stay rigid separate parts that follow the Head bone.
 - **Head turns**: 40 % neck, 60 % head.
 - **Budget**: helmet + eyes 1,330 of 1,400, antlers 1,092 of 1,200 = **2,422 of 2,600**. The 1,800 reserve is untouched.
@@ -138,6 +140,18 @@ weave, a finer face mask) goes into that version only.
   material value. The slit is 30 % taller than the eye to leave room. At game distance only the brightness reads.
 
 ## Milestone 4: hands and sword, designed together
+
+**Built. Waiting for your approval ([milestone4.md](milestone4.md)).** What it settled:
+
+- **Hands**: a closed flexible glove, 6-sided fingers, 3 loops a joint, plus rigid plates: two and a knuckle cap a finger, one on the back.
+  **The middle loop of the big finger joints and of the thumb rides on a helper bone at half the bend.** So does the knuckle cap.
+- **Clearance**: finger pads 0-1.8 mm from the grip, nothing inside the sword in 37 poses and samples. Wrists at most 30°, limit 35°.
+- **Trade-off**: the blade is 2.5 cm thick instead of the blockout's 4.4. Length, grip and front outline are unchanged.
+- **Cracks**: only the UVs are ready, 950 pixels a metre on a 1024 texture. Nothing is modelled.
+- **Budget**: hands **1,792 of 1,800**, sword **768 of 950**. The 1,800 reserve is untouched.
+- **Whole figure today: 16,246**, because the stand-in cape and scarf cost 4,000. At 1,600 it is 13,846.
+
+The plan it was built from:
 
 - **Decision from milestone 1**: a longsword carried in one hand, swung with two. The grip
   is 4 cm longer since the refinement round, for the larger hands.
@@ -167,7 +181,10 @@ weave, a finer face mask) goes into that version only.
 - **Contacts to solve** (cm, with the blockout cape): cape and pauldrons 2.5 overhead and 3.4 on the way there, cape and back sole
   2.1 and cape and elbow plate 2.1 in the kneel, cape and sword grip 1.6 relaxed, scarf and pauldrons 1.6 at the swing end. Close the small gap between scarf and back plate.
 - **From milestone 3**: the stiff stand-in scarf cuts the helmet by up to 1.3 cm when he turns and nods, and a dark hole shows
-  between his skull and the back of the scarf from above. The antlers come within 4.9 cm of it when he looks up 40°.
+  between his skull and the back of the scarf from above. **Close the gap and solve the cut here.** The antlers come within 4.9 cm of it when he
+  looks up 40°.
+- **From milestone 4**, contacts of the stand-in cape (cm): pauldrons 3.9 overhead and up to 5.2 in the first third of the swing, back leg 3.1 late
+  in the swing, sword 1.7 relaxed. Scarf and pauldrons up to 1.6 while the grip changes.
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
@@ -186,8 +203,12 @@ weave, a finer face mask) goes into that version only.
   on dark and on bright ground.
 - **Eyes** (milestone 3): an eye is 3-5 pixels wide and 1 high in the game. It needs a soft golden halo with a minimum size on screen;
   more brightness alone still flickers. Never orange-red, that is the colour of danger.
-- **Antlers**: only a thin strip of each tine catches light, so it looks dotted at every thickness. Solve it in the material.
-- **Mask in full shadow**: the ridge nearly disappears. The rim should help there.
+- **Antlers**: only a thin strip of each tine catches light, so its edge looks dotted at every thickness. A material and lighting question, not a
+  modelling one.
+- **Mask in backlight**: its detail and the ridge nearly disappear. Also material and lighting: the rim should help there.
+- **Sword, measured in milestone 4**: 6.6 % of his pixels but 15.1 % of his light (milestone 3: 6.9 and 18.2). In three of eight directions, where the
+  flat of the blade faces the camera, it reaches 20-30 % and is seen first. Dim the edge, lift shoulders and head. Do not shrink the sword.
+- **Glowing edge**: it is thinner than a pixel in some directions and looks dashed. Give it a minimum size on screen, like the eyes.
 - **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
   beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
 
@@ -208,13 +229,26 @@ weave, a finer face mask) goes into that version only.
 - **Recorded from milestone 2, to solve here:**
   1. **The side plates slide 8 cm outward in the deep kneel** to clear the thigh, and two of them **cut the top one by 2.1 cm**. The rig
      needs slide bones or a corrective shape.
-  2. His hand stops 10 cm short of Echo's crystal in the revive kneel.
-  3. Echo's antennae pass through his reaching hand.
+  2. His hand stops 11 cm short of Echo's crystal in the revive kneel (measured again in milestone 4).
+  3. ~~Echo's antennae pass through his reaching hand.~~ **Wrong, corrected in milestone 4**: they only overlap in the picture, 21 cm apart. Her ear
+     did cut the hand; it is 3.1 cm clear now. Keep it clear when both of them move.
   4. The calf presses into the greave: 5.4 cm when downed, 3.5 in the kneel.
   5. **The front hip plates curl up between the thighs in the deep kneel.**
 - **Recorded from milestone 3:**
   1. With the sword overhead the head may turn about 30° at most: at 45° the helmet cuts the raised pauldron by 1.8 cm.
-  2. In the revive kneel, facing the game camera, his eyes are hidden. The pose decides whether that moment shows his face.
+  2. In the revive kneel, facing the game camera, his eyes are hidden. The direction of his head decides whether that moment shows his face.
+- **Recorded from milestone 4:**
+  1. **Sword bone** under the right hand, at the sword's origin; the left hand follows its place on the grip by IK.
+  2. **Forearm roll** reaches 92° in the swing and 97° while the left hand comes in. Spread it over twist bones.
+  3. **Wrists** reach 30° in the active phase, 5° below the limit. More reach comes from shoulders and torso. The shoulders come 13° forward in the
+     swing, or the left vambrace cuts the breastplate.
+  4. **Grip change**: the left hand travels 66 cm and lands at 85 % of the way. In the last moments its open fingers graze the grip or the right
+     hand by up to 1.2 cm: open wider or come from below.
+  5. **The soft sleeve** cuts breastplate and side plate by 2.6 cm in the swing, 4.2 just before the left hand lands.
+  6. **Echo and the blade**: beside him on his right she is 16 cm from it in the ready stance and 8 cm while he raises it. Ahead on his left
+     the swing passes at 45 cm.
+  7. **Phase borders** to start from: anticipation = carry, second hand, wind-up; active = samples 2 to 9 of the 12 steps of the swing; recovery = 9 to
+     12 and the way back. Keep the grip change its own piece, so a second strike can skip it.
 - **How he moves (your decision): heavy but responsive, not slow.** The weight comes from body motion, acceleration, impact, the
   blade's rebound and the stop after the strike. Not from long wind-ups.
 - **Every attack in three clear phases: anticipation, active, recovery.** Mark the borders in each animation, so the game can speed an
@@ -223,3 +257,12 @@ weave, a finer face mask) goes into that version only.
 - The retargeting test above, on the real rig, before the rest pose is final.
 - Every milestone 1 pose again, plus walk and turn, with clash numbers and pictures.
 - Cleanliness: no doubles, no n-gons where it bends, applied scale, no inside faces, consistent normals.
+
+## Future game integration (documentation only, no gameplay changes)
+
+- **He hides 73-82 % of Echo when she is 60 cm behind him** from the game camera.
+- **Plan: a faint outline for Echo while her partner blocks her.** Rules for it:
+  - only Echo, and only while the Guardian is what covers her;
+  - never an enemy: nothing hidden may show through him or through the outline;
+  - it gives no light and shows nothing of floor or rock, so the darkness rules stay as they are;
+  - her cyan, dim, no pulse-like ring.

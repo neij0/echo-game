@@ -12,8 +12,9 @@ Guardian is modelled by hand, with these as notes.
 **Status: milestone 1 is approved, with its refinement round ([refinement.md](refinement.md)). Milestone 2, the
 armour, is approved in its refined version: [milestone2_refinement.md](milestone2_refinement.md), Arabic guide
 [guide_ar_m2_refined.md](guide_ar_m2_refined.md) (the first version: [milestone2.md](milestone2.md),
-[guide_ar_m2.md](guide_ar_m2.md)). Milestone 3, head and antlers, waits for your approval and your eye pick:
-[milestone3.md](milestone3.md), Arabic guide [guide_ar_m3.md](guide_ar_m3.md). Milestone 4 has not been started.**
+[guide_ar_m2.md](guide_ar_m2.md)). Milestone 3, head and antlers, is approved with eyes C and 1.5 cm
+tips: [milestone3.md](milestone3.md), Arabic guide [guide_ar_m3.md](guide_ar_m3.md). Milestone 4, hands and sword, waits for your
+approval: [milestone4.md](milestone4.md), Arabic guide [guide_ar_m4.md](guide_ar_m4.md). Milestone 5 has not been started.**
 
 Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 

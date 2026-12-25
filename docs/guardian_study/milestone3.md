@@ -3,8 +3,8 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval and your eye pick (A, B or C).** Both review rounds are used. The eyes in this build
-are B, only as a stand-in. Milestone 4 has not been started.
+**Status: approved, with eyes C and antler tips of 1.5 cm.** The finished head is `blender\guardian_v5_m3_final.blend` in the study folder.
+The text below is the report as it was before the pick, when the build still showed B.
 
 ## Verdict
 
