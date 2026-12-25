@@ -3,8 +3,8 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval.** Both review rounds are used. Milestone 5 has not been started. The head is finished
-with your picks: eyes C and 1.5 cm antler tips.
+**Status: reviewed. The polish round you asked for is in [milestone4_polish.md](milestone4_polish.md) and waits for your approval.** This report is kept as it
+was; the sword, the hands' details and the grip change below are the version before that round. The head is finished with your picks: eyes C and 1.5 cm antler tips.
 
 ## Verdict
 
@@ -134,7 +134,8 @@ Read the sheet left to right: carry to two hands, then the wind-up, then the way
 - **The second hand travels 66 cm and lands at about 85 % of the way**, on the free part of the grip. It comes in open, palm first,
   and closes at the very end.
 - **Weak spot:** in the last moments before landing, and the first after leaving, the open fingers graze the grip or the right hand by up to
-  1.2 cm. The animation should open the hand wider or bring it in from below.
+  1.2 cm. The animation should open the hand wider or bring it in from below. *(Corrected in the polish round: the hand did not only graze, it passed through
+  the right hand at some samples. Solved there.)*
 - **The left sleeve presses up to 4.2 cm into the side plate** just before the hand lands. It is cloth, so the rig can solve it.
 - **The carrying side is not safe for Echo.** With her 0.95 m to his right, the blade passes 8 cm from her as he starts to raise it. In
   the ready stance it is 16 cm, and 31 cm if she stands 0.9 m behind him. She belongs on his left, or the blade has to come up closer to his body.

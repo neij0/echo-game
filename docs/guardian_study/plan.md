@@ -50,7 +50,7 @@ realistic loops to see whether it fits.
 | Hips / belt | 800 | ~850 | **50 over**: take it from the sword (built: see milestone 2) |
 | Legs + feet | 2,000 | ~1,990 | fits, no slack |
 | Cape + scarf | 1,600 | ~1,530 | fits with a cape of 16 x 14 faces; the blockout's 40 x 13 does not |
-| Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled (now 950; built: 768) |
+| Sword | 1,000 | ~660 | ~340 spare if the cracks are painted, not modelled (now 950; built: 934 after the polish round) |
 | **Total** | **14,200** | **~13,600** | **fits; the 1,800 reserve stays for joints that bend badly** |
 
 **Cinematic version later.** Same cage, same UVs, same rig. Keep every edge loop where a Subdivision
@@ -141,15 +141,18 @@ weave, a finer face mask) goes into that version only.
 
 ## Milestone 4: hands and sword, designed together
 
-**Built. Waiting for your approval ([milestone4.md](milestone4.md)).** What it settled:
+**Built and polished. Waiting for your approval ([milestone4_polish.md](milestone4_polish.md); the version before it is in [milestone4.md](milestone4.md)).** What it settled:
 
 - **Hands**: a closed flexible glove, 6-sided fingers, 3 loops a joint, plus rigid plates: two and a knuckle cap a finger, one on the back.
   **The middle loop of the big finger joints and of the thumb rides on a helper bone at half the bend.** So does the knuckle cap.
 - **Clearance**: finger pads 0-1.8 mm from the grip, nothing inside the sword in 37 poses and samples. Wrists at most 30°, limit 35°.
-- **Trade-off**: the blade is 2.5 cm thick instead of the blockout's 4.4. Length, grip and front outline are unchanged.
+- **Blade** (polish round, recommended): 19-20 cm wide, 3.7 cm thick at the guard and 2.5 at the shoulders, glowing edge 7.5 % of the width on each side. A ridge
+  with a hollow on each side; the tip curves over the last 27 cm. Length, grip and the places of the hands are unchanged.
+- **Guard and pommel**: a four-pointed star after v5, with the V as its lower point; the pommel repeats that V.
+- **Grip change**: the left hand turns early, slides on open and closes after landing. Nothing cut in 42 samples.
 - **Cracks**: only the UVs are ready, 950 pixels a metre on a 1024 texture. Nothing is modelled.
-- **Budget**: hands **1,792 of 1,800**, sword **768 of 950**. The 1,800 reserve is untouched.
-- **Whole figure today: 16,246**, because the stand-in cape and scarf cost 4,000. At 1,600 it is 13,846.
+- **Budget**: hands **1,792 of 1,800**, sword **934 of 950**. The 1,800 reserve is untouched.
+- **Whole figure today: 16,412**, because the stand-in cape and scarf cost 4,000. At 1,600 it is 14,012.
 
 The plan it was built from:
 
@@ -184,7 +187,7 @@ The plan it was built from:
   between his skull and the back of the scarf from above. **Close the gap and solve the cut here.** The antlers come within 4.9 cm of it when he
   looks up 40°.
 - **From milestone 4**, contacts of the stand-in cape (cm): pauldrons 3.9 overhead and up to 5.2 in the first third of the swing, back leg 3.1 late
-  in the swing, sword 1.7 relaxed. Scarf and pauldrons up to 1.6 while the grip changes.
+  in the swing, sword 1.6 and fingers of the right hand 0.7 relaxed. Scarf and pauldrons up to 1.6 while the grip changes.
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
@@ -206,9 +209,12 @@ The plan it was built from:
 - **Antlers**: only a thin strip of each tine catches light, so its edge looks dotted at every thickness. A material and lighting question, not a
   modelling one.
 - **Mask in backlight**: its detail and the ridge nearly disappear. Also material and lighting: the rim should help there.
-- **Sword, measured in milestone 4**: 6.6 % of his pixels but 15.1 % of his light (milestone 3: 6.9 and 18.2). In three of eight directions, where the
-  flat of the blade faces the camera, it reaches 20-30 % and is seen first. Dim the edge, lift shoulders and head. Do not shrink the sword.
-- **Glowing edge**: it is thinner than a pixel in some directions and looks dashed. Give it a minimum size on screen, like the eyes.
+- **Sword, measured after the milestone 4 polish round**: 7.7 % of his pixels but 16.3 % of his light. In three of eight directions, where the flat of the blade
+  faces the camera, it reaches 21-33 % and is seen first. **With the glow off it still has 12.0 %**, so the edge alone is not the cause: blade and gold catch too much light (blade
+  0.27, body 0.20). Darken the blade, calm the gold, dim the edge, lift shoulders and head. Do not shrink the sword.
+- **The edge glow strengthens toward the tip**, as in v5: one gradient along the blade's UV, which runs straight from guard to tip.
+- **Glowing edge**: it is thinner than a pixel in some directions and looks dashed. Give it a minimum size on screen, like the eyes. Keep the band at 7.5 %: at 5 % the
+  line breaks.
 - **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
   beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
 
@@ -239,16 +245,19 @@ The plan it was built from:
   2. In the revive kneel, facing the game camera, his eyes are hidden. The direction of his head decides whether that moment shows his face.
 - **Recorded from milestone 4:**
   1. **Sword bone** under the right hand, at the sword's origin; the left hand follows its place on the grip by IK.
-  2. **Forearm roll** reaches 92° in the swing and 97° while the left hand comes in. Spread it over twist bones.
+  2. **Forearm roll** reaches 92° in the swing and 89° while the left hand comes in (97° before the polish round). **Check it with a real rig**, spread over twist bones.
   3. **Wrists** reach 30° in the active phase, 5° below the limit. More reach comes from shoulders and torso. The shoulders come 13° forward in the
      swing, or the left vambrace cuts the breastplate.
-  4. **Grip change**: the left hand travels 66 cm and lands at 85 % of the way. In the last moments its open fingers graze the grip or the right
-     hand by up to 1.2 cm: open wider or come from below.
-  5. **The soft sleeve** cuts breastplate and side plate by 2.6 cm in the swing, 4.2 just before the left hand lands.
-  6. **Echo and the blade**: beside him on his right she is 16 cm from it in the ready stance and 8 cm while he raises it. Ahead on his left
-     the swing passes at 45 cm.
+  4. **Grip change, final verification here.** Polish round: the left hand travels 65 cm, reaches the grip open at 90 % of the way and closes after that. In 42 samples nothing enters the grip or
+     the right hand (before: up to 1.05 and 1.2 cm). Follow the same three steps: turn early, slide on open, close last.
+  5. **The soft sleeve** cuts breastplate and side plate by 2.6 cm in the swing and 1.9 during the grip change. The left vambrace cuts its elbow plate by 0.5 cm in the
+     middle of the grip change.
+  6. **Echo and the blade: the raising path must be safe on both sides.** She can stand on either side of him. On his right the blade passes **7-8 cm** from her while he raises it
+     from the one-handed carry (15 cm in the ready stance). On his left it stays 0.64 m away; ahead on his left the swing passes at 45 cm.
   7. **Phase borders** to start from: anticipation = carry, second hand, wind-up; active = samples 2 to 9 of the 12 steps of the swing; recovery = 9 to
      12 and the way back. Keep the grip change its own piece, so a second strike can skip it.
+  8. **The mouth of the glove** (its last loop) follows the forearm by 75 %. Weight it 0.75 forearm / 0.25 hand, or the gap in the cuff opens again.
+  9. **Small contacts of the hand**: the end of the thumb presses 3.4 mm into the fingertips in the closed grip, and the thumb's base plate grazes its cap by 2.7 mm.
 - **How he moves (your decision): heavy but responsive, not slow.** The weight comes from body motion, acceleration, impact, the
   blade's rebound and the stop after the strike. Not from long wind-ups.
 - **Every attack in three clear phases: anticipation, active, recovery.** Mark the borders in each animation, so the game can speed an

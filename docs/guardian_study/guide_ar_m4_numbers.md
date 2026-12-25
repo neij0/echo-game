@@ -55,38 +55,62 @@
 | مفتوحة | <code dir="ltr">2 / 4 / 3</code> | <code dir="ltr">0 / 3 / 2</code> | <code dir="ltr">3 / 5 / 3</code> | <code dir="ltr">5 / 7 / 4</code> |
 | مرتاحة | <code dir="ltr">10 / 18 / 10</code> | <code dir="ltr">14 / 23 / 13</code> | <code dir="ltr">18 / 28 / 15</code> | <code dir="ltr">21 / 30 / 17</code> |
 | ممدودة لإيكو | <code dir="ltr">-4 / 9 / 5</code> | <code dir="ltr">4 / 13 / 8</code> | <code dir="ltr">10 / 18 / 11</code> | <code dir="ltr">13 / 22 / 13</code> |
-| على القبيعة | <code dir="ltr">22 / 26 / 14</code> | <code dir="ltr">24 / 30 / 16</code> | <code dir="ltr">26 / 32 / 17</code> | <code dir="ltr">28 / 32 / 18</code> |
 | قبضة | <code dir="ltr">67 / 88 / 40</code> | <code dir="ltr">79 / 92 / 44</code> | <code dir="ltr">82 / 93 / 46</code> | <code dir="ltr">85 / 91 / 46</code> |
+
+**على القبيعة** (جديد): ابدأ بهذي، ثم زِد أو نقّص كل إصبع لين يلمس الكورة. الرقم الرابع ميلان الإصبع.
+
+| السبابة | الوسطى | البنصر | الخنصر |
+|---|---|---|---|
+| <code dir="ltr">22 / 34 / 16 / -7</code> | <code dir="ltr">34 / 42 / 22 / -2</code> | <code dir="ltr">40 / 48 / 26 / 2</code> | <code dir="ltr">36 / 52 / 30 / 9</code> |
 
 لاحظ: الزوايا **تكبر من السبابة للخنصر** في كل وضعية مرتاحة. هذا اللي يخليها يد مو مشط.
 
-## 5. نصل السيف
+## 5. فتحة القفاز وصفيحة ظهر اليد (جديد)
 
-| الارتفاع <code dir="ltr">Z</code> | نص العرض | نص السماكة عند الأخدود | وسط الأخدود |
-|---|---|---|---|
-| <code dir="ltr">11.2</code> | <code dir="ltr">5.6</code> | <code dir="ltr">1.40</code> | <code dir="ltr">0.48</code> |
-| <code dir="ltr">13.5</code> | <code dir="ltr">8.2</code> | <code dir="ltr">1.50</code> | <code dir="ltr">0.51</code> |
-| <code dir="ltr">22.0</code> | <code dir="ltr">7.6</code> | <code dir="ltr">1.48</code> | <code dir="ltr">0.50</code> |
-| <code dir="ltr">46.0</code> | <code dir="ltr">7.9</code> | <code dir="ltr">1.38</code> | <code dir="ltr">0.47</code> |
-| <code dir="ltr">70.0</code> | <code dir="ltr">8.2</code> | <code dir="ltr">1.26</code> | <code dir="ltr">0.43</code> |
-| <code dir="ltr">80.0</code> | <code dir="ltr">8.3</code> | <code dir="ltr">1.20</code> | <code dir="ltr">1.20</code> |
-| <code dir="ltr">90.0</code> | <code dir="ltr">9.0</code> | <code dir="ltr">1.12</code> | <code dir="ltr">1.12</code> |
+- حلقة الكم: 12 نقطة، نص العرض <code dir="ltr">6.3</code> و <code dir="ltr">6.4</code>، وارتفاعها فوق الرسغ <code dir="ltr">1.6</code>.
+- امتلاء أصل الإبهام: من <code dir="ltr">1</code> إلى <code dir="ltr">6</code> ملم لبرّا على جهة البطن.
+- صفيحة ظهر اليد فوق القفاز: عند الرسغ <code dir="ltr">9-11</code> ملم، عند النص <code dir="ltr">5</code>. الموجة فوق كل مفصل <code dir="ltr">3</code> ملم بس، كانت <code dir="ltr">11</code>.
 
-- الشريط المضيء يبدأ عند 80 % من نص العرض. نص عرض الأخدود 25 %.
-- الراس <code dir="ltr">Z = 108.9</code>. الـ Bevel ياكل منه 4 ملم، فيطلع <code dir="ltr">108.5</code>.
+## 6. نصل السيف
 
-## 6. الواقي
+| الارتفاع <code dir="ltr">Z</code> | الحد <code dir="ltr">X</code> | خط الشريط <code dir="ltr">X</code> | الأخدود <code dir="ltr">X</code> | العرف <code dir="ltr">Y</code> | خط الشريط <code dir="ltr">Y</code> | الأخدود <code dir="ltr">Y</code> |
+|---|---|---|---|---|---|---|
+| <code dir="ltr">11.8</code> | <code dir="ltr">9.55</code> | <code dir="ltr">8.12</code> | <code dir="ltr">4.06</code> | <code dir="ltr">2.10</code> | <code dir="ltr">1.26</code> | <code dir="ltr">0.59</code> |
+| <code dir="ltr">42.0</code> | <code dir="ltr">9.55</code> | <code dir="ltr">8.12</code> | <code dir="ltr">4.06</code> | <code dir="ltr">1.81</code> | <code dir="ltr">1.09</code> | <code dir="ltr">0.51</code> |
+| <code dir="ltr">69.0</code> | <code dir="ltr">9.74</code> | <code dir="ltr">8.31</code> | <code dir="ltr">4.15</code> | <code dir="ltr">1.48</code> | <code dir="ltr">0.89</code> | <code dir="ltr">0.41</code> |
+| <code dir="ltr">81.0</code> | <code dir="ltr">9.93</code> | <code dir="ltr">8.50</code> | <code dir="ltr">4.25</code> | <code dir="ltr">1.31</code> | <code dir="ltr">0.79</code> | <code dir="ltr">0.37</code> |
+| <code dir="ltr">86.5</code> | <code dir="ltr">8.83</code> | <code dir="ltr">7.36</code> | <code dir="ltr">3.68</code> | <code dir="ltr">1.22</code> | <code dir="ltr">0.73</code> | <code dir="ltr">0.34</code> |
+| <code dir="ltr">92.0</code> | <code dir="ltr">7.21</code> | <code dir="ltr">5.70</code> | <code dir="ltr">2.85</code> | <code dir="ltr">1.11</code> | <code dir="ltr">0.67</code> | <code dir="ltr">0.31</code> |
+| <code dir="ltr">97.5</code> | <code dir="ltr">5.16</code> | <code dir="ltr">3.61</code> | <code dir="ltr">1.81</code> | <code dir="ltr">0.96</code> | <code dir="ltr">0.57</code> | <code dir="ltr">0.27</code> |
+| <code dir="ltr">103.2</code> | <code dir="ltr">2.72</code> | <code dir="ltr">1.14</code> | <code dir="ltr">0.57</code> | <code dir="ltr">0.69</code> | <code dir="ltr">0.42</code> | <code dir="ltr">0.19</code> |
+
+- الحد نفسه سماكته صفر. العرف (الخط الأوسط) على <code dir="ltr">X = 0</code>.
+- الراس <code dir="ltr">Z = 108.5</code>. الشريط المضيء <code dir="ltr">1.4</code> سم في كل جهة = 7.5 % من العرض كله.
+
+## 7. الواقي
+
+المقطع 6 نقاط: وحدة قدام، وحدة ورا، ثنتين فوق، وثنتين تحت.
+
+- الثنتين اللي فوق: داخل سطح النصل 1 ملم. برّا النصل <code dir="ltr">0.45</code> سم من الوسط.
+- الثنتين اللي تحت: <code dir="ltr">2.25</code> سم من الوسط، وتضيق شوي شوي لين الأطراف.
+- نص السماكة = بُعد نقطة قدام ونقطة ورا.
 
 | <code dir="ltr">X</code> | فوق <code dir="ltr">Z</code> | الوسط <code dir="ltr">Z</code> | تحت <code dir="ltr">Z</code> | نص السماكة <code dir="ltr">Y</code> |
 |---|---|---|---|---|
-| <code dir="ltr">0.00</code> | <code dir="ltr">20.50</code> | <code dir="ltr">10.80</code> | <code dir="ltr">8.55</code> | <code dir="ltr">3.70</code> |
-| <code dir="ltr">3.30</code> | <code dir="ltr">13.00</code> | <code dir="ltr">11.10</code> | <code dir="ltr">9.30</code> | <code dir="ltr">2.15</code> |
-| <code dir="ltr">7.60</code> | <code dir="ltr">12.40</code> | <code dir="ltr">11.20</code> | <code dir="ltr">10.05</code> | <code dir="ltr">1.40</code> |
-| <code dir="ltr">12.00</code> | <code dir="ltr">12.95</code> | <code dir="ltr">11.85</code> | <code dir="ltr">10.80</code> | <code dir="ltr">1.22</code> |
-| <code dir="ltr">15.00</code> | <code dir="ltr">14.20</code> | <code dir="ltr">12.85</code> | <code dir="ltr">11.50</code> | <code dir="ltr">1.30</code> |
-| <code dir="ltr">16.70</code> | <code dir="ltr">14.20</code> | <code dir="ltr">13.75</code> | <code dir="ltr">13.30</code> | <code dir="ltr">0.30</code> |
+| <code dir="ltr">0.00</code> | <code dir="ltr">23.40</code> | <code dir="ltr">12.15</code> | <code dir="ltr">8.30</code> | <code dir="ltr">4.80</code> |
+| <code dir="ltr">1.00</code> | <code dir="ltr">20.30</code> | <code dir="ltr">12.15</code> | <code dir="ltr">8.78</code> | <code dir="ltr">4.05</code> |
+| <code dir="ltr">2.12</code> | <code dir="ltr">18.20</code> | <code dir="ltr">12.13</code> | <code dir="ltr">8.95</code> | <code dir="ltr">3.50</code> |
+| <code dir="ltr">4.06</code> | <code dir="ltr">16.20</code> | <code dir="ltr">12.10</code> | <code dir="ltr">9.20</code> | <code dir="ltr">2.90</code> |
+| <code dir="ltr">8.12</code> | <code dir="ltr">14.80</code> | <code dir="ltr">12.10</code> | <code dir="ltr">9.55</code> | <code dir="ltr">2.55</code> |
+| <code dir="ltr">9.90</code> | <code dir="ltr">14.35</code> | <code dir="ltr">12.13</code> | <code dir="ltr">9.75</code> | <code dir="ltr">2.45</code> |
+| <code dir="ltr">12.10</code> | <code dir="ltr">14.55</code> | <code dir="ltr">12.40</code> | <code dir="ltr">10.05</code> | <code dir="ltr">2.45</code> |
+| <code dir="ltr">13.90</code> | <code dir="ltr">15.20</code> | <code dir="ltr">12.90</code> | <code dir="ltr">10.45</code> | <code dir="ltr">2.55</code> |
+| <code dir="ltr">15.00</code> | <code dir="ltr">15.60</code> | <code dir="ltr">13.25</code> | <code dir="ltr">10.80</code> | <code dir="ltr">2.55</code> |
+| <code dir="ltr">15.60</code> | <code dir="ltr">15.10</code> | <code dir="ltr">13.40</code> | <code dir="ltr">11.65</code> | <code dir="ltr">1.80</code> |
 
-## 7. المقبض والقبيعة
+## 8. المقبض والقبيعة
+
+المقبض ما تغيّر.
 
 | المقبض <code dir="ltr">Z</code> | نص العرض <code dir="ltr">X</code> | نص السماكة <code dir="ltr">Y</code> |
 |---|---|---|
@@ -96,14 +120,15 @@
 | <code dir="ltr">0.00</code> | <code dir="ltr">2.14</code> | <code dir="ltr">1.88</code> |
 | <code dir="ltr">9.20</code> | <code dir="ltr">1.96</code> | <code dir="ltr">1.76</code> |
 
-| القبيعة <code dir="ltr">Z</code> | نصف القطر |
-|---|---|
-| <code dir="ltr">-25.00</code> | <code dir="ltr">2.15</code> |
-| <code dir="ltr">-25.80</code> | <code dir="ltr">2.15</code> |
-| <code dir="ltr">-26.60</code> | <code dir="ltr">1.70</code> |
-| <code dir="ltr">-27.90</code> | <code dir="ltr">3.05</code> |
-| <code dir="ltr">-29.00</code> | <code dir="ltr">3.25</code> |
-| <code dir="ltr">-30.10</code> | <code dir="ltr">2.25</code> |
-| <code dir="ltr">-30.70</code> | <code dir="ltr">0.85</code> |
+| القبيعة <code dir="ltr">Z</code> | نص العرض <code dir="ltr">X</code> | نص السماكة <code dir="ltr">Y</code> | ارفع نقطة قدام وورا |
+|---|---|---|---|
+| <code dir="ltr">-24.70</code> | <code dir="ltr">2.22</code> | <code dir="ltr">2.12</code> | <code dir="ltr">0.00</code> |
+| <code dir="ltr">-25.35</code> | <code dir="ltr">2.45</code> | <code dir="ltr">2.32</code> | <code dir="ltr">0.00</code> |
+| <code dir="ltr">-25.90</code> | <code dir="ltr">2.15</code> | <code dir="ltr">2.05</code> | <code dir="ltr">0.00</code> |
+| <code dir="ltr">-26.80</code> | <code dir="ltr">3.50</code> | <code dir="ltr">3.15</code> | <code dir="ltr">0.40</code> |
+| <code dir="ltr">-28.10</code> | <code dir="ltr">4.30</code> | <code dir="ltr">3.85</code> | <code dir="ltr">0.50</code> |
+| <code dir="ltr">-29.35</code> | <code dir="ltr">3.80</code> | <code dir="ltr">3.40</code> | <code dir="ltr">0.25</code> |
+| <code dir="ltr">-30.25</code> | <code dir="ltr">2.40</code> | <code dir="ltr">2.15</code> | <code dir="ltr">0.00</code> |
+| <code dir="ltr">-30.70</code> | <code dir="ltr">1.05</code> | <code dir="ltr">0.95</code> | <code dir="ltr">0.00</code> |
 
 </div>

@@ -351,7 +351,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `guide_ar_m1.md` = the Arabic guide; `milestone2.md` + `guide_ar_m2.md` = the armour, first version;
   `milestone2_refinement.md` + `guide_ar_m2_refined.md` = its artistic refinement, approved and locked;
   `milestone3.md` + `guide_ar_m3.md` = head and antlers, approved with eyes C and 1.5 cm tips, locked;
-  `milestone4.md` + `guide_ar_m4.md` = hands and sword, waiting for approval); pictures that contain the reference are
+  `milestone4.md` + `guide_ar_m4.md` = hands and sword, `milestone4_polish.md` = its polish round (broad sword,
+  star guard, new grip change), waiting for approval); pictures that contain the reference are
   `docs/ref/guardian_study_*.jpg`. One milestone at a time, each waits for the user's approval.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
