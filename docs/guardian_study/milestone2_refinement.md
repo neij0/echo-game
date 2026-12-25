@@ -3,7 +3,7 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval. Milestone 3 has not been started.** Both review rounds are used.
+**Status: approved, the narrower lower ribs included. Both are locked.** Both review rounds are used.
 The first version of the armour stays in [milestone2.md](milestone2.md).
 
 ## Verdict
@@ -139,7 +139,7 @@ under the greave, and the body under everything. They count only when the lower 
 - **The narrower upper chest of milestone 2 is now recorded** in [plan.md](plan.md) and the Arabic guide as intentional: it makes room
   for the arms. It did not get narrower.
 - **The lower ribs did.** The rib plate's lower edge now rises at the sides, as in v5 (about 31 cm there), so the waist shows earlier.
-  If you count that as chest, tell me and I will bring the edge back down.
+  Approved because it matches v5. It must never get narrower.
 - Outline overlap with v5: front 86.3 % (was 86.5), side 85.8 % (85.1), back 83.8 % (83.5).
 
 ![beside Echo](m2r/11_beside_echo.jpg)

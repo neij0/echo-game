@@ -349,7 +349,8 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   or re-topologised into the game. The repo only holds its documents and review pictures:
   `docs/guardian_study/` (`README.md` = the milestone 1 report, `plan.md` = the 7 milestones,
   `guide_ar_m1.md` = the Arabic guide; `milestone2.md` + `guide_ar_m2.md` = the armour, first version;
-  `milestone2_refinement.md` + `guide_ar_m2_refined.md` = its artistic refinement, waiting for approval); pictures that contain the reference are
+  `milestone2_refinement.md` + `guide_ar_m2_refined.md` = its artistic refinement, approved and locked;
+  `milestone3.md` + `guide_ar_m3.md` = head and antlers, waiting for approval and the eye pick A / B / C); pictures that contain the reference are
   `docs/ref/guardian_study_*.jpg`. One milestone at a time, each waits for the user's approval.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,

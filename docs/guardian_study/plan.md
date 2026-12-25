@@ -74,8 +74,8 @@ weave, a finer face mask) goes into that version only.
 
 ## Milestone 2: hard-surface armour (chest, back, shoulders, arms, belt, legs)
 
-**Built, then refined once for shape and flow. Waiting for approval ([milestone2_refinement.md](milestone2_refinement.md);
-the first version is in [milestone2.md](milestone2.md)).** What it settled:
+**Approved, with its refinement ([milestone2_refinement.md](milestone2_refinement.md); the first version is in
+[milestone2.md](milestone2.md)).** All armour is locked. What it settled:
 
 - **Topology**: every plate is one open sheet, then Mirror, Solidify inwards (9-13 mm), Bevel by edge weight (3.5 mm,
   2 segments, visible borders only) and Weighted Normal. A lip of 1.2-2.2 cm along the visible border catches the light.
@@ -85,8 +85,8 @@ the first version is in [milestone2.md](milestone2.md)).** What it settled:
 - **Flexible body**: a separate mesh with 3 loops at each joint. Plates carry no joint loops.
 - **Intentional change, approved**: the upper chest is up to 3.5 cm narrower than in milestone 1, to make room for the
   arms. **Do not narrow it further.**
-- **Not yet approved**: the lower ribs (1.35 m) measure 30.3 cm from the front instead of 36.4, because the rib plate's lower
-  edge rises at the sides, as in v5.
+- **Lower ribs, approved and locked**: 30.3 cm from the front at 1.35 m, because it matches v5 (about 31 cm). **Never narrow
+  it further.**
 - **Hinges and shares** (the start for milestone 7):
 
 | Plate | Follows | Share |
@@ -118,19 +118,24 @@ the first version is in [milestone2.md](milestone2.md)).** What it settled:
 
 - **Budget**: chest + back 1,300, shoulders 1,264, arms 1,460, hips 1,256, legs + feet 1,956 = **7,236 of 7,250**. Shoulders,
   arms and hips are over their first split; the chest's spare triangles pay for it. The 1,800 reserve is untouched.
+- **The armour budget is spent.** No more armour detail in later milestones unless you approve a reallocation.
 - **Left over**: metal cuts of up to 2.1 cm in the kneel (side plates through the top one) and 0.8 cm when downed.
 
 ## Milestone 3: head and antlers
 
-- **Topology**: helmet as half a head with a Mirror modifier, 12 columns a side, a clean ridge down the
-  mask, eye slots cut in (not stuck on), no mouth. Antlers as curves converted to 6-sided tubes; tines
-  joined to the beam with a clean ring, never just pushed in.
-- **Rig**: antlers follow the Head bone, no bones of their own.
-- **Clearance**: head turn ±60°, nod ±25° against scarf and pauldrons; antlers against the raised sword.
-- **Game camera**: tine tips are now 1.1 cm thick (were 0.6), just under one pixel, and still break up at
-  times. Test 1.8 cm (about 1.4 pixels), tapered at the very end, without enlarging the antlers.
-- **Materials**: warm gold eyes, dim; antlers aged gold.
-- **Budget**: 1,400 + 1,200 = **2,600**.
+**Built. Waiting for your approval and your eye pick ([milestone3.md](milestone3.md)).** What it settled:
+
+- **Topology**: helmet as half a cage on a smooth head form, with Mirror, Bevel by edge weight (3 mm, 2 segments) and Weighted
+  Normal. The loops are the design lines: ridge, brow, back edge of the mask, jaw. Crown over mask over neck guard, 4-5.5 mm apart.
+- **Eyes**: slits cut 8.5 mm into the mask; the glowing eye is a separate mesh 1.2 mm behind the surface. Three shapes on the same helmet: A stern
+  (v5), B calm, C between. **Recommended: B.** The final pass is built only after the pick.
+- **Antlers**: 6-sided, every tine grown out of two neighbouring faces of the beam, one closed mesh a side. Approved size, branching and
+  silhouette. **Recommended tips: 1.5 cm** (1.1 and 1.8 were compared), running into a point.
+- **Attachment**: a collar on the crown for each antler. The antlers stay rigid separate parts that follow the Head bone.
+- **Head turns**: 40 % neck, 60 % head.
+- **Budget**: helmet + eyes 1,330 of 1,400, antlers 1,092 of 1,200 = **2,422 of 2,600**. The 1,800 reserve is untouched.
+- **Eye expression later** (documented only): the helmet stays rigid. Lids as shape keys or a shader line on the `Eyes` mesh, brightness as one
+  material value. The slit is 30 % taller than the eye to leave room. At game distance only the brightness reads.
 
 ## Milestone 4: hands and sword, designed together
 
@@ -161,6 +166,8 @@ the first version is in [milestone2.md](milestone2.md)).** What it settled:
 - **Its front lies over the top of the breastplate** (milestone 2 refinement) and never stops in a straight line. Mask and gold V stay clear.
 - **Contacts to solve** (cm, with the blockout cape): cape and pauldrons 2.5 overhead and 3.4 on the way there, cape and back sole
   2.1 and cape and elbow plate 2.1 in the kneel, cape and sword grip 1.6 relaxed, scarf and pauldrons 1.6 at the swing end. Close the small gap between scarf and back plate.
+- **From milestone 3**: the stiff stand-in scarf cuts the helmet by up to 1.3 cm when he turns and nods, and a dark hole shows
+  between his skull and the back of the scarf from above. The antlers come within 4.9 cm of it when he looks up 40°.
 - **Materials**: matte cloth, no shine, darker towards the hem.
 - **Budget**: **1,600**.
 
@@ -177,6 +184,10 @@ the first version is in [milestone2.md](milestone2.md)).** What it settled:
   Echo, and not reveal the layout; the pulse stays the way to see. No pulse-like ring or flash.
 - **Five worlds**: no Ocean colour in the material. It has to work in Caves, Forest, Desert and Snow too,
   on dark and on bright ground.
+- **Eyes** (milestone 3): an eye is 3-5 pixels wide and 1 high in the game. It needs a soft golden halo with a minimum size on screen;
+  more brightness alone still flickers. Never orange-red, that is the colour of danger.
+- **Antlers**: only a thin strip of each tine catches light, so it looks dotted at every thickness. Solve it in the material.
+- **Mask in full shadow**: the ridge nearly disappears. The rim should help there.
 - **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
   beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
 
@@ -195,11 +206,20 @@ the first version is in [milestone2.md](milestone2.md)).** What it settled:
 - Armour plates weighted 100 % to one bone. Only the cloth body and the cape blend.
 - Plate bones follow their joint by the shares in milestone 2. Loop shares at a joint: 0.12 / 0.50 / 0.88.
 - **Recorded from milestone 2, to solve here:**
-  1. The kneeling thigh presses into the hip plates. Sliding them out by up to 8 cm clears it in the study; the rig needs
-     slide bones or a corrective shape, and the side plates still cut the top one by 2.1 cm.
+  1. **The side plates slide 8 cm outward in the deep kneel** to clear the thigh, and two of them **cut the top one by 2.1 cm**. The rig
+     needs slide bones or a corrective shape.
   2. His hand stops 10 cm short of Echo's crystal in the revive kneel.
   3. Echo's antennae pass through his reaching hand.
   4. The calf presses into the greave: 5.4 cm when downed, 3.5 in the kneel.
+  5. **The front hip plates curl up between the thighs in the deep kneel.**
+- **Recorded from milestone 3:**
+  1. With the sword overhead the head may turn about 30° at most: at 45° the helmet cuts the raised pauldron by 1.8 cm.
+  2. In the revive kneel, facing the game camera, his eyes are hidden. The pose decides whether that moment shows his face.
+- **How he moves (your decision): heavy but responsive, not slow.** The weight comes from body motion, acceleration, impact, the
+  blade's rebound and the stop after the strike. Not from long wind-ups.
+- **Every attack in three clear phases: anticipation, active, recovery.** Mark the borders in each animation, so the game can speed an
+  attack up later without rebuilding it, mostly by shortening anticipation and recovery. The active phase keeps its timing.
+  This leaves room for a possible speed buff. **The buff is a note only: no gameplay change, no ability.**
 - The retargeting test above, on the real rig, before the rest pose is final.
 - Every milestone 1 pose again, plus walk and turn, with clash numbers and pictures.
 - Cleanliness: no doubles, no n-gons where it bends, applied scale, no inside faces, consistent normals.
