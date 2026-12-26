@@ -997,7 +997,8 @@ After the 3rd stage of a world: a story text screen, then the Journey screen.
   along the top edge (`top_shade_*`, sized to the lowest HUD block, then fading out): the
   sonar lines are over-bright, so nothing of the world may cross a HUD text.
 - **Debug HUD lines** (`Hud`, F1 = `debug_toggle_key`, bottom left): stage / seed / creature
-  states; hidden in normal play, shown when running from the editor (`OS.has_feature("editor")`).
+  states; hidden in normal play, shown when running from the editor (`OS.has_feature("editor")`);
+  F1 works only in debug builds (`OS.is_debug_build()`), a release build ignores it.
 - **Level changes fade** (`StageManager`, `level_fade_*`): next level (Level cleared card ->
   black -> the skill choice opens while the black lifts -> black -> the level is built behind
   it -> fade in), the defeat retry (`_retry_faded`) and the pause menu's Restart
