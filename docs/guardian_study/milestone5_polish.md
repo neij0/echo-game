@@ -3,7 +3,7 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval.** Milestone 6 has not been started. Both review rounds were used.
+**Status: approved with the 121 cm hem, and locked.** Next: [milestone 6](milestone6.md). Both review rounds were used.
 "Before" is the [milestone 5](milestone5.md) build. Camera and light are the same in every pair.
 
 ## Verdict

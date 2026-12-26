@@ -172,8 +172,8 @@ The plan it was built from:
 
 ## Milestone 5: cape, final scarf, boots correction
 
-**Boots A, the cape's length and the two-sided cape are approved ([milestone5.md](milestone5.md)). The polish round of cape and scarf waits for your approval
-([milestone5_polish.md](milestone5_polish.md)).** What it settled, if you approve:
+**Approved and locked, with boots A and the 121 cm hem ([milestone5_polish.md](milestone5_polish.md); the version before it is in [milestone5.md](milestone5.md)). All shapes of the figure are locked now.**
+What it settled:
 
 - **The inside of the cape**: one layer drawn from both sides, tears cut as real geometry. No Solidify (more than twice the triangles), no alpha scissor (it puts the cape
   into the depth picture, and his gold outline shines through it). **The real game will need a small extra cloth shader for this**, the character surface with
@@ -214,6 +214,19 @@ The plan it was built from:
 - **Budget**: **1,600**.
 
 ## Milestone 6: materials
+
+**Built. Waiting for your approval and your pick of A, B or C ([milestone6.md](milestone6.md)).** What it settled, if you approve:
+
+- **Four layers**: the material; his own faint light, drawn on him only; the rim; the gold that glows by itself. No lamp on him, so he lights and reveals nothing (measured).
+- **Three looks**: A Midnight Steel, **B Royal Gold (recommended)**, C Ancient Radiance.
+- **Head, shoulders and chest read before the sword** in all eight Ocean directions, alone and beside Echo. The sword went from 16 % of his light to 6-7 %. Antlers in one piece, eyes never out.
+- **Still weak**: cape and lower body beside Echo (2-7 steps); the sword on bright ground comes first in two or three directions.
+- **Masks** are calculated from the shape and stored as one colour per point: worn edge, shelter, share of own light, distance to the plate's border. One image, 512 x 1024, for the blade's cracks.
+- **One "own light" number per world** (1 for the Ocean, about 0.35 for a dark world without its grade, 0.10 for a bright one).
+- **Budget**: no triangles, 13 materials, +0.01 ms, one texture sample on the blade.
+- **For the real game, to be decided later**: one extra shader for his body (it covers the cloth shader from milestone 5), and the own-light number in each world's settings. The game's shaders are untouched.
+
+The plan it was built from:
 
 **Requirement (yours, from the refinement round): his body must read clearly away from Echo's light.**
 

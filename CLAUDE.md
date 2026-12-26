@@ -353,8 +353,10 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   `milestone3.md` + `guide_ar_m3.md` = head and antlers, approved with eyes C and 1.5 cm tips, locked;
   `milestone4.md` + `guide_ar_m4.md` = hands and sword, `milestone4_polish.md` = its polish round (broad sword,
   star guard, new grip change), approved and locked; `milestone5.md` + `guide_ar_m5.md` = cape, scarf and
-  boots correction (boots A approved), `milestone5_polish.md` = its polish round (cape and scarf), waiting for
-  approval; the real game would need a small extra cloth shader, to be decided later); pictures that contain the reference are
+  boots correction, `milestone5_polish.md` = its polish round, approved with boots A and the 121 cm hem: all shapes
+  locked; `milestone6.md` + `guide_ar_m6.md` = materials and readability, three looks, waiting for approval and the
+  user's pick; the real game would need an extra body / cloth shader and one own-light number per world, to be decided
+  later); pictures that contain the reference are
   `docs/ref/guardian_study_*.jpg`. One milestone at a time, each waits for the user's approval.
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
