@@ -15,8 +15,8 @@ armour, is approved in its refined version: [milestone2_refinement.md](milestone
 [guide_ar_m2.md](guide_ar_m2.md)). Milestone 3, head and antlers, is approved with eyes C and 1.5 cm
 tips: [milestone3.md](milestone3.md), Arabic guide [guide_ar_m3.md](guide_ar_m3.md). Milestone 4, hands and sword, is approved
 with its polish round: [milestone4_polish.md](milestone4_polish.md) (the version before it: [milestone4.md](milestone4.md)), Arabic guide
-[guide_ar_m4.md](guide_ar_m4.md). Milestone 5, cape, scarf and boots, waits for your approval and your pick of the
-boots: [milestone5.md](milestone5.md), Arabic guide [guide_ar_m5.md](guide_ar_m5.md). Milestone 6 has not been started.**
+[guide_ar_m4.md](guide_ar_m4.md). Milestone 5, cape, scarf and boots ([milestone5.md](milestone5.md)): boots A are
+approved; the polish round of cape and scarf waits for your approval: [milestone5_polish.md](milestone5_polish.md), Arabic guide [guide_ar_m5.md](guide_ar_m5.md). Milestone 6 has not been started.**
 
 Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 

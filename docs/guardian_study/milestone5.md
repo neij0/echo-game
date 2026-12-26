@@ -3,7 +3,8 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval, and for your pick of the boots.** Milestone 6 has not been started. Both review rounds were used.
+**Status: boots A, the cape's length and the two-sided cape are approved; B and C stay documented as alternatives.** Cape and scarf were reworked after this report:
+[milestone5_polish.md](milestone5_polish.md). The text below is the original report. Both review rounds were used.
 "Before" is the approved milestone 4 polish. Camera and light are the same in every pair.
 
 ## Verdict

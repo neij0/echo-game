@@ -152,7 +152,7 @@ weave, a finer face mask) goes into that version only.
 - **Hands and grip change, approved**: the left hand turns early, slides on open and closes after landing. Nothing cut in 42 samples.
 - **Cracks**: only the UVs are ready, 950 pixels a metre on a 1024 texture. Nothing is modelled.
 - **Budget**: hands **1,792 of 1,800**, sword **934 of 950**. The 1,800 reserve is untouched.
-- **Whole figure at that point: 16,412**, because the stand-in cape and scarf cost 4,000. Milestone 5 brought it to 13,954.
+- **Whole figure at that point: 16,412**, because the stand-in cape and scarf cost 4,000. Milestone 5 brought it to 13,954, its polish round to 13,846.
 - **Not solved here, on purpose**: the sword's share of his light (16.3 %, 12 % even without its glow) is a **milestone 6** material problem. Echo on his right side
   (the blade passes 7 cm from her when raised) and the forearm twist stay in **milestone 7**.
 
@@ -172,20 +172,22 @@ The plan it was built from:
 
 ## Milestone 5: cape, final scarf, boots correction
 
-**Built. Waiting for your approval and your pick of the boots ([milestone5.md](milestone5.md)).** What it settled, if you approve:
+**Boots A, the cape's length and the two-sided cape are approved ([milestone5.md](milestone5.md)). The polish round of cape and scarf waits for your approval
+([milestone5_polish.md](milestone5_polish.md)).** What it settled, if you approve:
 
 - **The inside of the cape**: one layer drawn from both sides, tears cut as real geometry. No Solidify (more than twice the triangles), no alpha scissor (it puts the cape
-  into the depth picture, and his gold outline shines through it). In the game this needs a second small shader for cloth, the character surface with
-  `cull_disabled`. **It exists only in the study; adding it to the game is a separate decision of yours.**
-- **Cape**: two torn layers, the second 1.6 cm further in and starting at the hip; five big uneven folds, 22 strips, none alike; longest strips 12 cm above
-  the floor; 1.37 m wide at the hem, 25 cm more than v5. No modifiers.
+  into the depth picture, and his gold outline shines through it). **The real game will need a small extra cloth shader for this**, the character surface with
+  `cull_disabled`. It exists only in the study. **To be decided later; the game's shaders stay untouched until then.**
+- **Cape**: two torn layers, the second 1.8 cm further in. It follows back and waist (52 cm at 1.2 m) and opens below to **1.21 m at the hem** (137 before, v5 about 111). One
+  main fold from his left shoulder to his lower right, three branches, small folds at the sides. One drawn torn line: curled strips, worn edges, a few sharp remnants, four
+  holes, no neck under 2.8 cm. Longest strip 12 cm above the floor. No modifiers.
 - **Scarf**: one surface folded three times plus one fold laid across the front, lower on his left, on the pauldrons without a gap. The cut into the helmet went from 1.3 to
-  0.6 cm, and only at 60° with 25° down. The dark hole behind his head is a narrow crescent now.
+  0.6 cm, and only at 60° with 25° down. The dark crescent behind his head is gone from the game camera. The three folds at the back are unequal.
 - **Boots**: they looked like rocks because of the thick sole edge, no waist, a round toe and a flat underside, more than because of the width. Three corrected versions of the
-  same length were built: **A 9 % narrower (recommended, on him now)**, B 14 % narrower, C reshaped only. All four stay in the checkpoint until you pick.
-- **Clearance**: legs, boots and sword never touch the cape in 17 poses and 41 samples. The rest is 0.8 cm or less, apart from one limit (see milestone 7).
+  same length were built: **A, 9 % narrower, approved** (sole 21.7 cm). Alternatives, documented and kept in the milestone 5 checkpoint: B 14 % narrower, C reshaped only.
+- **Clearance**: 17 poses and 39 samples, nothing visible above 0.6 cm (list in milestone 7).
 - **Hiding**: 0 to 3 points more of Echo or of a creature behind him than before.
-- **Budget**: cape 716 + scarf 806 = **1,522 of 1,600**; legs + feet **1,976 of 2,000**; whole figure **13,954 of 14,200**. The 1,800 reserve is untouched.
+- **Budget**: cape 608 + scarf 806 = **1,414 of 1,600**; legs + feet **1,976 of 2,000**; whole figure **13,846 of 14,200**. The 1,800 reserve is untouched.
 
 The plan it was built from:
 
@@ -235,8 +237,8 @@ The plan it was built from:
 - **The edge glow strengthens toward the tip**, as in v5: one gradient along the blade's UV, which runs straight from guard to tip.
 - **Glowing edge**: it is thinner than a pixel in some directions and looks dashed. Give it a minimum size on screen, like the eyes. Keep the band at 7.5 %: at 5 % the
   line breaks.
-- **Cape and lower body, measured in milestone 5**: from behind, his lower body stands out from the dark by only 1-6 steps of 255, and the new folds are no stronger than the old
-  ones. Shape cannot fix it. The cloth needs its own faint answer to light at the torn edges and on the folds, without a glow and without lighting anything else.
+- **Cape and lower body, measured in milestone 5**: from behind, his lower body stands out from the dark by only 0-6 steps of 255. The polish round's calmer folds shade
+  even less there (0.5 steps inside the cape, 0.7 before); beside Echo the diagonal fold does read. Shape cannot fix it. The cloth needs its own faint answer to light at the torn edges and on the folds, without a glow and without lighting anything else.
 - **Test**: the eight game directions in the real darkness, alone and with Echo 3 units and more away,
   beside the refined blockout. Pass = shoulders, head and chest can be named without looking for the sword.
 
@@ -280,16 +282,20 @@ The plan it was built from:
      12 and the way back. Keep the grip change its own piece, so a second strike can skip it.
   8. **The mouth of the glove** (its last loop) follows the forearm by 75 %. Weight it 0.75 forearm / 0.25 hand, or the gap in the cuff opens again.
   9. **Small contacts of the hand**: the end of the thumb presses 3.4 mm into the fingertips in the closed grip, and the thumb's base plate grazes its cap by 2.7 mm.
-- **Recorded from milestone 5:**
+- **Recorded from milestone 5, numbers after its polish round:**
   1. **Cape: 7 chains of 5 bones**, `Cape1_1` to `Cape7_5`, at columns 0, 4, 8, 12, 16, 20, 24 (this replaces the 5 chains planned at first). Joints at 1.50 / 1.22 / 0.95 / 0.68 / 0.42 m, tip
      0.14; above 1.50 m fixed to the chest. Stiff at the top, soft at the hem; limits to start from 25° and 40°. **Every vertex shares its weight between two neighbouring
-     chains.** Both layers follow the same chains.
+     chains.** Both layers follow the same chains. **Tried on static poses**: the layers stay 2.1-2.5 cm apart and folds do not collapse; faces graze in the kneel (4 pairs) and
+     when downed (7). Without colliders the boots show through a little in the kneel and the fall.
   2. **Scarf: 8 single collar bones**, every 45°, following head and pauldrons by shares, then a small stiff spring. It has to give way by 3 cm standing, 6-9 in a stride, 10 in
-     guard, 15-19 in the swing and 21-23 overhead, bent, kneeling and downed.
-  3. **Colliders**: thighs, shins, upper arms, back, floor **and Echo**. The cape touches her in most directions at 0.6 m and in some at 0.8 m. In the revive kneel it stays 28.8 cm away.
-  4. **Limit**: the left arm 26° back together with the body turned 44° puts the upper arm 9.4 cm into the cape. Avoid the pair, or let the arm push the cape.
-  5. **Hidden under the right pauldron**: the cape cuts it by 3.1 cm overhead and when downed; a few rag tips show from below. Overhead the scarf sits up to 7.8 cm inside the raised shoulder.
-  6. **Left stride**: the cape grazes the left hand by 0.8 cm and, hidden, the elbow plate by 1.7.
+     guard, 15-19 in the swing and 21-24 overhead, bent, kneeling and downed. **Watch it in motion: it must look like cloth, not rubber.**
+  3. **Colliders**: thighs, shins, upper arms, back, floor **and Echo**. The cape touches her in most directions at 0.6 m (at 0.8 m no longer, 2 cm at the closest). In the revive kneel it stays 28.7 cm away.
+  4. **Limit**: the left arm 26° back together with the body turned 44° put the upper arm 9.4 cm into the wide cape. With the 121 cm one it is 0.6 cm at the hand.
+     The arm should still push the cape.
+  5. **Hidden under the right pauldron**: the cape cuts it by 2.9 cm when downed; overhead it is clear now. Overhead the scarf sits up to 7.4 cm inside the raised shoulder.
+  6. **Strides**: the left one is clear outside, 1.4 cm in the left vambrace hidden. **New in the right one**: the cape grazes the right hand by 0.4 cm and the vambrace by 0.3 (hidden 2.2).
+  7. **New, falling**: the edge of the right sole comes 0.2 cm through the cape and shows as a thin line.
+  8. **Scarf, small**: 0.4-0.5 cm in the right pauldron overhead and at the start of the swing; 0.6 cm in the helmet at 60° right with 25° down.
 - **How he moves (your decision): heavy but responsive, not slow.** The weight comes from body motion, acceleration, impact, the
   blade's rebound and the stop after the strike. Not from long wind-ups.
 - **Every attack in three clear phases: anticipation, active, recovery.** Mark the borders in each animation, so the game can speed an
