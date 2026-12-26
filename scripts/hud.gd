@@ -10,7 +10,7 @@ extends CanvasLayer
 ## Never holds a single fixed player. The debug lines (stage, level, mode,
 ## seed, abilities, creatures, chase speeds) sit at the bottom left behind
 ## debug_toggle_key (F1): hidden in normal play, shown when running from the
-## editor. A dark gradient along the top edge sits behind the blocks (top_shade:
+## editor; a release build ignores the key. A dark gradient along the top edge sits behind the blocks (top_shade:
 ## nearly opaque behind the texts, fading out below them), so no world or sonar
 ## line crosses a HUD text. Other screen parts (the boss health bar) ask
 ## get_occupied_rects() to stay clear of it.
@@ -121,6 +121,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Release builds have no debug lines to toggle.
+	if not OS.is_debug_build():
+		return
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo and key.keycode == debug_toggle_key:
 		set_debug_visible(not _debug_label.visible)
