@@ -17,8 +17,8 @@ tips: [milestone3.md](milestone3.md), Arabic guide [guide_ar_m3.md](guide_ar_m3.
 with its polish round: [milestone4_polish.md](milestone4_polish.md) (the version before it: [milestone4.md](milestone4.md)), Arabic guide
 [guide_ar_m4.md](guide_ar_m4.md). Milestone 5, cape, scarf and boots ([milestone5.md](milestone5.md)): boots A are
 approved, and so is the polish round of cape and scarf with the 121 cm hem: [milestone5_polish.md](milestone5_polish.md), Arabic guide [guide_ar_m5.md](guide_ar_m5.md). All shapes are locked. Milestone 6,
-materials and readability, is approved with B, Royal Gold: [milestone6.md](milestone6.md), Arabic guide [guide_ar_m6.md](guide_ar_m6.md). Its polish round (darker, like v5) waits for your approval:
-[milestone6_polish.md](milestone6_polish.md). Milestone 7 has not been started.**
+materials and readability, is approved with B, Royal Gold: [milestone6.md](milestone6.md), Arabic guide [guide_ar_m6.md](guide_ar_m6.md). Its polish round is approved with option E (B darker + low edge), the final look:
+[milestone6_polish.md](milestone6_polish.md). Milestone 7 is deferred. The study is closed: [final_summary.md](final_summary.md).**
 
 Everything below is the original report, kept as it was. The Arabic guide now builds the refined version.
 

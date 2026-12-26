@@ -2,7 +2,7 @@
 
 **Educational study, never ships.** Everything generated stays in `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval.** Last materials round for now. Milestone 7 has not been started. Both review rounds were used.
+**Status: approved with option E, "B darker + low edge", the final look of the study.** Milestone 7 is deferred. Summary: [final_summary.md](final_summary.md). Both review rounds were used.
 "Before" is the approved B of [milestone 6](milestone6.md). Every comparison is one paused frame: same camera, same light, only his materials change.
 
 ## Verdict

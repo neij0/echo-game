@@ -355,10 +355,9 @@ the 2D game until a phase replaces it (this file is updated at the end of every 
   star guard, new grip change), approved and locked; `milestone5.md` + `guide_ar_m5.md` = cape, scarf and
   boots correction, `milestone5_polish.md` = its polish round, approved with boots A and the 121 cm hem: all shapes
   locked; `milestone6.md` + `guide_ar_m6.md` = materials and readability, approved with look B (Royal
-  Gold); `milestone6_polish.md` = its polish round (darker, depth, low edge), waiting for approval; the real
-  game would need an extra body / cloth shader and one own-light number per world, to be decided
-  later); pictures that contain the reference are
-  `docs/ref/guardian_study_*.jpg`. One milestone at a time, each waits for the user's approval.
+  Gold); `milestone6_polish.md` = its polish round, approved with option E (B darker + low edge), the
+  final look; `final_summary.md` = decisions, numbers and every open item); pictures that contain the reference are
+  `docs/ref/guardian_study_*.jpg`. **Closed 2026-12-26: milestones 1-6 approved and locked, milestone 7 (rig and animation) deferred.**
 - **Hand-made final Echo** (modelled by the user in Blender; tools never make or change
   character shapes, except the one **refinement pass** the user asked for on 2026-12-13,
   see below): `art/echo/echo_model.blend` (front / side / back pictures from

@@ -215,7 +215,7 @@ The plan it was built from:
 
 ## Milestone 6: materials
 
-**Approved with B, Royal Gold, as the base ([milestone6.md](milestone6.md)). Its polish round waits for your approval ([milestone6_polish.md](milestone6_polish.md)).** What the polish round settles, if you approve:
+**Approved with B, Royal Gold, as the base ([milestone6.md](milestone6.md)). Its polish round is approved with option E, B darker + low edge ([milestone6_polish.md](milestone6_polish.md)).** What the polish round settled:
 
 - **Why B looked grey**: the Ocean's fog lays 33-44 steps of 255 over even a black body beside Echo; his own light, and after it the rim, then filled the dark parts to the water's brightness. The colour grade does not matter.
 - **Darker plates**, close to v5; the reading comes from gold lines, lit bevels and a rim from one side. A faint cool edge on the lower body and cape, without gold.
@@ -272,6 +272,8 @@ The plan it was built from:
 - **Budget**: no triangles.
 
 ## Milestone 7: rig and deformation tests
+
+**Deferred. The study is closed with milestone 6 ([final_summary.md](final_summary.md)).**
 
 - Humanoid names (`UpperArm.L` and so on) mapped with a BoneMap like Echo's; extra bones for pauldrons,
   tassets, cape, scarf tails and sword.

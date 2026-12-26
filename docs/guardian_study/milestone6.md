@@ -3,7 +3,7 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: approved with B, Royal Gold, as the base.** Next: [its polish round](milestone6_polish.md), which makes him darker; the pictures and numbers below are from before it. Both review rounds were used.
+**Status: approved with B, Royal Gold, as the base.** Next: [its polish round](milestone6_polish.md), approved as the final look, which makes him darker; the pictures and numbers below are from before it. Both review rounds were used.
 "Before" is the approved [milestone 5 polish](milestone5_polish.md). Every comparison is one paused frame: same camera, exposure and light, only his materials change.
 
 ## Verdict
