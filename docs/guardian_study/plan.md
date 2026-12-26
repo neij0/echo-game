@@ -215,14 +215,22 @@ The plan it was built from:
 
 ## Milestone 6: materials
 
-**Built. Waiting for your approval and your pick of A, B or C ([milestone6.md](milestone6.md)).** What it settled, if you approve:
+**Approved with B, Royal Gold, as the base ([milestone6.md](milestone6.md)). Its polish round waits for your approval ([milestone6_polish.md](milestone6_polish.md)).** What the polish round settles, if you approve:
+
+- **Why B looked grey**: the Ocean's fog lays 33-44 steps of 255 over even a black body beside Echo; his own light, and after it the rim, then filled the dark parts to the water's brightness. The colour grade does not matter.
+- **Darker plates**, close to v5; the reading comes from gold lines, lit bevels and a rim from one side. A faint cool edge on the lower body and cape, without gold.
+- **One baked 2048 image for the plates**: distance to the border (a clean gold line) and openness (depth). It replaces the values per point there.
+- **Up close only**: calmer eye halo, visible cracks, a stronger sword tip. All of it is gone at game distance.
+- **Still weak**: head, arms and cape beside Echo, dark sand, the sword on bright ground.
+
+What milestone 6 settled:
 
 - **Four layers**: the material; his own faint light, drawn on him only; the rim; the gold that glows by itself. No lamp on him, so he lights and reveals nothing (measured).
-- **Three looks**: A Midnight Steel, **B Royal Gold (recommended)**, C Ancient Radiance.
+- **Three looks**: A Midnight Steel, **B Royal Gold (chosen)**, C Ancient Radiance.
 - **Head, shoulders and chest read before the sword** in all eight Ocean directions, alone and beside Echo. The sword went from 16 % of his light to 6-7 %. Antlers in one piece, eyes never out.
 - **Still weak**: cape and lower body beside Echo (2-7 steps); the sword on bright ground comes first in two or three directions.
 - **Masks** are calculated from the shape and stored as one colour per point: worn edge, shelter, share of own light, distance to the plate's border. One image, 512 x 1024, for the blade's cracks.
-- **One "own light" number per world** (1 for the Ocean, about 0.35 for a dark world without its grade, 0.10 for a bright one).
+- **One "own light" number per world** (1 for the Ocean, about 0.35 for a dark world without its fog, 0.10 for a bright one).
 - **Budget**: no triangles, 13 materials, +0.01 ms, one texture sample on the blade.
 - **For the real game, to be decided later**: one extra shader for his body (it covers the cloth shader from milestone 5), and the own-light number in each world's settings. The game's shaders are untouched.
 
@@ -280,6 +288,7 @@ The plan it was built from:
 - **Recorded from milestone 3:**
   1. With the sword overhead the head may turn about 30° at most: at 45° the helmet cuts the raised pauldron by 1.8 cm.
   2. In the revive kneel, facing the game camera, his eyes are hidden. The direction of his head decides whether that moment shows his face.
+- **Recorded from milestone 6:** the hurt flash covers him completely in light gold at its peak. Judge it in motion, not in a still picture.
 - **Recorded from milestone 4:**
   1. **Sword bone** under the right hand, at the sword's origin; the left hand follows its place on the grip by IK.
   2. **Forearm roll** reaches 92° in the swing and 89° while the left hand comes in (97° before the polish round). **Check it with a real rig**, spread over twist bones.

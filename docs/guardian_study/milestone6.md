@@ -3,7 +3,7 @@
 **Educational study, never ships.** Everything generated stays in
 `C:\Users\NEIJ0\echo-studies\guardian_v5\`; only text and pictures are here.
 
-**Status: waiting for your approval and your pick of A, B or C.** Milestone 7 has not been started. Both review rounds were used.
+**Status: approved with B, Royal Gold, as the base.** Next: [its polish round](milestone6_polish.md), which makes him darker; the pictures and numbers below are from before it. Both review rounds were used.
 "Before" is the approved [milestone 5 polish](milestone5_polish.md). Every comparison is one paused frame: same camera, exposure and light, only his materials change.
 
 ## Verdict
@@ -50,7 +50,7 @@ Four layers. Each has one job:
 3. **The rim**: a soft light on the edges that turn away, mostly from above.
 4. **Gold that glows by itself**: eyes, sword edge, cracks, and the trims (B) or seams (C).
 
-**One number per world** sets how much of layers 2 and 3 he needs. The Ocean's colour grade takes most dark tones away again, so it needs the full amount. A dark backdrop without that grade
+**One number per world** sets how much of layers 2 and 3 he needs. The Ocean's fog takes most dark tones away again, so it needs the full amount. A dark backdrop without that fog
 needs about a third, a bright one a tenth. The material itself holds no Ocean colour.
 
 ## Materials
@@ -207,7 +207,7 @@ The eyes can soften, narrow and dim with three numbers and no new shape. **At ga
 
 ## What failed
 
-- **My measurement flattered him.** A helper picture switched the Ocean's colour grade off, and it did not come back. Seven of eight directions were 1.6 times too bright. I found it late and measured everything again. A check
+- **My measurement flattered him.** A helper picture switched the Ocean's fog and colour grade off, and they did not come back (the missing fog made the difference; I first blamed the grade). Seven of eight directions were 1.6 times too bright. I found it late and measured everything again. A check
   now stops this.
 - **His own light, tuned in the Ocean, was far too strong everywhere else.** That is where the number per world comes from.
 - **Trims by "worn edge" flooded whole shoulder plates.** They follow the real distance to the plate's border now.

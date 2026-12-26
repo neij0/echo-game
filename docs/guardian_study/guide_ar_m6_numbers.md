@@ -164,4 +164,48 @@
 | الثاني | <code dir="ltr">6.8, 64.5</code> ← <code dir="ltr">3.0, 67.5</code> ← <code dir="ltr">0.8, 72.4</code> ← <code dir="ltr">-3.6, 75.6</code> |
 | الثاني | <code dir="ltr">3.0, 67.5</code> ← <code dir="ltr">4.4, 71.2</code> |
 
+## 8. تلميع B (تحديث التلميع)
+
+مكتوب هنا **اللي تغيّر عن B بس**. الباقي من القسمين 1 و3.
+
+**أ. B أغمق:**
+
+| القطعة | القيم |
+|---|---|
+| **الكل** (الدرع، الأكتاف، القناع، القفاز، القماش) | <code dir="ltr">own_color</code> = <code dir="ltr">#E0DEF7</code>، <code dir="ltr">rim_color</code> = <code dir="ltr">#FFE6C2</code>، <code dir="ltr">rim_side</code> = <code dir="ltr">1</code>، <code dir="ltr">rim_energy</code> = <code dir="ltr">0.46</code>، <code dir="ltr">rim_power</code> = <code dir="ltr">2</code>، <code dir="ltr">rim_top</code> = <code dir="ltr">0.3</code>، <code dir="ltr">own_worn</code> = <code dir="ltr">0</code>، <code dir="ltr">atlas_share</code> = <code dir="ltr">1</code>، <code dir="ltr">depth_shade</code> = <code dir="ltr">0.85</code>، <code dir="ltr">depth_floor</code> = <code dir="ltr">0.18</code>، <code dir="ltr">trim_energy</code> = <code dir="ltr">0.62</code>، <code dir="ltr">trim_pixels</code> = <code dir="ltr">1.35</code> |
+| الدرع | <code dir="ltr">body_color</code> = <code dir="ltr">#262732</code>، <code dir="ltr">metal</code> = <code dir="ltr">0.8</code>، <code dir="ltr">rough</code> = <code dir="ltr">0.52</code>، <code dir="ltr">spec_gain</code> = <code dir="ltr">1.15</code>، <code dir="ltr">worn_color</code> = <code dir="ltr">#66697A</code>، <code dir="ltr">worn</code> = <code dir="ltr">0.6</code>، <code dir="ltr">shelter</code> = <code dir="ltr">0.92</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.05</code>، <code dir="ltr">own_power</code> = <code dir="ltr">4</code>، <code dir="ltr">own_gloss</code> = <code dir="ltr">1.1</code>، <code dir="ltr">own_gloss_power</code> = <code dir="ltr">9</code>، <code dir="ltr">bevel_energy</code> = <code dir="ltr">0.5</code> |
+| صفائح الكتف والصدر | <code dir="ltr">body_color</code> = <code dir="ltr">#262733</code>، <code dir="ltr">metal</code> = <code dir="ltr">0.8</code>، <code dir="ltr">rough</code> = <code dir="ltr">0.5</code>، <code dir="ltr">spec_gain</code> = <code dir="ltr">1.1</code>، <code dir="ltr">worn_color</code> = <code dir="ltr">#707385</code>، <code dir="ltr">worn</code> = <code dir="ltr">0.6</code>، <code dir="ltr">shelter</code> = <code dir="ltr">0.92</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.075</code>، <code dir="ltr">own_power</code> = <code dir="ltr">2.4</code>، <code dir="ltr">own_gloss</code> = <code dir="ltr">0.85</code>، <code dir="ltr">own_gloss_power</code> = <code dir="ltr">9</code>، <code dir="ltr">bevel_energy</code> = <code dir="ltr">0.65</code>، <code dir="ltr">chest_color</code> = <code dir="ltr">#FFF2EB</code>، <code dir="ltr">chest_energy</code> = <code dir="ltr">0.34</code>، <code dir="ltr">low_power</code> = <code dir="ltr">2.2</code> |
+| القناع | <code dir="ltr">body_color</code> = <code dir="ltr">#252837</code>، <code dir="ltr">metal</code> = <code dir="ltr">0.8</code>، <code dir="ltr">rough</code> = <code dir="ltr">0.4</code>، <code dir="ltr">spec_gain</code> = <code dir="ltr">1.3</code>، <code dir="ltr">worn_color</code> = <code dir="ltr">#5C6178</code>، <code dir="ltr">own_color</code> = <code dir="ltr">#C2D1FF</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.205</code>، <code dir="ltr">own_power</code> = <code dir="ltr">3.4</code>، <code dir="ltr">own_gloss</code> = <code dir="ltr">1.2</code>، <code dir="ltr">own_gloss_power</code> = <code dir="ltr">4</code>، <code dir="ltr">bevel_energy</code> = <code dir="ltr">0.45</code>، <code dir="ltr">trim</code> = <code dir="ltr">0</code>، <code dir="ltr">rim_color</code> = <code dir="ltr">#E0E6FF</code>، <code dir="ltr">halo_near</code> = <code dir="ltr">0.1</code>، <code dir="ltr">heart_near</code> = <code dir="ltr">0</code>، <code dir="ltr">far_calm</code> = <code dir="ltr">1</code>، <code dir="ltr">heart_energy</code> = <code dir="ltr">1.7</code> |
+| القفاز والجسم الليّن | <code dir="ltr">body_color</code> = <code dir="ltr">#1B1C22</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.05</code>، <code dir="ltr">depth_shade</code> = <code dir="ltr">0.9</code>، <code dir="ltr">bevel_energy</code> = <code dir="ltr">0.15</code> |
+| الوشاح | <code dir="ltr">body_color</code> = <code dir="ltr">#1B1D34</code>، <code dir="ltr">own_color</code> = <code dir="ltr">#99A6FF</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.12</code>، <code dir="ltr">own_power</code> = <code dir="ltr">3.2</code>، <code dir="ltr">rim_energy</code> = <code dir="ltr">0.16</code> |
+| العباءة | <code dir="ltr">body_color</code> = <code dir="ltr">#1C1F30</code>، <code dir="ltr">worn_color</code> = <code dir="ltr">#3D4059</code>، <code dir="ltr">own_color</code> = <code dir="ltr">#99A6FF</code>، <code dir="ltr">own_energy</code> = <code dir="ltr">0.1</code>، <code dir="ltr">own_power</code> = <code dir="ltr">2.4</code>، <code dir="ltr">own_worn</code> = <code dir="ltr">0.2</code>، <code dir="ltr">rim_energy</code> = <code dir="ltr">0.16</code> |
+| المقبض | <code dir="ltr">own_energy</code> = <code dir="ltr">0.03</code> |
+| النصل | <code dir="ltr">body_color</code> = <code dir="ltr">#2B2C37</code>، <code dir="ltr">metal</code> = <code dir="ltr">0.8</code>، <code dir="ltr">spec_gain</code> = <code dir="ltr">1.1</code>، <code dir="ltr">crack_near</code> = <code dir="ltr">9</code>، <code dir="ltr">tip_spill</code> = <code dir="ltr">1.5</code> |
+| حد السيف | <code dir="ltr">tip_near</code> = <code dir="ltr">2.2</code> |
+| العيون | <code dir="ltr">eye_near</code> = <code dir="ltr">0.68</code>، <code dir="ltr">eye_deep</code> = <code dir="ltr">1</code> |
+
+**ب. الحافة الخفيفة تحت** (تنضاف فوق أ، على الدرع والقفاز والعباءة):
+
+| القطعة | القيم |
+|---|---|
+| **الكل** | <code dir="ltr">low_color</code> = <code dir="ltr">#E6E6FF</code>، <code dir="ltr">low_energy</code> = <code dir="ltr">0.5</code>، <code dir="ltr">low_power</code> = <code dir="ltr">2.4</code>، <code dir="ltr">low_worn</code> = <code dir="ltr">0.25</code> |
+| العباءة | <code dir="ltr">low_color</code> = <code dir="ltr">#BDC7FF</code>، <code dir="ltr">low_energy</code> = <code dir="ltr">0.46</code>، <code dir="ltr">low_worn</code> = <code dir="ltr">0.3</code>، <code dir="ltr">crest_energy</code> = <code dir="ltr">0.085</code>، <code dir="ltr">low_power</code> = <code dir="ltr">2.2</code> |
+
+**وش تعني الأسماء الجديدة:**
+
+| الاسم | يعني |
+|---|---|
+| <code dir="ltr">rim_side</code> | <code dir="ltr">1</code> = الـ Rim من جهة وحدة |
+| <code dir="ltr">depth_shade</code> و<code dir="ltr">depth_floor</code> | قوة الظل في الأماكن المدسوسة، وأقل نور يبقى فيها |
+| <code dir="ltr">bevel_energy</code> | لمعة على الحواف البارزة |
+| <code dir="ltr">chest_color</code> و<code dir="ltr">chest_energy</code> | نفس الشيء، لحواف الصدر |
+| <code dir="ltr">low_color</code> و<code dir="ltr">low_energy</code> و<code dir="ltr">low_power</code> و<code dir="ltr">low_worn</code> | الحافة الخفيفة تحت: لونها، قوتها، نحفها، وحصة الحواف البالية |
+| <code dir="ltr">crest_energy</code> | ظهر الطية المايلة في العباءة |
+| <code dir="ltr">halo_near</code> و<code dir="ltr">eye_near</code> و<code dir="ltr">eye_deep</code> | الهالة والعين من قريب |
+| <code dir="ltr">heart_energy</code> و<code dir="ltr">heart_near</code> | ضوء القناع حول العين، من بعيد ومن قريب |
+| <code dir="ltr">crack_near</code> و<code dir="ltr">tip_near</code> و<code dir="ltr">tip_spill</code> | الشقوق وراس السيف من قريب |
+| <code dir="ltr">far_calm</code> | يهدّي حواف القناع من بعيد |
+| <code dir="ltr">trim_pixels</code> | أقل عرض للخط الذهبي على الشاشة، بالبكسل |
+| <code dir="ltr">atlas_share</code> | خذ المسافة من الصورة، مو من النقاط |
+
 </div>
