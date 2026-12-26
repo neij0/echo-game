@@ -32,3 +32,6 @@ __pycache__/
 # Skin comparison video: large, made again with tools/echo_skin.tscn
 /docs/echo_skin/video/
 /docs/echo_skin/fuzz/video/
+
+# Idle preview video: large, made again with tools/echo_pose_fix.tscn
+/docs/echo_pose_fix/video/
